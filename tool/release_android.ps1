@@ -25,6 +25,7 @@ param(
     [int]$BuildNumber = 0,
     [switch]$NoBump,
     [switch]$SkipChecks,
+    [switch]$SkipBuild,
     [switch]$SkipGit,
     [switch]$SkipUpload
 )
@@ -139,30 +140,21 @@ function Get-GitHubTokenFromCredentialManager {
         return $null
     }
 
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $gitCmd.Source
-    $psi.Arguments = "-c credential.interactive=never credential fill"
-    $psi.UseShellExecute = $false
-    $psi.RedirectStandardInput = $true
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $psi.CreateNoWindow = $true
-
-    $proc = [System.Diagnostics.Process]::Start($psi)
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     try {
-        $proc.StandardInput.Write("protocol=https`nhost=github.com`n`n")
-        $proc.StandardInput.Close()
-        $stdout = $proc.StandardOutput.ReadToEnd()
-        $null = $proc.StandardError.ReadToEnd()
-        $proc.WaitForExit()
-        if ($proc.ExitCode -ne 0) {
-            return $null
-        }
-        if ($stdout -match "(?m)^password=(.+)$") {
+        $lines = "protocol=https`nhost=github.com`n`n" | & $gitCmd.Source -c credential.interactive=never credential fill 2>$null
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+    if ($code -ne 0 -or -not $lines) {
+        return $null
+    }
+    foreach ($line in $lines) {
+        if ($line -match "^password=(.+)$") {
             return $Matches[1].Trim()
         }
-    } finally {
-        $proc.Dispose()
     }
     return $null
 }
@@ -238,22 +230,29 @@ try {
 
     # 3. 最新バージョン番号で APK をビルド＆内部バージョン検証
     Write-Host "=== [3/6] Release APK ビルド・バージョン検証 ===" -ForegroundColor Cyan
-    $buildArgs = @(
-        "build", "apk", "--release",
-        "--dart-define=APP_VERSION=$semVer+$buildNum"
-    )
-    if (-not [string]::IsNullOrWhiteSpace($Repo)) {
-        $buildArgs += "--dart-define=UPDATE_REPO=$Repo"
-    }
-
-    Invoke-External -FilePath $flutterBat -Arguments $buildArgs -FailureMessage "flutter build apk --release が失敗しました"
-
     $builtApk = Join-Path $ProjectRoot "build\app\outputs\flutter-apk\app-release.apk"
     $destApk = Join-Path $ProjectRoot "LanguageQuest.apk"
-    if (-not (Test-Path $builtApk)) {
-        throw "ビルドされた APK が見つかりません: $builtApk"
+    if (-not $SkipBuild) {
+        $buildArgs = @(
+            "build", "apk", "--release",
+            "--dart-define=APP_VERSION=$semVer+$buildNum"
+        )
+        if (-not [string]::IsNullOrWhiteSpace($Repo)) {
+            $buildArgs += "--dart-define=UPDATE_REPO=$Repo"
+        }
+
+        Invoke-External -FilePath $flutterBat -Arguments $buildArgs -FailureMessage "flutter build apk --release が失敗しました"
+
+        if (-not (Test-Path $builtApk)) {
+            throw "ビルドされた APK が見つかりません: $builtApk"
+        }
+        Copy-Item -Path $builtApk -Destination $destApk -Force
+    } else {
+        Write-Host "SkipBuild 指定のため APK ビルドをスキップし、既存の LanguageQuest.apk を検証します。"
+        if (-not (Test-Path $destApk)) {
+            throw "既存の LanguageQuest.apk が見つかりません: $destApk"
+        }
     }
-    Copy-Item -Path $builtApk -Destination $destApk -Force
     $apkInfo = Get-Item $destApk
 
     $aapt2Path = Resolve-Aapt2Path -RootDir $ProjectRoot
