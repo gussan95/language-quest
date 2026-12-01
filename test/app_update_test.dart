@@ -26,7 +26,7 @@ class FakeAppUpdateService implements AppUpdateService {
         );
 
   final bool supported;
-  final AppVersion currentVersion;
+  AppVersion currentVersion;
   String repository;
   final UpdateCheckResult Function(String repo, AppVersion current)? _onCheck;
   final String? downloadResultPath;
@@ -219,6 +219,74 @@ void main() {
         ],
       });
       expect(supplemented!.version.buildNumber, 4);
+
+      // 大文字 V 接頭辞と URL エンコードされた '+' (%2B) を含む URL を解析できる
+      final encodedTagRelease = AppUpdateService.parseGitHubLatestRelease({
+        'tag_name': 'V1.0.1+3',
+        'name': 'Language Quest v1.0.1+3',
+        'assets': [
+          {
+            'name': 'LanguageQuest.apk',
+            'browser_download_url':
+                'https://github.com/gussan95/language-quest/releases/download/v1.0.1%2B3/LanguageQuest.apk',
+          },
+        ],
+      });
+      expect(encodedTagRelease, isNotNull);
+      expect(
+        encodedTagRelease!.version,
+        const AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3),
+      );
+      expect(
+        encodedTagRelease.apkUrl,
+        'https://github.com/gussan95/language-quest/releases/download/v1.0.1%2B3/LanguageQuest.apk',
+      );
+    });
+
+    test('isUpdateAvailable は現在が同じまたはそれ以上のバージョンなら false を返す', () {
+      final current = AppVersion.tryParse('1.0.1+3')!;
+      expect(
+        AppUpdateService.isUpdateAvailable(
+          current: current,
+          latest: AppVersion.tryParse('v1.0.1+3')!,
+        ),
+        isFalse,
+      );
+      expect(
+        AppUpdateService.isUpdateAvailable(
+          current: AppVersion.tryParse('1.0.2+4')!,
+          latest: AppVersion.tryParse('v1.0.1+3')!,
+        ),
+        isFalse,
+      );
+      expect(
+        AppUpdateService.isUpdateAvailable(
+          current: AppVersion.tryParse('1.0.1+4')!,
+          latest: AppVersion.tryParse('v1.0.1+3')!,
+        ),
+        isFalse,
+      );
+      expect(
+        AppUpdateService.isUpdateAvailable(
+          current: current,
+          latest: AppVersion.tryParse('v1.0.1')!,
+        ),
+        isFalse,
+      );
+      expect(
+        AppUpdateService.isUpdateAvailable(
+          current: current,
+          latest: AppVersion.tryParse('v1.0.0')!,
+        ),
+        isFalse,
+      );
+      expect(
+        AppUpdateService.isUpdateAvailable(
+          current: AppVersion.tryParse('1.2.0+9')!,
+          latest: AppVersion.tryParse('v1.10.0+10')!,
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -360,6 +428,143 @@ void main() {
       await tester.tap(find.byKey(const Key('saveAndCheckUpdateButton')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('updateErrorText')), findsOneWidget);
+    });
+
+    testWidgets('フォアグラウンド復帰時に最新版へ更新済みなら更新バナーが消える', (tester) async {
+      const latestRelease = AppReleaseInfo(
+        tagName: 'v1.0.1+3',
+        version: AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3),
+        apkUrl: 'https://example.com/LanguageQuest.apk',
+        apkFileName: 'LanguageQuest.apk',
+      );
+      final updateService = FakeAppUpdateService(
+        supported: true,
+        currentVersion:
+            const AppVersion(major: 1, minor: 0, patch: 0, buildNumber: 2),
+        repository: 'owner/language-quest',
+        onCheck: (repo, current) {
+          if (AppUpdateService.isUpdateAvailable(
+            current: current,
+            latest: latestRelease.version,
+          )) {
+            return UpdateCheckResult(
+              status: UpdateCheckStatus.updateAvailable,
+              currentVersion: current,
+              latestRelease: latestRelease,
+            );
+          }
+          return UpdateCheckResult(
+            status: UpdateCheckStatus.upToDate,
+            currentVersion: current,
+            latestRelease: latestRelease,
+          );
+        },
+      );
+
+      await pumpHome(tester, updateService: updateService);
+      expect(find.byKey(const Key('updateAvailableCard')), findsOneWidget);
+
+      // バックグラウンドから復帰する前に本体バージョンが最新へ更新された想定
+      updateService.currentVersion =
+          const AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(updateService.checkCount, 2);
+      expect(find.byKey(const Key('updateAvailableCard')), findsNothing);
+    });
+
+    testWidgets('フォアグラウンド復帰時に通信エラーでも現在バージョンが追いついていればバナーを消す',
+        (tester) async {
+      const latestRelease = AppReleaseInfo(
+        tagName: 'v1.0.1+3',
+        version: AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3),
+        apkUrl: 'https://example.com/LanguageQuest.apk',
+        apkFileName: 'LanguageQuest.apk',
+      );
+      var failNext = false;
+      final updateService = FakeAppUpdateService(
+        supported: true,
+        currentVersion:
+            const AppVersion(major: 1, minor: 0, patch: 0, buildNumber: 2),
+        repository: 'owner/language-quest',
+        onCheck: (repo, current) {
+          if (failNext) {
+            return UpdateCheckResult(
+              status: UpdateCheckStatus.networkError,
+              currentVersion: current,
+              errorMessage: '通信エラー',
+            );
+          }
+          return UpdateCheckResult(
+            status: UpdateCheckStatus.updateAvailable,
+            currentVersion: current,
+            latestRelease: latestRelease,
+          );
+        },
+      );
+
+      await pumpHome(tester, updateService: updateService);
+      expect(find.byKey(const Key('updateAvailableCard')), findsOneWidget);
+
+      updateService.currentVersion =
+          const AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3);
+      failNext = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('updateAvailableCard')), findsNothing);
+    });
+
+    testWidgets('アップデートダイアログを開くと最新再確認が走り、最新ならバナーも消えて最新表示になる',
+        (tester) async {
+      const latestRelease = AppReleaseInfo(
+        tagName: 'v1.0.1+3',
+        version: AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3),
+        apkUrl: 'https://example.com/LanguageQuest.apk',
+        apkFileName: 'LanguageQuest.apk',
+      );
+      final updateService = FakeAppUpdateService(
+        supported: true,
+        currentVersion:
+            const AppVersion(major: 1, minor: 0, patch: 0, buildNumber: 2),
+        repository: 'owner/language-quest',
+        onCheck: (repo, current) {
+          if (AppUpdateService.isUpdateAvailable(
+            current: current,
+            latest: latestRelease.version,
+          )) {
+            return UpdateCheckResult(
+              status: UpdateCheckStatus.updateAvailable,
+              currentVersion: current,
+              latestRelease: latestRelease,
+            );
+          }
+          return UpdateCheckResult(
+            status: UpdateCheckStatus.upToDate,
+            currentVersion: current,
+            latestRelease: latestRelease,
+          );
+        },
+      );
+
+      await pumpHome(tester, updateService: updateService);
+      expect(find.byKey(const Key('updateAvailableCard')), findsOneWidget);
+
+      // ダイアログを開く前に最新版へ置き換わっていたケース
+      updateService.currentVersion =
+          const AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3);
+      await tester.ensureVisible(find.byKey(const Key('appUpdateButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('appUpdateButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('updateUpToDateText')), findsOneWidget);
+      await tester.tap(find.text('閉じる'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('updateAvailableCard')), findsNothing);
     });
   });
 }

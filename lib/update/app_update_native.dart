@@ -15,12 +15,6 @@ class _NativeAppUpdateService implements AppUpdateService {
       MethodChannel('language_quest/app_update');
   static const String _repoPrefKey = 'language_quest_update_repo';
   static const Duration _timeout = Duration(seconds: 15);
-  static const AppVersion _fallbackVersion = AppVersion(
-    major: 0,
-    minor: 1,
-    patch: 0,
-    buildNumber: 2,
-  );
 
   @override
   bool get isSupported => Platform.isAndroid;
@@ -62,25 +56,26 @@ class _NativeAppUpdateService implements AppUpdateService {
 
   @override
   Future<AppVersion> getCurrentVersion() async {
+    final fallback = AppUpdateService.fallbackVersion;
     if (!isSupported) {
-      return _fallbackVersion;
+      return fallback;
     }
     try {
       final map =
           await _channel.invokeMapMethod<String, dynamic>('getAppVersion');
       if (map == null) {
-        return _fallbackVersion;
+        return fallback;
       }
-      final versionName = (map['versionName'] as String?) ?? '0.1.0';
+      final versionName =
+          (map['versionName'] as String?) ?? '${fallback.major}.${fallback.minor}.${fallback.patch}';
       final buildNumber = (map['buildNumber'] as int?) ?? 0;
       final parsed = AppVersion.tryParse(versionName);
       if (parsed == null) {
         return AppVersion(
-          major: _fallbackVersion.major,
-          minor: _fallbackVersion.minor,
-          patch: _fallbackVersion.patch,
-          buildNumber:
-              buildNumber > 0 ? buildNumber : _fallbackVersion.buildNumber,
+          major: fallback.major,
+          minor: fallback.minor,
+          patch: fallback.patch,
+          buildNumber: buildNumber > 0 ? buildNumber : fallback.buildNumber,
         );
       }
       return AppVersion(
@@ -90,7 +85,7 @@ class _NativeAppUpdateService implements AppUpdateService {
         buildNumber: buildNumber > 0 ? buildNumber : parsed.buildNumber,
       );
     } catch (_) {
-      return _fallbackVersion;
+      return fallback;
     }
   }
 
@@ -165,7 +160,10 @@ class _NativeAppUpdateService implements AppUpdateService {
         );
       }
 
-      if (release.version.isNewerThan(current)) {
+      if (AppUpdateService.isUpdateAvailable(
+        current: current,
+        latest: release.version,
+      )) {
         return UpdateCheckResult(
           status: UpdateCheckStatus.updateAvailable,
           currentVersion: current,
@@ -207,6 +205,9 @@ class _NativeAppUpdateService implements AppUpdateService {
     final req = await client.getUrl(uri).timeout(_timeout);
     req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
     req.headers.set(HttpHeaders.userAgentHeader, 'LanguageQuest-App');
+    req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
+    req.headers.set(HttpHeaders.pragmaHeader, 'no-cache');
+    req.headers.set('X-GitHub-Api-Version', '2022-11-28');
     final res = await req.close().timeout(_timeout);
     final body = await utf8.decoder.bind(res).join().timeout(_timeout);
     if (res.statusCode != 200) {

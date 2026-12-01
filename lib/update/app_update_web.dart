@@ -15,7 +15,7 @@ class _WebAppUpdateService implements AppUpdateService {
 
   @override
   Future<AppVersion> getCurrentVersion() async =>
-      const AppVersion(major: 0, minor: 1, patch: 0, buildNumber: 2);
+      AppUpdateService.fallbackVersion;
 
   @override
   Future<UpdateCheckResult> checkForUpdate(

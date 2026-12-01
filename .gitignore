@@ -37,7 +37,7 @@ google-services.json
 .update_repo
 
 # Straggler nested build folder
-language_quest/
+/language_quest/
 
 # User learning data / backup JSON exports
 *backup*.json

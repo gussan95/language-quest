@@ -13,6 +13,24 @@ abstract class AppUpdateService {
     defaultValue: '',
   );
 
+  /// ビルド時に `--dart-define=APP_VERSION=X.Y.Z+N` で指定された既定アプリバージョン。
+  static const String defaultAppVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.1+3',
+  );
+
+  /// プラットフォーム側から取得できない場合等に用いるフォールバックバージョン。
+  static AppVersion get fallbackVersion =>
+      AppVersion.tryParse(defaultAppVersion) ??
+      const AppVersion(major: 1, minor: 0, patch: 1, buildNumber: 3);
+
+  /// 最新バージョンが現在バージョンより新しい場合のみ `true` を返す（同一またはそれ以上は `false`）。
+  static bool isUpdateAvailable({
+    required AppVersion current,
+    required AppVersion latest,
+  }) =>
+      latest.isNewerThan(current);
+
   /// `owner/repo` や GitHub URL を `owner/repo` 形式へ正規化する。不正形式は null。
   static String? normalizeRepository(String raw) {
     var trimmed = raw.trim();

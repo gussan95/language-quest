@@ -41,7 +41,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? _refreshTimer;
   late final StudySettingsService _settingsService =
       widget.settingsService ?? StudySettingsService.inMemory();
@@ -49,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.choicePositionHistory ?? ChoicePositionHistory();
   AppUpdateService? _updateService;
   bool _didAutoCheckUpdate = false;
+  bool _isCheckingAutoUpdate = false;
   UpdateCheckResult? _latestUpdateCheck;
 
   @override
@@ -64,21 +65,61 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _runAutoUpdateCheck();
+    }
+  }
+
   Future<void> _runAutoUpdateCheck() async {
     final service = _updateService;
-    if (service == null || !service.isSupported) {
+    if (service == null || !service.isSupported || _isCheckingAutoUpdate) {
       return;
     }
-    final repo = await service.loadRepository();
-    if (!mounted || repo.trim().isEmpty) {
-      return;
-    }
-    final result = await service.checkForUpdate();
-    if (!mounted) {
-      return;
-    }
-    if (result.status == UpdateCheckStatus.updateAvailable) {
-      setState(() => _latestUpdateCheck = result);
+    _isCheckingAutoUpdate = true;
+    try {
+      final repo = await service.loadRepository();
+      if (!mounted) {
+        return;
+      }
+      if (repo.trim().isEmpty) {
+        if (_latestUpdateCheck != null) {
+          setState(() => _latestUpdateCheck = null);
+        }
+        return;
+      }
+      final result = await service.checkForUpdate();
+      if (!mounted) {
+        return;
+      }
+      final release = result.latestRelease;
+      if (result.status == UpdateCheckStatus.updateAvailable &&
+          release != null &&
+          AppUpdateService.isUpdateAvailable(
+            current: result.currentVersion,
+            latest: release.version,
+          )) {
+        setState(() => _latestUpdateCheck = result);
+        return;
+      }
+      if (result.status == UpdateCheckStatus.networkError ||
+          result.status == UpdateCheckStatus.invalidResponse) {
+        final cachedRelease = _latestUpdateCheck?.latestRelease;
+        if (cachedRelease != null &&
+            !AppUpdateService.isUpdateAvailable(
+              current: result.currentVersion,
+              latest: cachedRelease.version,
+            )) {
+          setState(() => _latestUpdateCheck = null);
+        }
+        return;
+      }
+      if (_latestUpdateCheck != null) {
+        setState(() => _latestUpdateCheck = null);
+      }
+    } finally {
+      _isCheckingAutoUpdate = false;
     }
   }
 
@@ -111,6 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scheduleRefresh();
     if (widget.progressService.recoveredFromCorruptedData) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -138,6 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
     super.dispose();
   }
@@ -1086,17 +1129,39 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
     if (!mounted) {
       return;
     }
+
+    var effectiveCheck = _checkResult;
+    var staleNotified = false;
+    if (effectiveCheck?.status == UpdateCheckStatus.updateAvailable &&
+        effectiveCheck?.latestRelease != null &&
+        !AppUpdateService.isUpdateAvailable(
+          current: current,
+          latest: effectiveCheck!.latestRelease!.version,
+        )) {
+      effectiveCheck = UpdateCheckResult(
+        status: UpdateCheckStatus.upToDate,
+        currentVersion: current,
+        latestRelease: effectiveCheck.latestRelease,
+      );
+      staleNotified = true;
+    }
+
     setState(() {
       _currentVersion = current;
       _repoController.text = repo;
+      _checkResult = effectiveCheck;
     });
+    if (staleNotified) {
+      widget.onResultChanged?.call(effectiveCheck);
+    }
+
     if (widget.autoStartDownload &&
-        _checkResult?.status == UpdateCheckStatus.updateAvailable &&
-        _checkResult?.latestRelease != null) {
-      await _downloadAndInstall(_checkResult!.latestRelease!);
+        effectiveCheck?.status == UpdateCheckStatus.updateAvailable &&
+        effectiveCheck?.latestRelease != null) {
+      await _downloadAndInstall(effectiveCheck!.latestRelease!);
       return;
     }
-    if (_checkResult == null && repo.trim().isNotEmpty) {
+    if (!widget.autoStartDownload && repo.trim().isNotEmpty) {
       await _checkForUpdate(repoOverride: repo);
     }
   }
