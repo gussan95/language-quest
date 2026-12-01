@@ -1,0 +1,49 @@
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+android/.gradle/
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/key.properties
+*.jks
+
+# Logs and local reports
+*-log.txt
+*.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Android release outputs and signing / Firebase secrets
+*.apk
+*.aab
+*.keystore
+*.p12
+*.pem
+*.key
+google-services.json
+
+# Environment and local config
+.env
+.env.*
+.update_repo
+
+# Straggler nested build folder
+language_quest/
+
+# User learning data / backup JSON exports
+*backup*.json
+language_quest_backup*.json
+progress*.json
+
+# OS files
+.DS_Store
+Thumbs.db

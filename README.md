@@ -1,0 +1,161 @@
+# Language Quest
+
+日本語の文や単語からスペイン語を思い出し、段階的に長期記憶へ定着させる間隔反復（SRS）型のスペイン語学習アプリです。
+外部 API やクラウド同期に依存しない完全オフライン採点・ローカル保存に対応しており、Web ブラウザおよび Android（APK）で動作します。
+
+## セットアップ
+
+このリポジトリには `android/` および `web/` プラットフォーム構成が含まれています。Flutter をインストールした PC で、プロジェクトルートにて依存関係を取得してください。
+
+```bash
+flutter pub get
+```
+
+プラットフォームファイルを再生成する必要がある場合のみ、次を実行します（既存の `lib/`・`test/`・`pubspec.yaml` は上書きされません）。
+
+```bash
+flutter create --platforms=android,web --project-name language_quest .
+```
+
+## テスト・解析
+
+```bash
+dart format lib test
+dart analyze lib test
+flutter test
+```
+
+Windows では `run-checks.bat` を実行すると、`dart format`・`flutter analyze`・`flutter test` をまとめて実行し、結果を `check-log.txt` に保存します。
+
+## 起動とビルド
+
+### ブラウザで試す（Web）
+
+```bash
+flutter run -d chrome --web-port 8080
+```
+
+Chrome 以外のブラウザで開く場合は `flutter run -d web-server --web-port 8081` を実行し、表示された URL（`http://localhost:8081`）を開きます。
+
+- 学習データはブラウザの `localStorage` に保存され、タブを閉じても残ります。起動スクリプトごとにポート番号（`start-web.bat` は `8080`、`start-web-server.bat` は `8081`、`LanguageQuest.vbs` は `8090`）が異なるため、別の起動方法や端末間でデータを移したい場合はホーム画面の「バックアップ / 復元」から JSON ファイルで移行してください。
+- Windows では `start-web.bat` / `start-web-server.bat` から起動できます。また、`prepare-apps.bat` でリリース版を `build/web/` にビルドしたうえで `LanguageQuest.vbs` からローカル配信・起動できます（停止するときは `stop-web-server.bat` を実行してください）。
+- スマートフォン縦向き表示を想定しているため、PC ブラウザでは DevTools のデバイス表示（`Ctrl+Shift+M`）を使うと実機に近い見た目で確認できます。
+
+### Android で動かす・APK を作る
+
+Android 実機（USB デバッグ有効）またはエミュレーターを接続して：
+
+```bash
+flutter run
+```
+
+リリース APK を作成する場合：
+
+```bash
+flutter build apk --release
+# ビルド出力: build/app/outputs/flutter-apk/app-release.apk
+# 配布用コピー: LanguageQuest.apk
+```
+
+Windows では `accept-android-licenses.bat`（初回ライセンス同意）や `build-android.bat`（APK ビルドと `LanguageQuest.apk` へのコピー）も利用できます。`applicationId` と署名設定を維持しているため、既存アプリへの上書きインストールで学習データを引き継げます。
+
+## 主な機能
+
+- **学習モードと定着モードの分離**:
+  - **学習モード**: 未学習単語を 1 回 5 語ずつ（残り 5 語未満はすべて）学習します。1 単語ごとに意味・発音・つづり確認カード → 双方向 4 択 → 例文/活用カード → 活用/穴埋め確認 → 必須の入力式確認を経て完了し、完了単語は定着モードの「初回復習待ち」へ登録されます（この段階では SRS や復習タイマーは開始しません）。途中中断してもアプリ再起動後に続きから再開でき、復習期限到達語があっても開始できます。学習画面から直接「覚えてる」「出題しない」へ切り替えてスキップでき、単語一覧からの変更も即座に学習途中セッションへ反映されます。
+  - **定着モード**: 学習完了済み単語を 15 段階 SRS で長期記憶へ定着させます。冠詞ミス優先 → 復習期限到達 → 初回復習待ちの優先順で、確定時点の現在時刻を再判定しながら動的に出題します（未学習・学習途中の単語は出題しません）。出題対象がなくなると「全ての復習単語を終えました！」の完了画面を表示します。
+- **動詞の活用形・名詞/形容詞などの変化学習**:
+  - 中南米スペイン語（`yo / tú / él・ella・usted / nosotros・nosotras / ellos・ellas・ustedes`、原則 `vosotros` 除外）を基準に、規則動詞（`-ar / -er / -ir` 共通ルール）・不規則/語幹変化/再帰動詞・`gustar` 型・`haber`（`hay`）の現在形を学習・出題します。
+  - 名詞（性別・定冠詞/不定冠詞・単数/複数・`el agua` や `las vacaciones` 等の例外）、形容詞（性数4形 / 男女共通2形）、所有形容詞・指示詞などの変化にも対応しています。不変化語には不要な変化形を生成しません。
+  - すべての活用形・変化形は元単語と同じ `itemId`・SRS を共有します。
+- **15 段階 SRS と段階別の出題・入力強制**:
+  - 初回復習待ちでの初回回答は正誤にかかわらず **段階 1（15秒）** から開始します。
+  - **短期定着（段階 1〜4：15秒 → 30秒 → 1分 → 3分）**: 単語・活用中心（標準は選択式、入力設定時は入力式）。
+  - **中期定着（段階 5〜8：10分 → 30分 → 1時間 → 3時間）**: 文章中心（文中の全学習対象単語が段階 5 以上で文章解放、未達成時は単語・活用へフォールバック）。
+  - **長期定着（段階 9〜15：8時間 → 1日 → 3日 → 7日 → 14日 → 30日 → 90日）**: 自力想起のため**入力式を強制**し、選択式への切り替えを禁止します（段階 5〜8 の文章選択に偶然含まれた場合も選択式正解では昇格しません）。段階 15 到達後は 90 日間隔で記憶を維持します。
+  - 誤答時は即復習には入れず段階を 1 つだけ下げて **15 秒後** に再出題します（段階 8 以下へ戻れば選択式形式へ復帰）。文章問題では誤答した単語のみ降格します。段階 2 以上へ降格したあとの 15 秒後の再確認に正解すると、その段階本来の復習間隔へ移行します。
+- **習熟度％の廃止とレベル解放**:
+  - 個々の単語の習熟度％表示・判定を廃止し、SRS 定着段階（1〜15）へ一本化しました。
+  - 単語難易度 Lv.1〜Lv.5 とプレイヤーレベル解放条件（当該レベルの単語 80% 以上が段階 10・1 日以上、かつ文章 80% 以上習得）は維持されています。
+- **オフライン採点・データ保護・バックアップ**:
+  - アクセント記号や大文字小文字を柔軟に判定しつつ `ñ` や冠詞の性（`el / la / los / las`）・主語対応を厳密にチェックします。問題文から答えが推測できる補足は回答後に表示します。
+  - 旧保存データ（v1〜v4）および旧バックアップは、復習間隔の意味に基づき新 15 段階へ重複なく自動移行され、既存の学習済み単語に再学習を強制しません。
+
+## 構成
+
+```text
+assets/data/
+  items.json                     学習対象（550語・品詞・難易度 Lv.1〜3・語形・名詞の性/冠詞）
+  questions.json                 例文/単語問題（2,061問・文章レベル 1〜4・対象単語・許容別解）
+tool/
+  build_content.py               問題データの生成スクリプト（--dry-run / --apply 対応）
+  content/                       レベル別語彙定義・日常会話例文モジュール（items_lv*.py / sentences_lv*.py）
+lib/
+  main.dart                      起動処理（問題データと保存データの読み込み）
+  app.dart                       MaterialApp・SpeechScope 設定
+  models/                        記憶状態（WordLearningStatus・srsStarted）・学習途中状態・v5進捗・バックアップ・活用データモデル・選択式・設定
+  backup/                        JSON ファイルでのバックアップ保存・読み込み（Web / Android SAF）
+  data/
+    content_repository.dart      問題データの読み込みと整合性チェック
+    progress_store.dart          ローカル保存（shared_preferences）
+    study_settings_store.dart    解答方式等の設定保存（進捗データと分離管理）
+    platform_info*.dart          実行環境判定（モバイル／デスクトップ・Web）
+    word_question_generator.dart 自動生成単語・活用・変化問題 ID の識別と基本形生成
+  logic/
+    srs_rules.dart               15段階SRS・誤答時15秒再出題・長期定着入力強制ルール
+    morphology_engine.dart       動詞活用（規則/不規則/再帰/gustar型/haber）・名詞/形容詞/決定詞変化エンジン
+    learn_session.dart           学習モードの単語選定（5語）・多角ステップ進行・途中保存制御
+    answer_checker.dart          入力文のオフライン判定（単語ごと・活用・冠詞の性・文全体）
+    distractor_generator.dart    SRS定着段階・品詞・活用形に基づく誤答候補生成
+    choice_question_builder.dart 既存問題および活用/変化問題からの選択式問題構築
+    choice_evaluator.dart        選択式回答の採点・語ごとの判定と誤答位置表示
+    session_builder.dart         定着モードの優先順位・動的出題選択・ホーム集計
+    sentence_selector.dart       段階5以上の文章問題解放判定と例文選択ロジック
+    level_rules.dart             プレイヤーレベルによる出題制限と80%解放条件
+    review_level.dart            定着段階（1〜15）・復習間隔（秒/分/時間/日）・状態サマリー表示
+    noun_highlighter.dart        名詞と直前冠詞の性による色分け（表示専用）
+    progress_service.dart        学習・定着の採点反映・状態更新・マイグレーション・即時保存
+    study_session.dart           定着セッションの進行（固定・動的再判定・自己修正・確定処理）
+  speech/
+    speech_config.dart           中南米スペイン語優先の音声・認識ロケールと速度設定
+    speech_engine.dart           音声読み上げ・音声認識エンジンの抽象インターフェース
+    speech_services.dart         アプリ全体で共有する音声機能（SpeechScope）
+    tts_controller.dart          読み上げ管理（排他制御・連打防止・停止）
+    recognition_controller.dart  音声入力の状態管理（許可・録音中・完了・失敗・言語切替）
+    speech_platform.dart         プラットフォーム別音声エンジンの条件付き export
+    speech_platform_web.dart     Web Speech API 実装（dart:js_interop）
+    speech_platform_native.dart  Android 実装（flutter_tts / speech_to_text）
+    speech_platform_stub.dart    非対応プラットフォーム向けスタブ
+    speech_native_mapping.dart   Android 音声・エラーコードのマッピング
+  screens/
+    home_screen.dart             ホーム画面（学習モード・定着モード分離・レベル進捗・回答方式・バックアップ）
+    learn_screen.dart            学習モード画面（カード・4択・活用表・穴埋め・必須入力・連続学習）
+    study_screen.dart            定着モード画面（段階9+入力強制・選択/入力切替・音声入出力・判定修正）
+    result_screen.dart           復習完了／結果画面（「全ての復習単語を終えました！」・段階変化一覧）
+    word_list_screen.dart        単語一覧画面（学習状態・段階1〜15・短期/中期/長期・覚えてる/出題しない）
+  widgets/
+    choice_study_panel.dart      片手操作向け選択式クイズUI（単語4択・文章組み立て・冠詞選択）
+    gender_text.dart             名詞の性・冠詞の色分け表示ウィジェット
+    speech_widgets.dart          読み上げ・マイクボタン・音声入力案内 UI
+test/                            自動テスト（学習モード・活用・15段階SRS・定着モード・データ保護）
+```
+
+## 音声機能
+
+- **読み上げ（スピーカーアイコン）**: 正解例・別解・単語・活用形をスペイン語の音声で読み上げます（日本語の問題文や解説は読み上げません）。音声は中南米スペイン語（`es-419` → `es-MX` → `es-US` → `es-CO` → `es-AR` → その他中南米 → `es-ES` 等）を優先して選択します（`lib/speech/speech_config.dart` で変更可能）。
+- **音声入力（マイクボタン）**: 中南米スペイン語優先（`es-419` → `es-MX` → `es-US` → `es-ES` の自動フォールバック）で音声入力します。認識結果は入力欄に入るだけで、確認・修正してから「解答を確認」を押すと手入力と同じ判定で採点します。
+- **動作環境と制約**:
+  - Web 版は `dart:js_interop` 経由で Web Speech API を利用します。音声入力は Chrome・Edge・Safari で利用でき（Firefox は非対応）、`https://` または `http://localhost` でのみ動作します。
+  - Android 版は `flutter_tts` と `speech_to_text` を利用します（マイク権限 `RECORD_AUDIO` を使用）。
+  - 読み上げ・認識に利用できる音声と言語パックは端末・ブラウザによって異なります。発音の良し悪しの採点は行いません。
+
+## 問題の追加
+
+`tool/build_content.py` の `ITEMS`（学習対象）・`NOUNS`（名詞の性・冠詞）・`SENTENCES`（例文）を編集して、次の手順で JSON を生成します。
+
+```bash
+python tool/build_content.py --dry-run   # 既存問題への影響を確認
+python tool/build_content.py --apply     # 変更を反映（assets/data/ に出力）
+```
+
+例文に含まれる学習対象と語形は正解文から自動で抽出され、各学習対象は自分の難易度以下で出題できる例文が 5 つ以上ないとエラーで知らせます。

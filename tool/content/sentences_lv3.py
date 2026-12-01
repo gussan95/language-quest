@@ -1,0 +1,396 @@
+# -*- coding: utf-8 -*-
+"""Lv.3 例文バッチ（Lv.3接続詞・動詞・抽象名詞・時間名詞）。"""
+
+SENTENCES_LV3 = [
+    # ---- 接続詞・動詞 ----
+    (3, "仕事は難しいですが、それでも毎日楽しんでいます。", "El trabajo es difícil; sin embargo, me gusta mucho.", [], ""),
+    (3, "雨が降っていますが、それでも友達と出かけます。", "Hay lluvia; sin embargo, salimos a caminar.", [], ""),
+    (3, "失敗はありますが、それでも目標に向かって続けます。", "Tenemos fracasos; sin embargo, seguimos con la meta.", [], ""),
+    (3, "意見の違いはありますが、それでも良い関係です。", "Hay diferencias de opinión; sin embargo, tenemos buena relación.", [], ""),
+    (3, "過去には問題もありましたが、それでも未来は明るいです。", "El pasado es difícil; sin embargo, confío en el futuro.", [], ""),
+
+    (3, "私は自分の家族を信頼しています。", "Confío mucho en mi familia.", [], ""),
+    (3, "私を信頼してくれますか？", "¿Confías en mí?", [], ""),
+    (3, "彼女は自分の同僚を信頼しています。", "Ella confía en sus compañeros.", [], ""),
+    (3, "私たちはより良い未来を信じています（信頼しています）。", "Confiamos en el futuro.", [], ""),
+    (3, "彼らは自分の力を信じています。", "Ellos confían en su fuerza.", [], ""),
+
+    (3, "時々その解決策を疑います（迷います）。", "A veces dudo de esa solución.", [], ""),
+    (3, "君はまだその意見を疑っているの？", "¿Dudas todavía de su opinión?", [], ""),
+    (3, "彼は良い結果が出るか疑っています。", "Él duda del éxito del plan.", [], ""),
+    (3, "私たちは友情を疑いません。", "No dudamos de nuestra amistad.", [], ""),
+    (3, "彼女たちはその情報の真実性を疑います。", "Ellas dudan de esa noticia.", [], ""),
+
+    (3, "友達には決して嘘をつきません。", "Nunca miento a mis amigos.", [], ""),
+    (3, "なぜ私に嘘をつくのですか？", "¿Por qué me mientes?", [], ""),
+    (3, "彼は理由について嘘をつきます。", "Él miente sobre la razón.", [], ""),
+    (3, "私たちは家族に嘘をつきません。", "No mentimos a nuestra familia.", [], ""),
+    (3, "彼女たちは怖さ（恐れ）から嘘をつきます。", "Ellas mienten por miedo.", [], ""),
+
+    (3, "時間がないのでその仕事は断ります。", "Rechazo ese trabajo porque no tengo tiempo.", [], ""),
+    (3, "どうしてそんなに良いチャンス（機会）を断るのですか？", "¿Por qué rechazas esa oportunidad?", [], ""),
+    (3, "彼女はその招待（計画）を断ります。", "Ella rechaza ese plan.", [], ""),
+    (3, "私たちは悪い習慣を拒否します（受け入れません）。", "Rechazamos esa mala costumbre.", [], ""),
+    (3, "彼らはそのサービスを断ります。", "Ellos rechazan el servicio.", [], ""),
+
+    (3, "家ではそれを許しません。", "No permito eso en mi casa.", [], ""),
+    (3, "この部屋で写真を撮ることを許可してくれますか？", "¿Permites sacar fotos aquí?", [], ""),
+    (3, "先生は教室（授業）での質問を許可します。", "El profesor permite preguntas en la clase.", [], ""),
+    (3, "私たちは自由に話すことを許可します。", "Permitimos hablar con libertad.", [], ""),
+    (3, "彼らは大きな音を許可しません。", "Ellos no permiten gritar aquí.", [], ""),
+
+    (3, "この公園で車を運転することを禁止します。", "Prohíbo manejar en el parque.", [], ""),
+    (3, "どうして大声を出すのを禁止するのですか？", "¿Por qué prohíbes gritar?", [], ""),
+    (3, "先生は授業中のスマホを禁止しています。", "El profesor prohíbe el celular en clase.", [], ""),
+    (3, "私たちは危険な場所に入ることを禁止します。", "Prohibimos entrar en lugares peligrosos.", [], ""),
+    (3, "この病院では大声を禁止しています。", "Prohíben gritar en este hospital.", [], ""),
+
+    (3, "家では決して叫びません。", "Nunca grito en casa.", [], ""),
+    (3, "なぜそんなに大声で叫んでいるのですか？", "¿Por qué gritas?", [], ""),
+    (3, "彼は喜びで大声を上げます（叫びます）。", "Él grita con alegría.", [], ""),
+    (3, "私たちはホテルでは叫びません。", "No gritamos en el hotel.", [], ""),
+    (3, "子どもたちは公園で元気に叫びます。", "Los niños gritan con energía en el parque.", [], ""),
+
+    (3, "家族で将来について話し合います（議論します）。", "Discuto sobre el futuro con mi familia.", [], ""),
+    (3, "この件についていつも話し合いますか？（議論する？）", "¿Siempre discutes sobre este caso?", [], ""),
+    (3, "彼女は上司と解決策について議論します。", "Ella discute con el jefe sobre la solución.", [], ""),
+    (3, "私たちは小さなことで言い争いません。", "No discutimos por cosas pequeñas.", [], ""),
+    (3, "彼らはお金のことで議論します。", "Ellos discuten sobre el dinero.", [], ""),
+
+    (3, "兄弟とけんかすることはありません。", "Nunca peleo con mi hermano.", [], ""),
+    (3, "どうしていつもけんかをするのですか？", "¿Por qué peleas siempre?", [], ""),
+    (3, "子どもたちが公園でけんかします。", "Los niños pelean en el parque.", [], ""),
+    (3, "私たちは意見の違いでけんかしません。", "No peleamos por diferencias de opinión.", [], ""),
+    (3, "彼は自分の目標のために努力します（戦います）。", "Él pelea por sus metas.", [], ""),
+
+    (3, "来年に彼女（恋人）と結婚します。", "Me caso con mi novia el próximo año.", [], ""),
+    (3, "いつ結婚するのですか？", "¿Cuándo te casas?", [], ""),
+    (3, "彼女は自分のパートナーと来月結婚します。", "Ella se casa con su pareja el próximo mes.", [], ""),
+    (3, "私たちは土曜日に結婚します。", "Nos casamos el sábado.", [], ""),
+    (3, "私の友達2人は今年結婚します。", "Mis amigos se casan este año.", [], ""),
+
+    (3, "1か月間、家族と離れます。", "Me separo de mi familia por un mes.", [], ""),
+    (3, "どうしてグループから離れるのですか？", "¿Por qué te separas del grupo?", [], ""),
+    (3, "そのカップル（夫婦）は別れます。", "Esa pareja se separa.", [], ""),
+    (3, "私たちはこの通りで別れます（分かれます）。", "Nos separamos en esta calle.", [], ""),
+    (3, "彼女たちは仕事のために離れます。", "Ellas se separan por el trabajo.", [], ""),
+
+    (3, "力を込めて目標を達成します。", "Logro mis metas con fuerza.", [], ""),
+    (3, "今日中に終えられますか？（達成できますか？）", "¿Logras terminar hoy?", [], ""),
+    (3, "彼女はいつも成功を収めます（達成します）。", "Ella siempre logra su éxito.", [], ""),
+    (3, "私たちは経験によって目標を達成します。", "Logramos muchas metas con experiencia.", [], ""),
+    (3, "彼らは大きな成功を収めます。", "Ellos logran un gran éxito.", [], ""),
+
+    (3, "ここではとても良いことが起こります。", "Aquí ocurren cosas muy buenas.", [], ""),
+    (3, "正午に何かが起こります。", "Algo ocurre al mediodía.", [], ""),
+    (3, "いつもこの時間に同じ問題が起こります。", "Siempre ocurre el mismo problema a esta hora.", [], ""),
+    (3, "世界中で毎秒変化が起こっています。", "En el mundo ocurren cambios cada segundo.", [], ""),
+    (3, "今ここで何が起こっているのですか？", "¿Qué ocurre aquí ahora?", [], ""),
+
+    (3, "このやり方はとても簡単だとわかります。", "Esta manera resulta muy fácil.", [], ""),
+    (3, "この仕組みはとても優れています（良い結果になります）。", "Este sistema resulta muy bueno.", [], ""),
+    (3, "それらの例は結果としてとても簡単です。", "Esos ejemplos resultan muy fáciles.", [], ""),
+    (3, "みんなにとって素晴らしいチャンスになります。", "Resulta una gran oportunidad para todos.", [], ""),
+    (3, "新しいやり方はうまくいきます（成功します）。", "Las nuevas formas resultan con éxito.", [], ""),
+
+    # ---- 名詞：時間・空間・計算 ----
+    (3, "ここから空港までの距離は大きいです（遠いです）。", "La distancia desde aquí al aeropuerto es grande.", [], ""),
+    (3, "短い距離を歩きます。", "Camino distancias pequeñas.", [], ""),
+    (3, "地図で距離を確認します。", "Miro la distancia en el mapa.", [], ""),
+    (3, "中心地とビーチの距離はどのくらいですか？", "¿Cuál es la distancia entre el centro y la playa?", [], ""),
+    (3, "私たちの間に距離はありません。", "No hay distancia entre nosotros.", [], ""),
+
+    (3, "1秒待ってください！", "Espera un segundo, por favor.", [], ""),
+    (3, "10秒で終わります。", "Termino en diez segundos.", [], ""),
+    (3, "1分にはたくさんの秒があります。", "Un minuto tiene muchos segundos.", [], ""),
+    (3, "一秒一秒（毎秒）を大切に生きます。", "Cada segundo de la vida es importante.", [], ""),
+    (3, "数秒で返事を受け取ります。", "Recibo tu mensaje en pocos segundos.", [], ""),
+
+    (3, "明け方（未明）の街はとても静かです。", "La madrugada es muy tranquila.", [], ""),
+    (3, "未明の3時に起きました（起きます）。", "Me despierto a las tres de la madrugada.", [], ""),
+    (3, "飛行機の便が明け方に出発します。", "Mi avión sale de madrugada.", [], ""),
+    (3, "暑い日は明け方に走ります。", "Corro en las madrugadas de calor.", [], ""),
+    (3, "未明はタクシーが少ないです。", "Hay pocos taxis de madrugada.", [], ""),
+
+    (3, "正午に友達と昼食を食べます。", "Al mediodía como con mis amigos.", [], ""),
+    (3, "太陽は正午に一番暑いです。", "El sol hace calor al mediodía.", [], ""),
+    (3, "正午までオフィスにいます。", "Estoy en la oficina hasta el mediodía.", [], ""),
+    (3, "その店は正午に一度閉まります。", "Esa tienda cierra al mediodía.", [], ""),
+    (3, "正午の電車で戻りましょう。", "Volvemos en el tren del mediodía.", [], ""),
+
+    (3, "今日の日付は何日ですか？", "¿Cuál es la fecha de hoy?", [], ""),
+    (3, "誕生日の日付を教えてくれますか？", "¿Me dices la fecha de tu cumpleaños?", [], ""),
+    (3, "来月の旅行の日付を決めました（決めます）。", "Decidimos la fecha del viaje.", [], ""),
+    (3, "これらの大切な日付を覚えましょう。", "Recuerdo todas estas fechas.", [], ""),
+    (3, "結婚の日付が近いです。", "La fecha está cerca.", [], ""),
+
+    # ---- 名詞：思考・議論・構造 ----
+    (3, "あなたの意見が知りたいです（聞かせて）。", "Quiero saber tu opinión.", [], ""),
+    (3, "私には少し違う意見があります。", "Tengo una opinión diferente.", [], ""),
+    (3, "みんなそれぞれの意見を持っています。", "Cada persona tiene sus opiniones.", [], ""),
+    (3, "このサービスについての意見をお願いできますか？", "¿Me das tu opinión sobre el servicio?", [], ""),
+    (3, "彼女の両親の意見も大切です。", "La opinión de tus padres es importante.", [], ""),
+
+    (3, "この問題には簡単な解決策があります。", "Hay una solución fácil para este problema.", [], ""),
+    (3, "私たちは一緒に解決策を探しています。", "Buscamos una solución juntos.", [], ""),
+    (3, "もっと良い解決策（複数）を見つけたいです。", "Quiero encontrar soluciones mejores.", [], ""),
+    (3, "あなたの助言が良い解決策です。", "Tu idea es la mejor solución.", [], ""),
+    (3, "問題にはいつも解決策があります。", "Siempre hay solución para cada caso.", [], ""),
+
+    (3, "あなたの言う通りですね（正しさ／理由があります）。", "Tienes razón.", [], "tener razón ＝ 「君の言う通りだ／正しい」という定番表現。"),
+    (3, "彼女には怒る理由があります。", "Ella tiene sus razones.", [], ""),
+    (3, "遅く着いた理由を説明します。", "Explico la razón de llegar tarde.", [], ""),
+    (3, "理由もなく怒りません。", "No estoy enojado sin razón.", [], ""),
+    (3, "同じ理由でここに来ます。", "Vengo por la misma razón.", [], ""),
+
+    (3, "わかりやすい例を1つあげますね（教えます）。", "Te doy un buen ejemplo.", [], ""),
+    (3, "いくつか例を書いてもらえますか？", "¿Escribes unos ejemplos, por favor?", [], ""),
+    (3, "その例で意味がよくわかりました（理解します）。", "Entiendo bien con ese ejemplo.", [], ""),
+    (3, "別の例を探しましょう。", "Buscamos otro ejemplo.", [], ""),
+    (3, "彼女は学生たちにとっての良いお手本（例）です。", "Ella es un buen ejemplo para los estudiantes.", [], ""),
+
+    (3, "人生はとても美しいですが、時には難しいです。", "La vida es bonita, pero difícil a veces.", [], ""),
+    (3, "この街での新しい生活を愛しています。", "Amo mi nueva vida en esta ciudad.", [], ""),
+    (3, "人生で健康は最も大切です。", "La salud es muy importante en la vida.", [], ""),
+    (3, "私たちの生活はとても平和で幸せです。", "Nuestra vida tiene paz y alegría.", [], ""),
+    (3, "生活の中で経験から学びます。", "En la vida aprendemos de la experiencia.", [], ""),
+
+    (3, "世界中のいろいろな国に友達がいます。", "Tengo amigos en todo el mundo.", [], ""),
+    (3, "世界中の文化について学びます。", "Aprendemos sobre culturas del mundo.", [], ""),
+    (3, "世界はとても広くて興味深いです。", "El mundo es grande y muy interesante.", [], ""),
+    (3, "世界中には異なる習慣があります。", "Hay muchas costumbres en el mundo.", [], ""),
+    (3, "世界の平和を望みます。", "Queremos paz en el mundo.", [], ""),
+
+    (3, "仕事の大部分を今日終えました（終えます）。", "Termino una gran parte del trabajo hoy.", [], ""),
+    (3, "この街の古い部分（旧市街）が好きです。", "Me gusta la parte vieja de la ciudad.", [], ""),
+    (3, "私たちは一つのグループの一部です。", "Somos parte del mismo grupo.", [], ""),
+    (3, "これらの部分は同じシステムの一部です。", "Estas partes son del sistema.", [], ""),
+    (3, "話のその部分はわかりませんでした。", "No entiendo esa parte de la historia.", [], ""),
+
+    (3, "いろいろな方法でスペイン語を学べます。", "Hay muchas formas de aprender español.", [], ""),
+    (3, "このやり方で解決策を見つけましょう。", "De esta forma encontramos una solución.", [], ""),
+    (3, "どの方法が一番いいですか？", "¿Cuál es la mejor forma de llegar?", [], ""),
+    (3, "そのパンはとてもきれいな形をしています。", "Ese pan tiene una forma muy bonita.", [], ""),
+    (3, "これらのやり方には違いがあります。", "Estas formas tienen diferencias.", [], ""),
+
+    (3, "別のやり方でやってみます。", "Intento de otra manera.", [], ""),
+    (3, "同じ方法でその問題を説明します。", "Explico el problema de la misma manera.", [], ""),
+    (3, "これが一番良い生き方です。", "Es la mejor manera de vivir.", [], ""),
+    (3, "他のやり方も試してみます。", "Probamos otras maneras también.", [], ""),
+    (3, "その食べ方は健康にとても良いです。", "Esa manera de comer da mucha salud.", [], ""),
+
+    (3, "この場合、現金で払う必要があります。", "En este caso, necesito pagar en efectivo.", [], ""),
+    (3, "いくつか難しいケース（場合）があります。", "Hay casos muy difíciles aquí.", [], ""),
+    (3, "どんな場合でも君の味方です（助けます）。", "En todo caso, te ayudo siempre.", [], ""),
+    (3, "このケースでは許可が必要です。", "En este caso necesitamos permiso.", [], ""),
+    (3, "特別な（別の）場合は上司に聞きます。", "En otro caso pregunto al jefe.", [], ""),
+
+    (3, "今週末に海へ行きます。", "Voy a la playa el fin de semana.", [], "fin de semana ＝ 週末"),
+    (3, "この話の終わりはとても幸せです。", "El fin de esta historia es feliz.", [], ""),
+    (3, "今月の終わりにお金を受け取ります。", "Al fin del mes recibo mi dinero.", [], ""),
+    (3, "どんなことにも始まりと終わりがあります。", "Todo tiene un principio y un fin.", [], ""),
+    (3, "日曜日は週末（週の終わり）です。", "El domingo es el fin de semana.", [], ""),
+
+    (3, "最初はスペイン語が難しいです。", "Al principio este idioma es difícil.", [], "al principio ＝ 最初は／はじめに"),
+    (3, "この話の始まりがとても好きです。", "Me encanta el principio de la historia.", [], ""),
+    (3, "年の初めに仕事を始めます。", "Al principio del año empiezo el trabajo.", [], ""),
+    (3, "最初から始めましょう。", "Empezamos desde el principio.", [], ""),
+    (3, "仕事の初めは緊張します。", "Al principio del trabajo estoy nervioso.", [], ""),
+
+    (3, "あなたのスペイン語のレベルはとても高いですね！", "Tu nivel de español es muy bueno.", [], ""),
+    (3, "もっと上のレベルになりたいです。", "Quiero tener un nivel mejor.", [], ""),
+    (3, "このレベルはグループにとって簡単です。", "Este nivel es fácil para el grupo.", [], ""),
+    (3, "いろいろなレベルのクラス（授業）があります。", "Hay clases de muchos niveles.", [], ""),
+    (3, "サービスのレベルは最高です。", "El nivel del servicio es genial.", [], ""),
+
+    (3, "それはとても大切な要点（ポイント）です。", "Ese es un punto muy importante.", [], ""),
+    (3, "この点については賛成です。", "En este punto estoy de acuerdo.", [], ""),
+    (3, "大切なポイントをすべて書きます。", "Escribo todos los puntos importantes.", [], ""),
+    (3, "次の要点に進みましょう。", "Seguimos al próximo punto.", [], ""),
+    (3, "あなたの考えには良い点があります。", "Tu idea tiene buenos puntos.", [], ""),
+
+    (3, "スマホの番号を教えてくれますか？", "¿Me das tu número de celular?", [], ""),
+    (3, "大きな数字をスペイン語で言えますか？", "¿Sabes decir números grandes en español?", [], ""),
+    (3, "私の部屋番号はどれですか？", "¿Cuál es el número de mi habitación?", [], ""),
+    (3, "住所と家の番号を書きます。", "Escribo mi dirección y el número.", [], ""),
+    (3, "同じ番号にまた電話しています。", "Llamo al mismo número otra vez.", [], ""),
+
+    (3, "すごい量の仕事がテーブルにあります。", "Hay una gran cantidad de trabajo.", [], ""),
+    (3, "正しい量（分量）のお米と水を入れます。", "Pongo una buena cantidad de arroz.", [], ""),
+    (3, "この国ではたくさんの量のお茶が飲まれています。", "Toman mucha cantidad de té aquí.", [], ""),
+    (3, "必要な分（量）だけ買います。", "Compro solo la cantidad necesaria.", [], ""),
+    (3, "人々の数（量）が多いです。", "Hay una cantidad grande de gente.", [], ""),
+
+    (3, "半分だけ食べます、もう半分は君の分だよ。", "Como la mitad, la otra mitad es para ti.", [], ""),
+    (3, "仕事の半分をもう終えました。", "Ya termino la mitad del trabajo.", [], ""),
+    (3, "クラスの半分はメキシコ出身です。", "La mitad del grupo es de México.", [], ""),
+    (3, "お金の半分を将来（未来）のために貯金します。", "Ahorro la mitad de mi dinero para el futuro.", [], ""),
+    (3, "りんごを半分にします（半分だけ食べます）。", "Quiero solo la mitad de esa manzana.", [], ""),
+
+    (3, "大多数の人々がこの街に住んでいます。", "La mayoría de la gente vive en el centro.", [], ""),
+    (3, "大多数の学生は毎日スペイン語を学びます。", "La mayoría de los estudiantes estudia cada día.", [], ""),
+    (3, "友達のほとんどがパーティーに来ます。", "La mayoría de mis amigos viene a la fiesta.", [], ""),
+    (3, "大多数のお客さんはカードで払います。", "La mayoría de los clientes paga con tarjeta.", [], ""),
+    (3, "大多数の人は自由と平和を望んでいます。", "La mayoría quiere paz y libertad.", [], ""),
+
+    (3, "私たちのグループには5人の友達がいます。", "En nuestro grupo hay cinco amigos.", [], ""),
+    (3, "別のグループと一緒に旅行します。", "Viajamos con otro grupo.", [], ""),
+    (3, "たくさんのグループが公園で運動しています。", "Hay muchos grupos en el parque.", [], ""),
+    (3, "そのグループの人たちはとても親切です。", "La gente de ese grupo es amable.", [], ""),
+
+    (3, "どんなタイプの音楽が好きですか？", "¿Qué tipo de música te gusta?", [], ""),
+    (3, "こういうタイプの仕事が好きです。", "Me gusta este tipo de trabajo.", [], ""),
+    (3, "レストランにはいろいろな種類の食べ物があります。", "Hay muchos tipos de comida aquí.", [], ""),
+    (3, "そのタイプの靴は安いです。", "Ese tipo de zapatos es barato.", [], ""),
+    (3, "同じ種類の果物を買います。", "Compro el mismo tipo de fruta.", [], ""),
+
+    (3, "スペイン語の授業は9時に始まります。", "La clase de español empieza a las nueve.", [], ""),
+    (3, "月曜日は授業がたくさんあります。", "Tengo muchas clases los lunes.", [], ""),
+    (3, "この学校にはどんな種類のスポーツがありますか？", "¿Qué clase de deporte haces tú?", [], ""),
+    (3, "とても楽しいクラス（授業）です。", "Es una clase muy divertida.", [], ""),
+
+    (3, "この街の地下鉄の仕組み（システム）はとても便利です。", "El sistema del metro es muy fácil.", [], ""),
+    (3, "会社で新しいシステムを使っています。", "Usamos un sistema nuevo en la empresa.", [], ""),
+    (3, "教育システムについて話しています。", "Hablamos sobre el sistema de la escuela.", [], ""),
+    (3, "これらのシステムはよく機能しません（エラーがあります）。", "Estos sistemas tienen errores.", [], ""),
+
+    (3, "このホテルのサービスはとても親切です。", "El servicio de este hotel es muy amable.", [], ""),
+    (3, "レストランではとても良いサービスを受けました（あります）。", "Este restaurante tiene buen servicio.", [], ""),
+    (3, "たくさんの良いサービスがあります。", "Hay muchos servicios buenos aquí.", [], ""),
+    (3, "お客様へのサービスが何より重要です。", "El servicio al cliente es muy importante.", [], ""),
+
+    (3, "先生に早く帰る許可をもらいます（求めます）。", "Pido permiso al profesor para salir.", [], ""),
+    (3, "許可なしでここに入ってはいけません（入らない）。", "Sin permiso no entras aquí.", [], ""),
+    (3, "写真を撮る許可をいただけますか？", "¿Tengo su permiso para sacar fotos?", [], ""),
+    (3, "上司が私たちに休みの許可をくれます。", "El jefe nos da permiso.", [], ""),
+
+    (3, "あなたと働く素晴らしい機会です。", "Es una gran oportunidad para trabajar contigo.", [], ""),
+    (3, "スペイン語を練習する機会がありますか？", "¿Tienes oportunidad de hablar español?", [], ""),
+    (3, "新しいチャンス（機会）を探しています。", "Busco nuevas oportunidades.", [], ""),
+    (3, "この旅はとても良い経験とチャンスです。", "Este viaje es una buena oportunidad.", [], ""),
+
+    (3, "この会社で働くことは良い経験になります。", "Tengo buena experiencia en este trabajo.", [], ""),
+    (3, "彼女の経験について話を聞きます。", "Escucho sobre su experiencia.", [], ""),
+    (3, "旅のたくさんの経験が思い出になります。", "Tengo muchas experiencias de viaje.", [], ""),
+    (3, "人生には色々な経験が必要です。", "Es necesario tener experiencia en la vida.", [], ""),
+
+    # ---- 名詞：心・感性・抽象・過去未来 ----
+    (3, "その家族旅行はとても良い思い出です。", "Ese viaje es un buen recuerdo.", [], ""),
+    (3, "楽しい思い出をたくさん持っています。", "Tengo muchos recuerdos felices.", [], ""),
+    (3, "昔の友人の思い出は忘れません。", "El recuerdo de mi amigo es importante.", [], ""),
+    (3, "街の素敵な思い出を抱えて帰ります（思い出を持って戻ります）。", "Llevo buenos recuerdos de tu ciudad.", [], ""),
+    (3, "写真のおかげで思い出がよみがえります（思い出があります）。", "Con estas fotos tengo un buen recuerdo.", [], ""),
+
+    (3, "自分の夢を追いかけて（実現するために）頑張っています。", "Trabajo por mi sueño.", [], ""),
+    (3, "大きい夢を持っていますか？", "¿Tienes sueños grandes?", [], ""),
+    (3, "いつかメキシコに住むのが私の夢です。", "Mi sueño es vivir en México.", [], ""),
+    (3, "眠っているときによく素敵な夢を見ます（良い夢があります）。", "Tengo un sueño muy bonito.", [], ""),
+    (3, "すべての夢には努力（力）が必要です。", "Los sueños necesitan mucha fuerza.", [], ""),
+
+    (3, "今年の目標はスペイン語をたくさん話すことです。", "Mi meta este año es hablar español.", [], ""),
+    (3, "あなたにはどんな目標がありますか？", "¿Cuáles son tus metas?", [], ""),
+    (3, "新しい目標に向かって毎日勉強します。", "Estudio cada día por esa meta.", [], ""),
+
+    (3, "あなたの仕事での成功を願っています（成功があります）。", "Tienes mucho éxito en tu trabajo.", [], ""),
+    (3, "小さな成功が大きな喜びを生みます（くれます）。", "Un pequeño éxito da mucha alegría.", [], ""),
+    (3, "大きな成功には失敗も伴います（失敗があります）。", "Sin fracasos no hay éxito.", [], ""),
+
+    (3, "失敗を恐れてはいけません（失敗から学びます）。", "Aprendo de mis fracasos.", [], ""),
+    (3, "最初の失敗は恥ずかしいことではありません（問題ありません）。", "El primer fracaso no es un problema.", [], ""),
+    (3, "それは完全に失敗でした（失敗です）。", "Es un fracaso.", [], ""),
+    (3, "たくさんの失敗のあとで成功します。", "Después de muchos fracasos llega el éxito.", [], ""),
+
+    (3, "失敗することへの恐怖（恐れ）はありません。", "No tengo miedo.", [], "tener miedo ＝ 怖い／恐れる"),
+    (3, "夜道を歩くのを怖がっていますか？（恐れがある？）", "¿Tienes miedo de caminar de noche?", [], ""),
+    (3, "子どもたちは大きな犬に恐怖を感じています。", "Los niños tienen miedo del perro.", [], ""),
+    (3, "恐れを克服して（恐れなしで）新しいことを始めます。", "Empiezo sin miedo.", [], ""),
+    (3, "彼女は未来に対する恐れがありません。", "Ella no tiene miedo del futuro.", [], ""),
+
+    (3, "このニュースは私に大きな喜びを与えてくれます。", "Esta noticia me da mucha alegría.", [], ""),
+    (3, "家族と過ごす時間は家に喜びをもたらします。", "La familia trae alegría a la casa.", [], ""),
+    (3, "子どもたちの喜びは大切です。", "Las alegrías de los niños son importantes.", [], ""),
+    (3, "彼女はいつも喜びに満ちています。", "Ella siempre tiene alegría.", [], ""),
+
+    (3, "家族の愛は大きいです。", "El amor de la familia es grande.", [], ""),
+    (3, "愛と友情は大切です。", "El amor y la amistad son importantes.", [], ""),
+    (3, "母の愛を感じます。", "Siento el amor de mi madre.", [], ""),
+    (3, "彼は自分の国を深く愛しています（国への愛があります）。", "Él tiene mucho amor por su país.", [], ""),
+    (3, "愛はお金より大切だと言います。", "Dicen que el amor es más importante que el dinero.", [], ""),
+
+    (3, "私たちの友情はとても大切です。", "Nuestra amistad es muy importante.", [], ""),
+    (3, "何年もの長い友情があります。", "Tenemos una amistad de muchos años.", [], ""),
+    (3, "素敵な友情に感謝します。", "Agradezco nuestra amistad.", [], ""),
+    (3, "友情はたくさんの喜びをくれます。", "La amistad da mucha alegría.", [], ""),
+
+    (3, "あなたをとても信頼しています（信頼があります）。", "Tengo mucha confianza en ti.", [], ""),
+    (3, "信頼がなければ良い関係はできません。", "Sin confianza no hay relación.", [], ""),
+    (3, "彼女は自信を持って話します。", "Ella habla con confianza.", [], ""),
+    (3, "グループには信頼と尊敬が必要です。", "Un grupo necesita confianza y respeto.", [], ""),
+    (3, "両親からの信頼に感謝しています。", "Agradezco la confianza de mis padres.", [], ""),
+
+    (3, "両親を深く尊敬しています（尊敬があります）。", "Tengo mucho respeto por mis padres.", [], ""),
+    (3, "会話では尊敬が大切です。", "El respeto es importante en la conversación.", [], ""),
+    (3, "先生は敬意（尊敬）をもって話します。", "El profesor habla con respeto.", [], ""),
+    (3, "他文化を尊重する（尊敬を持つ）必要があります。", "Es necesario tener respeto por otras culturas.", [], ""),
+
+    (3, "自由はすべての人にとって大切です。", "La libertad es importante para todos.", [], ""),
+    (3, "自由に生きたいです。", "Quiero vivir con libertad.", [], ""),
+    (3, "この国にはたくさんの自由があります。", "Hay mucha libertad en este país.", [], ""),
+    (3, "私たちには意見を言う自由があります。", "Tenemos libertad para dar nuestra opinión.", [], ""),
+
+    (3, "健康はお金より大切です。", "La salud es más importante que el dinero.", [], ""),
+    (3, "野菜とスポーツで健康に気をつけています。", "Cuido mi salud con verduras y deporte.", [], ""),
+    (3, "健康に気をつけてくださいね。", "Cuida tu salud, por favor.", [], ""),
+    (3, "とても健康状態が良いです。", "Tiene muy buena salud.", [], ""),
+
+    (3, "今日はとても元気（エネルギーがいっぱい）です。", "Tengo mucha energía hoy.", [], ""),
+    (3, "コーヒーを飲むと元気（エネルギー）が出ます。", "El café me da energía.", [], ""),
+    (3, "スポーツをするエネルギーがありません。", "No tengo energía para hacer deporte.", [], ""),
+    (3, "子どもたちはエネルギーに満ちています。", "Los niños tienen mucha energía.", [], ""),
+
+    (3, "これを運ぶにはもっと力が必要です。", "Necesito más fuerza para llevar esto.", [], ""),
+    (3, "家族が私に力をくれます。", "Mi familia me da fuerza.", [], ""),
+    (3, "彼女にはまだ力がありません。", "Ella no tiene fuerza todavía.", [], ""),
+    (3, "言葉には大きな力があります。", "Las palabras tienen mucha fuerza.", [], ""),
+
+    (3, "この町にはとても平和な雰囲気（平和）があります。", "Hay mucha paz en este pueblo.", [], ""),
+    (3, "人々は世界の平和を望んでいます。", "La gente quiere paz en el mundo.", [], ""),
+    (3, "今日は少し心の安らぎ（平和）が必要です。", "Necesito un poco de paz hoy.", [], ""),
+
+    (3, "日本の文化を知りたいです。", "Quiero conocer la cultura de Japón.", [], ""),
+    (3, "コロンビアの文化はとても素敵です。", "La cultura de Colombia es muy bonita.", [], ""),
+    (3, "世界にはたくさんの面白い文化があります。", "Hay muchas culturas interesantes en el mundo.", [], ""),
+    (3, "私たちは多くの文化について学びます。", "Aprendemos sobre muchas culturas.", [], ""),
+
+    (3, "コーヒーを飲むのは私の習慣です。", "Tomar café es mi costumbre.", [], ""),
+    (3, "国ごとにそれぞれの習慣があります。", "Cada país tiene sus costumbres.", [], ""),
+    (3, "これらの習慣を知ることは面白いです。", "Es interesante conocer estas costumbres.", [], ""),
+    (3, "家族で食事をするのは良い習慣です。", "Es una buena costumbre comer en familia.", [], ""),
+
+    (3, "これらの単語の間の違いがわかりますか？", "¿Entiendes la diferencia entre estas palabras?", [], ""),
+    (3, "2つの国の間には多くの違いがあります。", "Hay muchas diferencias entre dos países.", [], ""),
+    (3, "大きな意見の違いがあります。", "Hay una gran diferencia de opinión.", [], ""),
+    (3, "今からその違いを説明します。", "Explico la diferencia ahora.", [], ""),
+
+    (3, "私たちは良い関係です。", "Tenemos una buena relación.", [], ""),
+    (3, "先生との関係はとても良いです。", "La relación con el profesor es muy buena.", [], ""),
+    (3, "友達との関係をとても大切にしています。", "Cuido mucho mis relaciones con amigos.", [], ""),
+    (3, "良い関係を持つことは大切です。", "Es importante tener una buena relación.", [], ""),
+
+    (3, "その文には意味がありません。", "Esa frase no tiene sentido.", [], "tener sentido ＝ 意味がある／理にかなっている"),
+    (3, "この単語の意味がわかりません。", "No entiendo el sentido de esta palabra.", [], ""),
+    (3, "時々、人生の意味について考えます。", "A veces pienso en el sentido de la vida.", [], ""),
+    (3, "生きるうえで感覚はとても大切です。", "Los sentidos son importantes para vivir.", [], ""),
+    (3, "あなたの意見はとても筋が通っています（意味があります）。", "Tu opinión tiene mucho sentido.", [], ""),
+
+    (3, "未来について話します。", "Hablamos sobre el futuro.", [], ""),
+    (3, "将来、メキシコへ旅行したいです。", "En el futuro quiero viajar a México.", [], ""),
+    (3, "あなたの未来はとても明るいです。", "Tu futuro es muy bueno.", [], ""),
+    (3, "未来のためにお金を貯金しています。", "Ahorro dinero para el futuro.", [], ""),
+
+    (3, "過去のことは気にしません。", "No me importa el pasado.", [], ""),
+    (3, "歴史は過去の中にあります。", "La historia está en el pasado.", [], ""),
+    (3, "過去から多くのことを学びます。", "Aprendo mucho del pasado.", [], ""),
+    (3, "過去を見ずに未来を見つめます。", "Miro al futuro, no al pasado.", [], ""),
+]
+SENTENCES_LV3 = [s for s in SENTENCES_LV3 if s is not None]

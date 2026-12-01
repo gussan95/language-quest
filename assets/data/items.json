@@ -1,0 +1,7051 @@
+[
+  {
+    "itemId": "greet_hola",
+    "type": "greeting",
+    "word": "hola",
+    "meaningJa": "こんにちは／やあ",
+    "difficultyLevel": 1,
+    "forms": [
+      "hola"
+    ]
+  },
+  {
+    "itemId": "greet_buenos_dias",
+    "type": "greeting",
+    "word": "buenos días",
+    "meaningJa": "おはようございます",
+    "difficultyLevel": 1,
+    "forms": [
+      "buenos días"
+    ]
+  },
+  {
+    "itemId": "greet_buenas_noches",
+    "type": "greeting",
+    "word": "buenas noches",
+    "meaningJa": "こんばんは／おやすみなさい",
+    "difficultyLevel": 1,
+    "forms": [
+      "buenas noches"
+    ]
+  },
+  {
+    "itemId": "greet_gracias",
+    "type": "greeting",
+    "word": "gracias",
+    "meaningJa": "ありがとう",
+    "difficultyLevel": 1,
+    "forms": [
+      "gracias"
+    ]
+  },
+  {
+    "itemId": "greet_adios",
+    "type": "greeting",
+    "word": "adiós",
+    "meaningJa": "さようなら",
+    "difficultyLevel": 1,
+    "forms": [
+      "adiós"
+    ]
+  },
+  {
+    "itemId": "greet_por_favor",
+    "type": "greeting",
+    "word": "por favor",
+    "meaningJa": "お願いします",
+    "difficultyLevel": 1,
+    "forms": [
+      "por favor"
+    ]
+  },
+  {
+    "itemId": "intro_mucho_gusto",
+    "type": "phrase",
+    "word": "mucho gusto",
+    "meaningJa": "はじめまして",
+    "difficultyLevel": 1,
+    "forms": [
+      "mucho gusto"
+    ]
+  },
+  {
+    "itemId": "verb_querer",
+    "type": "verb",
+    "word": "querer",
+    "meaningJa": "欲しい／〜したい／愛している",
+    "difficultyLevel": 1,
+    "forms": [
+      "quiero",
+      "quieres",
+      "quiere",
+      "queremos",
+      "quieren",
+      "querer"
+    ]
+  },
+  {
+    "itemId": "verb_tener",
+    "type": "verb",
+    "word": "tener",
+    "meaningJa": "持っている",
+    "difficultyLevel": 1,
+    "forms": [
+      "tengo",
+      "tienes",
+      "tiene",
+      "tenemos",
+      "tienen",
+      "tener"
+    ]
+  },
+  {
+    "itemId": "verb_beber",
+    "type": "verb",
+    "word": "beber",
+    "meaningJa": "飲む",
+    "difficultyLevel": 1,
+    "forms": [
+      "bebo",
+      "bebes",
+      "bebe",
+      "beber",
+      "bebemos",
+      "beben"
+    ]
+  },
+  {
+    "itemId": "verb_comer",
+    "type": "verb",
+    "word": "comer",
+    "meaningJa": "食べる",
+    "difficultyLevel": 1,
+    "forms": [
+      "como",
+      "comes",
+      "come",
+      "comer",
+      "comemos",
+      "comen"
+    ]
+  },
+  {
+    "itemId": "intro_ser",
+    "type": "verb",
+    "word": "ser",
+    "meaningJa": "〜である",
+    "difficultyLevel": 1,
+    "forms": [
+      "soy",
+      "eres",
+      "es",
+      "somos",
+      "son",
+      "ser"
+    ]
+  },
+  {
+    "itemId": "noun_agua",
+    "type": "noun",
+    "word": "agua",
+    "meaningJa": "水",
+    "difficultyLevel": 1,
+    "forms": [
+      "agua"
+    ],
+    "gender": "feminine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cafe",
+    "type": "noun",
+    "word": "café",
+    "meaningJa": "コーヒー",
+    "difficultyLevel": 1,
+    "forms": [
+      "café"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_leche",
+    "type": "noun",
+    "word": "leche",
+    "meaningJa": "牛乳",
+    "difficultyLevel": 1,
+    "forms": [
+      "leche"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pan",
+    "type": "noun",
+    "word": "pan",
+    "meaningJa": "パン",
+    "difficultyLevel": 1,
+    "forms": [
+      "pan"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_manzana",
+    "type": "noun",
+    "word": "manzana",
+    "meaningJa": "りんご",
+    "difficultyLevel": 1,
+    "forms": [
+      "manzana",
+      "manzanas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_te",
+    "type": "noun",
+    "word": "té",
+    "meaningJa": "お茶（紅茶）",
+    "difficultyLevel": 1,
+    "forms": [
+      "té"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_perro",
+    "type": "noun",
+    "word": "perro",
+    "meaningJa": "犬",
+    "difficultyLevel": 1,
+    "forms": [
+      "perro",
+      "perros"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "daily_casa",
+    "type": "noun",
+    "word": "casa",
+    "meaningJa": "家",
+    "difficultyLevel": 1,
+    "forms": [
+      "casa",
+      "casas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "adj_grande",
+    "type": "adjective",
+    "word": "grande",
+    "meaningJa": "大きい",
+    "difficultyLevel": 1,
+    "forms": [
+      "grande",
+      "grandes"
+    ]
+  },
+  {
+    "itemId": "verb_hablar",
+    "type": "verb",
+    "word": "hablar",
+    "meaningJa": "話す",
+    "difficultyLevel": 1,
+    "forms": [
+      "hablo",
+      "hablas",
+      "habla",
+      "hablar",
+      "hablamos",
+      "hablan"
+    ]
+  },
+  {
+    "itemId": "verb_vivir",
+    "type": "verb",
+    "word": "vivir",
+    "meaningJa": "住む",
+    "difficultyLevel": 2,
+    "forms": [
+      "vivo",
+      "vives",
+      "vive",
+      "vivir",
+      "vivimos",
+      "viven"
+    ]
+  },
+  {
+    "itemId": "verb_ir",
+    "type": "verb",
+    "word": "ir",
+    "meaningJa": "行く",
+    "difficultyLevel": 1,
+    "forms": [
+      "voy",
+      "vas",
+      "va",
+      "ir",
+      "vamos",
+      "van"
+    ]
+  },
+  {
+    "itemId": "verb_estudiar",
+    "type": "verb",
+    "word": "estudiar",
+    "meaningJa": "勉強する",
+    "difficultyLevel": 2,
+    "forms": [
+      "estudio",
+      "estudias",
+      "estudia",
+      "estudiar",
+      "estudiamos",
+      "estudian"
+    ]
+  },
+  {
+    "itemId": "intro_trabajar",
+    "type": "verb",
+    "word": "trabajar",
+    "meaningJa": "働く",
+    "difficultyLevel": 2,
+    "forms": [
+      "trabajo",
+      "trabajas",
+      "trabaja",
+      "trabajar",
+      "trabajamos",
+      "trabajan"
+    ]
+  },
+  {
+    "itemId": "intro_llamarse",
+    "type": "verb",
+    "word": "llamarse",
+    "meaningJa": "〜という名前である",
+    "difficultyLevel": 2,
+    "forms": [
+      "me llamo",
+      "te llamas",
+      "se llama",
+      "nos llamamos",
+      "se llaman",
+      "llamarse"
+    ]
+  },
+  {
+    "itemId": "intro_ser_de",
+    "type": "phrase",
+    "word": "ser de",
+    "meaningJa": "〜の出身である／〜産である",
+    "difficultyLevel": 2,
+    "forms": [
+      "soy de",
+      "eres de",
+      "es de"
+    ]
+  },
+  {
+    "itemId": "verb_estar",
+    "type": "verb",
+    "word": "estar",
+    "meaningJa": "（状態・場所）〜である／〜にいる",
+    "difficultyLevel": 1,
+    "forms": [
+      "estoy",
+      "estás",
+      "está",
+      "estar",
+      "estamos",
+      "están"
+    ]
+  },
+  {
+    "itemId": "daily_estar_cansado",
+    "type": "phrase",
+    "word": "estar cansado",
+    "meaningJa": "疲れている",
+    "difficultyLevel": 2,
+    "forms": [
+      "cansado",
+      "cansada",
+      "cansados",
+      "cansadas"
+    ]
+  },
+  {
+    "itemId": "daily_gustar",
+    "type": "verb",
+    "word": "gustar",
+    "meaningJa": "好きである",
+    "difficultyLevel": 2,
+    "forms": [
+      "gusta",
+      "gustan"
+    ]
+  },
+  {
+    "itemId": "daily_necesitar",
+    "type": "verb",
+    "word": "necesitar",
+    "meaningJa": "必要とする",
+    "difficultyLevel": 2,
+    "forms": [
+      "necesito",
+      "necesitas",
+      "necesita",
+      "necesitar",
+      "necesitamos",
+      "necesitan"
+    ]
+  },
+  {
+    "itemId": "lang_espanol",
+    "type": "noun",
+    "word": "español",
+    "meaningJa": "スペイン語",
+    "difficultyLevel": 2,
+    "forms": [
+      "español"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_libro",
+    "type": "noun",
+    "word": "libro",
+    "meaningJa": "本",
+    "difficultyLevel": 2,
+    "forms": [
+      "libro",
+      "libros"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_musica",
+    "type": "noun",
+    "word": "música",
+    "meaningJa": "音楽",
+    "difficultyLevel": 2,
+    "forms": [
+      "música"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_empresa",
+    "type": "noun",
+    "word": "empresa",
+    "meaningJa": "会社",
+    "difficultyLevel": 2,
+    "forms": [
+      "empresa",
+      "empresas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_estacion",
+    "type": "noun",
+    "word": "estación",
+    "meaningJa": "駅",
+    "difficultyLevel": 2,
+    "forms": [
+      "estación",
+      "estaciones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "daily_hoy",
+    "type": "adverb",
+    "word": "hoy",
+    "meaningJa": "今日",
+    "difficultyLevel": 3,
+    "forms": [
+      "hoy"
+    ]
+  },
+  {
+    "itemId": "adv_ahora",
+    "type": "adverb",
+    "word": "ahora",
+    "meaningJa": "今",
+    "difficultyLevel": 3,
+    "forms": [
+      "ahora"
+    ]
+  },
+  {
+    "itemId": "adv_manana",
+    "type": "adverb",
+    "word": "mañana",
+    "meaningJa": "明日／朝",
+    "difficultyLevel": 3,
+    "forms": [
+      "mañana"
+    ]
+  },
+  {
+    "itemId": "verb_comprar",
+    "type": "verb",
+    "word": "comprar",
+    "meaningJa": "買う",
+    "difficultyLevel": 3,
+    "forms": [
+      "compro",
+      "compras",
+      "compra",
+      "comprar",
+      "compramos",
+      "compran"
+    ]
+  },
+  {
+    "itemId": "intro_tener_anos",
+    "type": "phrase",
+    "word": "tener años",
+    "meaningJa": "〜歳である",
+    "difficultyLevel": 3,
+    "forms": [
+      "años"
+    ]
+  },
+  {
+    "itemId": "ask_como",
+    "type": "question",
+    "word": "cómo",
+    "meaningJa": "どのように／どう",
+    "difficultyLevel": 2,
+    "forms": [
+      "cómo"
+    ]
+  },
+  {
+    "itemId": "ask_donde",
+    "type": "question",
+    "word": "dónde",
+    "meaningJa": "どこ",
+    "difficultyLevel": 2,
+    "forms": [
+      "dónde"
+    ]
+  },
+  {
+    "itemId": "ask_que",
+    "type": "question",
+    "word": "qué",
+    "meaningJa": "何",
+    "difficultyLevel": 2,
+    "forms": [
+      "qué"
+    ]
+  },
+  {
+    "itemId": "ask_cuanto",
+    "type": "question",
+    "word": "cuánto",
+    "meaningJa": "いくら／どれくらい",
+    "difficultyLevel": 2,
+    "forms": [
+      "cuánto",
+      "cuánta",
+      "cuántos",
+      "cuántas"
+    ]
+  },
+  {
+    "itemId": "ask_cuando",
+    "type": "question",
+    "word": "cuándo",
+    "meaningJa": "いつ",
+    "difficultyLevel": 2,
+    "forms": [
+      "cuándo"
+    ]
+  },
+  {
+    "itemId": "noun_bano",
+    "type": "noun",
+    "word": "baño",
+    "meaningJa": "トイレ",
+    "difficultyLevel": 3,
+    "forms": [
+      "baño",
+      "baños"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_fiesta",
+    "type": "noun",
+    "word": "fiesta",
+    "meaningJa": "パーティー",
+    "difficultyLevel": 3,
+    "forms": [
+      "fiesta"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_ayuda",
+    "type": "noun",
+    "word": "ayuda",
+    "meaningJa": "助け",
+    "difficultyLevel": 3,
+    "forms": [
+      "ayuda"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "greet_buenas_tardes",
+    "type": "greeting",
+    "word": "buenas tardes",
+    "meaningJa": "こんにちは（午後〜夕方）",
+    "difficultyLevel": 1,
+    "forms": [
+      "buenas tardes"
+    ]
+  },
+  {
+    "itemId": "greet_de_nada",
+    "type": "greeting",
+    "word": "de nada",
+    "meaningJa": "どういたしまして",
+    "difficultyLevel": 1,
+    "forms": [
+      "de nada"
+    ]
+  },
+  {
+    "itemId": "greet_hasta_luego",
+    "type": "greeting",
+    "word": "hasta luego",
+    "meaningJa": "またね／また後で",
+    "difficultyLevel": 1,
+    "forms": [
+      "hasta luego"
+    ]
+  },
+  {
+    "itemId": "greet_perdon",
+    "type": "greeting",
+    "word": "perdón",
+    "meaningJa": "すみません／ごめんなさい",
+    "difficultyLevel": 1,
+    "forms": [
+      "perdón"
+    ]
+  },
+  {
+    "itemId": "adv_si",
+    "type": "adverb",
+    "word": "sí",
+    "meaningJa": "はい",
+    "difficultyLevel": 1,
+    "forms": [
+      "sí"
+    ]
+  },
+  {
+    "itemId": "adv_no",
+    "type": "adverb",
+    "word": "no",
+    "meaningJa": "いいえ／〜ない（否定）",
+    "difficultyLevel": 1,
+    "forms": [
+      "no"
+    ]
+  },
+  {
+    "itemId": "adv_bien",
+    "type": "adverb",
+    "word": "bien",
+    "meaningJa": "元気に／上手に／よく",
+    "difficultyLevel": 1,
+    "forms": [
+      "bien"
+    ]
+  },
+  {
+    "itemId": "adv_mal",
+    "type": "adverb",
+    "word": "mal",
+    "meaningJa": "具合が悪い／下手に／悪く",
+    "difficultyLevel": 1,
+    "forms": [
+      "mal"
+    ]
+  },
+  {
+    "itemId": "adv_muy",
+    "type": "adverb",
+    "word": "muy",
+    "meaningJa": "とても",
+    "difficultyLevel": 1,
+    "forms": [
+      "muy"
+    ]
+  },
+  {
+    "itemId": "adv_tambien",
+    "type": "adverb",
+    "word": "también",
+    "meaningJa": "〜も",
+    "difficultyLevel": 1,
+    "forms": [
+      "también"
+    ]
+  },
+  {
+    "itemId": "adv_aqui",
+    "type": "adverb",
+    "word": "aquí",
+    "meaningJa": "ここ／ここに",
+    "difficultyLevel": 1,
+    "forms": [
+      "aquí"
+    ]
+  },
+  {
+    "itemId": "pron_yo",
+    "type": "pronoun",
+    "word": "yo",
+    "meaningJa": "私は",
+    "difficultyLevel": 1,
+    "forms": [
+      "yo"
+    ]
+  },
+  {
+    "itemId": "pron_tu",
+    "type": "pronoun",
+    "word": "tú",
+    "meaningJa": "あなたは（親しい相手）",
+    "difficultyLevel": 1,
+    "forms": [
+      "tú"
+    ]
+  },
+  {
+    "itemId": "pron_el",
+    "type": "pronoun",
+    "word": "él",
+    "meaningJa": "彼は",
+    "difficultyLevel": 1,
+    "forms": [
+      "él"
+    ]
+  },
+  {
+    "itemId": "pron_ella",
+    "type": "pronoun",
+    "word": "ella",
+    "meaningJa": "彼女は",
+    "difficultyLevel": 1,
+    "forms": [
+      "ella"
+    ]
+  },
+  {
+    "itemId": "pron_usted",
+    "type": "pronoun",
+    "word": "usted",
+    "meaningJa": "あなたは（丁寧）",
+    "difficultyLevel": 1,
+    "forms": [
+      "usted"
+    ]
+  },
+  {
+    "itemId": "pron_nosotros",
+    "type": "pronoun",
+    "word": "nosotros",
+    "meaningJa": "私たちは",
+    "difficultyLevel": 1,
+    "forms": [
+      "nosotros",
+      "nosotras"
+    ]
+  },
+  {
+    "itemId": "pron_ustedes",
+    "type": "pronoun",
+    "word": "ustedes",
+    "meaningJa": "あなたたちは",
+    "difficultyLevel": 1,
+    "forms": [
+      "ustedes"
+    ]
+  },
+  {
+    "itemId": "verb_hacer",
+    "type": "verb",
+    "word": "hacer",
+    "meaningJa": "する／作る",
+    "difficultyLevel": 1,
+    "forms": [
+      "hago",
+      "haces",
+      "hace",
+      "hacer",
+      "hacemos",
+      "hacen"
+    ]
+  },
+  {
+    "itemId": "verb_ver",
+    "type": "verb",
+    "word": "ver",
+    "meaningJa": "見る／会う",
+    "difficultyLevel": 1,
+    "forms": [
+      "veo",
+      "ves",
+      "ve",
+      "ver",
+      "vemos",
+      "ven"
+    ]
+  },
+  {
+    "itemId": "verb_dormir",
+    "type": "verb",
+    "word": "dormir",
+    "meaningJa": "眠る",
+    "difficultyLevel": 1,
+    "forms": [
+      "duermo",
+      "duermes",
+      "duerme",
+      "dormir",
+      "dormimos",
+      "duermen"
+    ]
+  },
+  {
+    "itemId": "verb_leer",
+    "type": "verb",
+    "word": "leer",
+    "meaningJa": "読む",
+    "difficultyLevel": 1,
+    "forms": [
+      "leo",
+      "lees",
+      "lee",
+      "leer",
+      "leemos",
+      "leen"
+    ]
+  },
+  {
+    "itemId": "prep_a",
+    "type": "preposition",
+    "word": "a",
+    "meaningJa": "〜へ／〜に（人が目的語のときも a）",
+    "difficultyLevel": 1,
+    "forms": [
+      "a"
+    ]
+  },
+  {
+    "itemId": "prep_de",
+    "type": "preposition",
+    "word": "de",
+    "meaningJa": "〜の／〜から",
+    "difficultyLevel": 1,
+    "forms": [
+      "de"
+    ]
+  },
+  {
+    "itemId": "prep_en",
+    "type": "preposition",
+    "word": "en",
+    "meaningJa": "〜に／〜で",
+    "difficultyLevel": 1,
+    "forms": [
+      "en"
+    ]
+  },
+  {
+    "itemId": "prep_con",
+    "type": "preposition",
+    "word": "con",
+    "meaningJa": "〜と一緒に／〜入りの",
+    "difficultyLevel": 1,
+    "forms": [
+      "con"
+    ]
+  },
+  {
+    "itemId": "prep_para",
+    "type": "preposition",
+    "word": "para",
+    "meaningJa": "〜のために／〜用の",
+    "difficultyLevel": 1,
+    "forms": [
+      "para"
+    ]
+  },
+  {
+    "itemId": "conj_y",
+    "type": "conjunction",
+    "word": "y",
+    "meaningJa": "そして／〜と〜",
+    "difficultyLevel": 1,
+    "forms": [
+      "y"
+    ]
+  },
+  {
+    "itemId": "conj_o",
+    "type": "conjunction",
+    "word": "o",
+    "meaningJa": "または／〜か〜",
+    "difficultyLevel": 1,
+    "forms": [
+      "o"
+    ]
+  },
+  {
+    "itemId": "conj_pero",
+    "type": "conjunction",
+    "word": "pero",
+    "meaningJa": "でも／しかし",
+    "difficultyLevel": 1,
+    "forms": [
+      "pero"
+    ]
+  },
+  {
+    "itemId": "noun_nombre",
+    "type": "noun",
+    "word": "nombre",
+    "meaningJa": "名前",
+    "difficultyLevel": 1,
+    "forms": [
+      "nombre",
+      "nombres"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_amigo",
+    "type": "noun",
+    "word": "amigo",
+    "meaningJa": "友達（男性）",
+    "difficultyLevel": 1,
+    "forms": [
+      "amigo",
+      "amigos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_amiga",
+    "type": "noun",
+    "word": "amiga",
+    "meaningJa": "友達（女性）",
+    "difficultyLevel": 1,
+    "forms": [
+      "amiga",
+      "amigas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_hombre",
+    "type": "noun",
+    "word": "hombre",
+    "meaningJa": "男性／男の人",
+    "difficultyLevel": 1,
+    "forms": [
+      "hombre",
+      "hombres"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_mujer",
+    "type": "noun",
+    "word": "mujer",
+    "meaningJa": "女性／女の人",
+    "difficultyLevel": 1,
+    "forms": [
+      "mujer",
+      "mujeres"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_dia",
+    "type": "noun",
+    "word": "día",
+    "meaningJa": "日／1日",
+    "difficultyLevel": 1,
+    "forms": [
+      "día",
+      "días"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "adj_bueno",
+    "type": "adjective",
+    "word": "bueno",
+    "meaningJa": "良い／おいしい／優しい",
+    "difficultyLevel": 1,
+    "forms": [
+      "bueno",
+      "buena",
+      "buenos",
+      "buenas"
+    ]
+  },
+  {
+    "itemId": "greet_que_tal",
+    "type": "greeting",
+    "word": "qué tal",
+    "meaningJa": "元気？／どう？",
+    "difficultyLevel": 1,
+    "forms": [
+      "qué tal"
+    ]
+  },
+  {
+    "itemId": "greet_lo_siento",
+    "type": "greeting",
+    "word": "lo siento",
+    "meaningJa": "ごめんなさい／残念です",
+    "difficultyLevel": 1,
+    "forms": [
+      "lo siento"
+    ]
+  },
+  {
+    "itemId": "greet_con_permiso",
+    "type": "greeting",
+    "word": "con permiso",
+    "meaningJa": "失礼します（前を通るとき等）",
+    "difficultyLevel": 1,
+    "forms": [
+      "con permiso"
+    ]
+  },
+  {
+    "itemId": "greet_de_acuerdo",
+    "type": "greeting",
+    "word": "de acuerdo",
+    "meaningJa": "わかりました／賛成です",
+    "difficultyLevel": 1,
+    "forms": [
+      "de acuerdo"
+    ]
+  },
+  {
+    "itemId": "adv_claro",
+    "type": "adverb",
+    "word": "claro",
+    "meaningJa": "もちろん／はっきりした",
+    "difficultyLevel": 1,
+    "forms": [
+      "claro"
+    ]
+  },
+  {
+    "itemId": "adj_genial",
+    "type": "adjective",
+    "word": "genial",
+    "meaningJa": "すごい／最高な",
+    "difficultyLevel": 1,
+    "forms": [
+      "genial",
+      "geniales"
+    ]
+  },
+  {
+    "itemId": "pron_ellos",
+    "type": "pronoun",
+    "word": "ellos",
+    "meaningJa": "彼らは／彼女たちと彼ら",
+    "difficultyLevel": 1,
+    "forms": [
+      "ellos"
+    ]
+  },
+  {
+    "itemId": "pron_ellas",
+    "type": "pronoun",
+    "word": "ellas",
+    "meaningJa": "彼女たちは",
+    "difficultyLevel": 1,
+    "forms": [
+      "ellas"
+    ]
+  },
+  {
+    "itemId": "pron_me",
+    "type": "pronoun",
+    "word": "me",
+    "meaningJa": "私を／私に",
+    "difficultyLevel": 1,
+    "forms": [
+      "me"
+    ]
+  },
+  {
+    "itemId": "pron_te",
+    "type": "pronoun",
+    "word": "te",
+    "meaningJa": "あなたを／あなたに（親しい相手）",
+    "difficultyLevel": 1,
+    "forms": [
+      "te"
+    ]
+  },
+  {
+    "itemId": "pron_se",
+    "type": "pronoun",
+    "word": "se",
+    "meaningJa": "自分を／お互いに／（受身・一般）",
+    "difficultyLevel": 1,
+    "forms": [
+      "se"
+    ]
+  },
+  {
+    "itemId": "pron_lo",
+    "type": "pronoun",
+    "word": "lo",
+    "meaningJa": "彼を／それを",
+    "difficultyLevel": 1,
+    "forms": [
+      "lo"
+    ]
+  },
+  {
+    "itemId": "pron_la",
+    "type": "pronoun",
+    "word": "la",
+    "meaningJa": "彼女を／それを",
+    "difficultyLevel": 1,
+    "forms": [
+      "la"
+    ]
+  },
+  {
+    "itemId": "pron_le",
+    "type": "pronoun",
+    "word": "le",
+    "meaningJa": "彼・彼女・あなた（丁寧）に",
+    "difficultyLevel": 1,
+    "forms": [
+      "le"
+    ]
+  },
+  {
+    "itemId": "pron_nos",
+    "type": "pronoun",
+    "word": "nos",
+    "meaningJa": "私たちを／私たちに",
+    "difficultyLevel": 1,
+    "forms": [
+      "nos"
+    ]
+  },
+  {
+    "itemId": "pron_les",
+    "type": "pronoun",
+    "word": "les",
+    "meaningJa": "彼ら・あなたたちに",
+    "difficultyLevel": 1,
+    "forms": [
+      "les"
+    ]
+  },
+  {
+    "itemId": "det_mi",
+    "type": "determiner",
+    "word": "mi",
+    "meaningJa": "私の",
+    "difficultyLevel": 1,
+    "forms": [
+      "mi",
+      "mis"
+    ]
+  },
+  {
+    "itemId": "det_tu",
+    "type": "determiner",
+    "word": "tu",
+    "meaningJa": "あなたの（親しい相手）",
+    "difficultyLevel": 1,
+    "forms": [
+      "tu",
+      "tus"
+    ]
+  },
+  {
+    "itemId": "det_su",
+    "type": "determiner",
+    "word": "su",
+    "meaningJa": "彼の／彼女の／あなたの（丁寧）",
+    "difficultyLevel": 1,
+    "forms": [
+      "su",
+      "sus"
+    ]
+  },
+  {
+    "itemId": "det_nuestro",
+    "type": "determiner",
+    "word": "nuestro",
+    "meaningJa": "私たちの",
+    "difficultyLevel": 1,
+    "forms": [
+      "nuestro",
+      "nuestra",
+      "nuestros",
+      "nuestras"
+    ]
+  },
+  {
+    "itemId": "det_este",
+    "type": "determiner",
+    "word": "este",
+    "meaningJa": "この／これ",
+    "difficultyLevel": 1,
+    "forms": [
+      "este",
+      "esta",
+      "estos",
+      "estas",
+      "esto"
+    ]
+  },
+  {
+    "itemId": "det_ese",
+    "type": "determiner",
+    "word": "ese",
+    "meaningJa": "その／それ",
+    "difficultyLevel": 1,
+    "forms": [
+      "ese",
+      "esa",
+      "esos",
+      "esas",
+      "eso"
+    ]
+  },
+  {
+    "itemId": "pron_algo",
+    "type": "pronoun",
+    "word": "algo",
+    "meaningJa": "何か",
+    "difficultyLevel": 1,
+    "forms": [
+      "algo"
+    ]
+  },
+  {
+    "itemId": "pron_nada",
+    "type": "pronoun",
+    "word": "nada",
+    "meaningJa": "何も〜ない",
+    "difficultyLevel": 1,
+    "forms": [
+      "nada"
+    ]
+  },
+  {
+    "itemId": "pron_alguien",
+    "type": "pronoun",
+    "word": "alguien",
+    "meaningJa": "誰か",
+    "difficultyLevel": 1,
+    "forms": [
+      "alguien"
+    ]
+  },
+  {
+    "itemId": "pron_nadie",
+    "type": "pronoun",
+    "word": "nadie",
+    "meaningJa": "誰も〜ない",
+    "difficultyLevel": 1,
+    "forms": [
+      "nadie"
+    ]
+  },
+  {
+    "itemId": "pron_todo",
+    "type": "pronoun",
+    "word": "todo",
+    "meaningJa": "すべて／全部の",
+    "difficultyLevel": 1,
+    "forms": [
+      "todo",
+      "toda",
+      "todos",
+      "todas"
+    ]
+  },
+  {
+    "itemId": "det_otro",
+    "type": "determiner",
+    "word": "otro",
+    "meaningJa": "別の／もう1つの",
+    "difficultyLevel": 1,
+    "forms": [
+      "otro",
+      "otra",
+      "otros",
+      "otras"
+    ]
+  },
+  {
+    "itemId": "det_mismo",
+    "type": "determiner",
+    "word": "mismo",
+    "meaningJa": "同じ",
+    "difficultyLevel": 1,
+    "forms": [
+      "mismo",
+      "misma",
+      "mismos",
+      "mismas"
+    ]
+  },
+  {
+    "itemId": "ask_quien",
+    "type": "question",
+    "word": "quién",
+    "meaningJa": "誰",
+    "difficultyLevel": 1,
+    "forms": [
+      "quién",
+      "quiénes"
+    ]
+  },
+  {
+    "itemId": "ask_cual",
+    "type": "question",
+    "word": "cuál",
+    "meaningJa": "どれ／どちら",
+    "difficultyLevel": 1,
+    "forms": [
+      "cuál",
+      "cuáles"
+    ]
+  },
+  {
+    "itemId": "ask_por_que",
+    "type": "question",
+    "word": "por qué",
+    "meaningJa": "なぜ／どうして",
+    "difficultyLevel": 1,
+    "forms": [
+      "por qué"
+    ]
+  },
+  {
+    "itemId": "conj_porque",
+    "type": "conjunction",
+    "word": "porque",
+    "meaningJa": "なぜなら",
+    "difficultyLevel": 1,
+    "forms": [
+      "porque"
+    ]
+  },
+  {
+    "itemId": "conj_si",
+    "type": "conjunction",
+    "word": "si",
+    "meaningJa": "もし〜なら",
+    "difficultyLevel": 1,
+    "forms": [
+      "si"
+    ]
+  },
+  {
+    "itemId": "conj_que",
+    "type": "conjunction",
+    "word": "que",
+    "meaningJa": "〜ということ／〜という",
+    "difficultyLevel": 1,
+    "forms": [
+      "que"
+    ]
+  },
+  {
+    "itemId": "conj_entonces",
+    "type": "conjunction",
+    "word": "entonces",
+    "meaningJa": "それなら／そのとき",
+    "difficultyLevel": 1,
+    "forms": [
+      "entonces"
+    ]
+  },
+  {
+    "itemId": "prep_por",
+    "type": "preposition",
+    "word": "por",
+    "meaningJa": "〜のために／〜によって／〜あたり",
+    "difficultyLevel": 1,
+    "forms": [
+      "por"
+    ]
+  },
+  {
+    "itemId": "prep_sin",
+    "type": "preposition",
+    "word": "sin",
+    "meaningJa": "〜なしで",
+    "difficultyLevel": 1,
+    "forms": [
+      "sin"
+    ]
+  },
+  {
+    "itemId": "prep_hasta",
+    "type": "preposition",
+    "word": "hasta",
+    "meaningJa": "〜まで",
+    "difficultyLevel": 1,
+    "forms": [
+      "hasta"
+    ]
+  },
+  {
+    "itemId": "prep_sobre",
+    "type": "preposition",
+    "word": "sobre",
+    "meaningJa": "〜について／〜の上に",
+    "difficultyLevel": 1,
+    "forms": [
+      "sobre"
+    ]
+  },
+  {
+    "itemId": "prep_entre",
+    "type": "preposition",
+    "word": "entre",
+    "meaningJa": "〜の間に",
+    "difficultyLevel": 1,
+    "forms": [
+      "entre"
+    ]
+  },
+  {
+    "itemId": "prep_desde",
+    "type": "preposition",
+    "word": "desde",
+    "meaningJa": "〜から",
+    "difficultyLevel": 1,
+    "forms": [
+      "desde"
+    ]
+  },
+  {
+    "itemId": "adv_antes",
+    "type": "adverb",
+    "word": "antes",
+    "meaningJa": "前に／〜の前に",
+    "difficultyLevel": 1,
+    "forms": [
+      "antes"
+    ]
+  },
+  {
+    "itemId": "adv_despues",
+    "type": "adverb",
+    "word": "después",
+    "meaningJa": "後で／〜の後で",
+    "difficultyLevel": 1,
+    "forms": [
+      "después"
+    ]
+  },
+  {
+    "itemId": "adv_ahi",
+    "type": "adverb",
+    "word": "ahí",
+    "meaningJa": "そこ／そこに",
+    "difficultyLevel": 1,
+    "forms": [
+      "ahí"
+    ]
+  },
+  {
+    "itemId": "adv_alli",
+    "type": "adverb",
+    "word": "allí",
+    "meaningJa": "あそこ／あそこに",
+    "difficultyLevel": 1,
+    "forms": [
+      "allí"
+    ]
+  },
+  {
+    "itemId": "adv_cerca",
+    "type": "adverb",
+    "word": "cerca",
+    "meaningJa": "近く／近くに",
+    "difficultyLevel": 1,
+    "forms": [
+      "cerca"
+    ]
+  },
+  {
+    "itemId": "adv_lejos",
+    "type": "adverb",
+    "word": "lejos",
+    "meaningJa": "遠く／遠くに",
+    "difficultyLevel": 1,
+    "forms": [
+      "lejos"
+    ]
+  },
+  {
+    "itemId": "adv_siempre",
+    "type": "adverb",
+    "word": "siempre",
+    "meaningJa": "いつも",
+    "difficultyLevel": 1,
+    "forms": [
+      "siempre"
+    ]
+  },
+  {
+    "itemId": "adv_nunca",
+    "type": "adverb",
+    "word": "nunca",
+    "meaningJa": "決して〜ない",
+    "difficultyLevel": 1,
+    "forms": [
+      "nunca"
+    ]
+  },
+  {
+    "itemId": "adv_a_veces",
+    "type": "adverb",
+    "word": "a veces",
+    "meaningJa": "時々",
+    "difficultyLevel": 1,
+    "forms": [
+      "a veces"
+    ]
+  },
+  {
+    "itemId": "adv_ya",
+    "type": "adverb",
+    "word": "ya",
+    "meaningJa": "もう／すでに",
+    "difficultyLevel": 1,
+    "forms": [
+      "ya"
+    ]
+  },
+  {
+    "itemId": "adv_todavia",
+    "type": "adverb",
+    "word": "todavía",
+    "meaningJa": "まだ",
+    "difficultyLevel": 1,
+    "forms": [
+      "todavía"
+    ]
+  },
+  {
+    "itemId": "adv_pronto",
+    "type": "adverb",
+    "word": "pronto",
+    "meaningJa": "すぐに／もうすぐ",
+    "difficultyLevel": 1,
+    "forms": [
+      "pronto"
+    ]
+  },
+  {
+    "itemId": "adv_tarde",
+    "type": "adverb",
+    "word": "tarde",
+    "meaningJa": "遅く",
+    "difficultyLevel": 1,
+    "forms": [
+      "tarde"
+    ]
+  },
+  {
+    "itemId": "adv_temprano",
+    "type": "adverb",
+    "word": "temprano",
+    "meaningJa": "早く",
+    "difficultyLevel": 1,
+    "forms": [
+      "temprano"
+    ]
+  },
+  {
+    "itemId": "adv_luego",
+    "type": "adverb",
+    "word": "luego",
+    "meaningJa": "後で／それから",
+    "difficultyLevel": 1,
+    "forms": [
+      "luego"
+    ]
+  },
+  {
+    "itemId": "adv_ayer",
+    "type": "adverb",
+    "word": "ayer",
+    "meaningJa": "昨日",
+    "difficultyLevel": 1,
+    "forms": [
+      "ayer"
+    ]
+  },
+  {
+    "itemId": "adv_solo",
+    "type": "adverb",
+    "word": "solo",
+    "meaningJa": "ただ／一人で",
+    "difficultyLevel": 1,
+    "forms": [
+      "solo",
+      "sola"
+    ]
+  },
+  {
+    "itemId": "adv_tampoco",
+    "type": "adverb",
+    "word": "tampoco",
+    "meaningJa": "〜もまた〜ない",
+    "difficultyLevel": 1,
+    "forms": [
+      "tampoco"
+    ]
+  },
+  {
+    "itemId": "adv_quizas",
+    "type": "adverb",
+    "word": "quizás",
+    "meaningJa": "たぶん",
+    "difficultyLevel": 1,
+    "forms": [
+      "quizás"
+    ]
+  },
+  {
+    "itemId": "verb_haber",
+    "type": "verb",
+    "word": "haber",
+    "meaningJa": "（〜が）ある／助動詞",
+    "difficultyLevel": 1,
+    "forms": [
+      "hay",
+      "haber"
+    ]
+  },
+  {
+    "itemId": "verb_venir",
+    "type": "verb",
+    "word": "venir",
+    "meaningJa": "来る",
+    "difficultyLevel": 1,
+    "forms": [
+      "vengo",
+      "vienes",
+      "viene",
+      "venimos",
+      "vienen",
+      "venir"
+    ]
+  },
+  {
+    "itemId": "verb_decir",
+    "type": "verb",
+    "word": "decir",
+    "meaningJa": "言う",
+    "difficultyLevel": 1,
+    "forms": [
+      "digo",
+      "dices",
+      "dice",
+      "decimos",
+      "dicen",
+      "decir"
+    ]
+  },
+  {
+    "itemId": "verb_poder",
+    "type": "verb",
+    "word": "poder",
+    "meaningJa": "〜できる",
+    "difficultyLevel": 1,
+    "forms": [
+      "puedo",
+      "puedes",
+      "puede",
+      "podemos",
+      "pueden",
+      "poder"
+    ]
+  },
+  {
+    "itemId": "verb_saber",
+    "type": "verb",
+    "word": "saber",
+    "meaningJa": "（事実・方法を）知っている",
+    "difficultyLevel": 1,
+    "forms": [
+      "sé",
+      "sabes",
+      "sabe",
+      "sabemos",
+      "saben",
+      "saber"
+    ]
+  },
+  {
+    "itemId": "verb_conocer",
+    "type": "verb",
+    "word": "conocer",
+    "meaningJa": "（人・場所を）知っている／会ったことがある",
+    "difficultyLevel": 1,
+    "forms": [
+      "conozco",
+      "conoces",
+      "conoce",
+      "conocemos",
+      "conocen",
+      "conocer"
+    ]
+  },
+  {
+    "itemId": "verb_mirar",
+    "type": "verb",
+    "word": "mirar",
+    "meaningJa": "見る／眺める",
+    "difficultyLevel": 1,
+    "forms": [
+      "miro",
+      "miras",
+      "mira",
+      "miramos",
+      "miran",
+      "mirar"
+    ]
+  },
+  {
+    "itemId": "verb_escuchar",
+    "type": "verb",
+    "word": "escuchar",
+    "meaningJa": "聞く",
+    "difficultyLevel": 1,
+    "forms": [
+      "escucho",
+      "escuchas",
+      "escucha",
+      "escuchamos",
+      "escuchan",
+      "escuchar"
+    ]
+  },
+  {
+    "itemId": "verb_dar",
+    "type": "verb",
+    "word": "dar",
+    "meaningJa": "あげる／与える",
+    "difficultyLevel": 1,
+    "forms": [
+      "doy",
+      "das",
+      "da",
+      "damos",
+      "dan",
+      "dar"
+    ]
+  },
+  {
+    "itemId": "verb_tomar",
+    "type": "verb",
+    "word": "tomar",
+    "meaningJa": "取る／飲む",
+    "difficultyLevel": 1,
+    "forms": [
+      "tomo",
+      "tomas",
+      "toma",
+      "tomamos",
+      "toman",
+      "tomar"
+    ]
+  },
+  {
+    "itemId": "verb_poner",
+    "type": "verb",
+    "word": "poner",
+    "meaningJa": "置く／つける",
+    "difficultyLevel": 1,
+    "forms": [
+      "pongo",
+      "pones",
+      "pone",
+      "ponemos",
+      "ponen",
+      "poner"
+    ]
+  },
+  {
+    "itemId": "verb_llevar",
+    "type": "verb",
+    "word": "llevar",
+    "meaningJa": "持っていく／身に着ける",
+    "difficultyLevel": 1,
+    "forms": [
+      "llevo",
+      "llevas",
+      "lleva",
+      "llevamos",
+      "llevan",
+      "llevar"
+    ]
+  },
+  {
+    "itemId": "verb_traer",
+    "type": "verb",
+    "word": "traer",
+    "meaningJa": "持ってくる",
+    "difficultyLevel": 1,
+    "forms": [
+      "traigo",
+      "traes",
+      "trae",
+      "traemos",
+      "traen",
+      "traer"
+    ]
+  },
+  {
+    "itemId": "verb_dejar",
+    "type": "verb",
+    "word": "dejar",
+    "meaningJa": "残す／置く／やめる",
+    "difficultyLevel": 1,
+    "forms": [
+      "dejo",
+      "dejas",
+      "deja",
+      "dejamos",
+      "dejan",
+      "dejar"
+    ]
+  },
+  {
+    "itemId": "verb_pasar",
+    "type": "verb",
+    "word": "pasar",
+    "meaningJa": "通る／過ごす／起こる",
+    "difficultyLevel": 1,
+    "forms": [
+      "paso",
+      "pasas",
+      "pasa",
+      "pasamos",
+      "pasan",
+      "pasar"
+    ]
+  },
+  {
+    "itemId": "verb_salir",
+    "type": "verb",
+    "word": "salir",
+    "meaningJa": "出る／出かける",
+    "difficultyLevel": 1,
+    "forms": [
+      "salgo",
+      "sales",
+      "sale",
+      "salimos",
+      "salen",
+      "salir"
+    ]
+  },
+  {
+    "itemId": "verb_entrar",
+    "type": "verb",
+    "word": "entrar",
+    "meaningJa": "入る",
+    "difficultyLevel": 1,
+    "forms": [
+      "entro",
+      "entras",
+      "entra",
+      "entramos",
+      "entran",
+      "entrar"
+    ]
+  },
+  {
+    "itemId": "verb_llegar",
+    "type": "verb",
+    "word": "llegar",
+    "meaningJa": "到着する／着く",
+    "difficultyLevel": 1,
+    "forms": [
+      "llego",
+      "llegas",
+      "llega",
+      "llegamos",
+      "llegan",
+      "llegar"
+    ]
+  },
+  {
+    "itemId": "verb_volver",
+    "type": "verb",
+    "word": "volver",
+    "meaningJa": "戻る／帰る",
+    "difficultyLevel": 1,
+    "forms": [
+      "vuelvo",
+      "vuelves",
+      "vuelve",
+      "volvemos",
+      "vuelven",
+      "volver"
+    ]
+  },
+  {
+    "itemId": "verb_quedar",
+    "type": "verb",
+    "word": "quedar",
+    "meaningJa": "残る／待ち合わせる",
+    "difficultyLevel": 1,
+    "forms": [
+      "quedo",
+      "quedas",
+      "queda",
+      "quedamos",
+      "quedan",
+      "quedar"
+    ]
+  },
+  {
+    "itemId": "verb_seguir",
+    "type": "verb",
+    "word": "seguir",
+    "meaningJa": "続ける／進む",
+    "difficultyLevel": 1,
+    "forms": [
+      "sigo",
+      "sigues",
+      "sigue",
+      "seguimos",
+      "siguen",
+      "seguir"
+    ]
+  },
+  {
+    "itemId": "verb_empezar",
+    "type": "verb",
+    "word": "empezar",
+    "meaningJa": "始める／始まる",
+    "difficultyLevel": 1,
+    "forms": [
+      "empiezo",
+      "empiezas",
+      "empieza",
+      "empezamos",
+      "empiezan",
+      "empezar"
+    ]
+  },
+  {
+    "itemId": "verb_terminar",
+    "type": "verb",
+    "word": "terminar",
+    "meaningJa": "終える／終わる",
+    "difficultyLevel": 1,
+    "forms": [
+      "termino",
+      "terminas",
+      "termina",
+      "terminamos",
+      "terminan",
+      "terminar"
+    ]
+  },
+  {
+    "itemId": "verb_esperar",
+    "type": "verb",
+    "word": "esperar",
+    "meaningJa": "待つ／望む",
+    "difficultyLevel": 1,
+    "forms": [
+      "espero",
+      "esperas",
+      "espera",
+      "esperamos",
+      "esperan",
+      "esperar"
+    ]
+  },
+  {
+    "itemId": "verb_buscar",
+    "type": "verb",
+    "word": "buscar",
+    "meaningJa": "探す",
+    "difficultyLevel": 1,
+    "forms": [
+      "busco",
+      "buscas",
+      "busca",
+      "buscamos",
+      "buscan",
+      "buscar"
+    ]
+  },
+  {
+    "itemId": "verb_encontrar",
+    "type": "verb",
+    "word": "encontrar",
+    "meaningJa": "見つける",
+    "difficultyLevel": 1,
+    "forms": [
+      "encuentro",
+      "encuentras",
+      "encuentra",
+      "encontramos",
+      "encuentran",
+      "encontrar"
+    ]
+  },
+  {
+    "itemId": "verb_pensar",
+    "type": "verb",
+    "word": "pensar",
+    "meaningJa": "考える／思う",
+    "difficultyLevel": 1,
+    "forms": [
+      "pienso",
+      "piensas",
+      "piensa",
+      "pensamos",
+      "piensan",
+      "pensar"
+    ]
+  },
+  {
+    "itemId": "verb_creer",
+    "type": "verb",
+    "word": "creer",
+    "meaningJa": "信じる／思う",
+    "difficultyLevel": 1,
+    "forms": [
+      "creo",
+      "crees",
+      "cree",
+      "creemos",
+      "creen",
+      "creer"
+    ]
+  },
+  {
+    "itemId": "verb_entender",
+    "type": "verb",
+    "word": "entender",
+    "meaningJa": "理解する／わかる",
+    "difficultyLevel": 1,
+    "forms": [
+      "entiendo",
+      "entiendes",
+      "entiende",
+      "entendemos",
+      "entienden",
+      "entender"
+    ]
+  },
+  {
+    "itemId": "verb_recordar",
+    "type": "verb",
+    "word": "recordar",
+    "meaningJa": "覚えている／思い出す",
+    "difficultyLevel": 1,
+    "forms": [
+      "recuerdo",
+      "recuerdas",
+      "recuerda",
+      "recordamos",
+      "recuerdan",
+      "recordar"
+    ]
+  },
+  {
+    "itemId": "verb_olvidar",
+    "type": "verb",
+    "word": "olvidar",
+    "meaningJa": "忘れる",
+    "difficultyLevel": 1,
+    "forms": [
+      "olvido",
+      "olvidas",
+      "olvida",
+      "olvidamos",
+      "olvidan",
+      "olvidar"
+    ]
+  },
+  {
+    "itemId": "verb_usar",
+    "type": "verb",
+    "word": "usar",
+    "meaningJa": "使う",
+    "difficultyLevel": 1,
+    "forms": [
+      "uso",
+      "usas",
+      "usa",
+      "usamos",
+      "usan",
+      "usar"
+    ]
+  },
+  {
+    "itemId": "verb_aprender",
+    "type": "verb",
+    "word": "aprender",
+    "meaningJa": "学ぶ",
+    "difficultyLevel": 1,
+    "forms": [
+      "aprendo",
+      "aprendes",
+      "aprende",
+      "aprendemos",
+      "aprenden",
+      "aprender"
+    ]
+  },
+  {
+    "itemId": "verb_ensenyar",
+    "type": "verb",
+    "word": "enseñar",
+    "meaningJa": "教える",
+    "difficultyLevel": 1,
+    "forms": [
+      "enseño",
+      "enseñas",
+      "enseña",
+      "enseñamos",
+      "enseñan",
+      "enseñar"
+    ]
+  },
+  {
+    "itemId": "verb_ayudar",
+    "type": "verb",
+    "word": "ayudar",
+    "meaningJa": "助ける／手伝う",
+    "difficultyLevel": 1,
+    "forms": [
+      "ayudo",
+      "ayudas",
+      "ayuda",
+      "ayudamos",
+      "ayudan",
+      "ayudar"
+    ]
+  },
+  {
+    "itemId": "verb_preguntar",
+    "type": "verb",
+    "word": "preguntar",
+    "meaningJa": "質問する／聞く",
+    "difficultyLevel": 1,
+    "forms": [
+      "pregunto",
+      "preguntas",
+      "pregunta",
+      "preguntamos",
+      "preguntan",
+      "preguntar"
+    ]
+  },
+  {
+    "itemId": "verb_responder",
+    "type": "verb",
+    "word": "responder",
+    "meaningJa": "答える",
+    "difficultyLevel": 1,
+    "forms": [
+      "respondo",
+      "respondes",
+      "responde",
+      "respondemos",
+      "responden",
+      "responder"
+    ]
+  },
+  {
+    "itemId": "verb_explicar",
+    "type": "verb",
+    "word": "explicar",
+    "meaningJa": "説明する",
+    "difficultyLevel": 1,
+    "forms": [
+      "explico",
+      "explicas",
+      "explica",
+      "explicamos",
+      "explican",
+      "explicar"
+    ]
+  },
+  {
+    "itemId": "verb_pagar",
+    "type": "verb",
+    "word": "pagar",
+    "meaningJa": "支払う",
+    "difficultyLevel": 1,
+    "forms": [
+      "pago",
+      "pagas",
+      "paga",
+      "pagamos",
+      "pagan",
+      "pagar"
+    ]
+  },
+  {
+    "itemId": "verb_abrir",
+    "type": "verb",
+    "word": "abrir",
+    "meaningJa": "開ける",
+    "difficultyLevel": 1,
+    "forms": [
+      "abro",
+      "abres",
+      "abre",
+      "abrimos",
+      "abren",
+      "abrir"
+    ]
+  },
+  {
+    "itemId": "verb_cerrar",
+    "type": "verb",
+    "word": "cerrar",
+    "meaningJa": "閉める",
+    "difficultyLevel": 1,
+    "forms": [
+      "cierro",
+      "cierras",
+      "cierra",
+      "cerramos",
+      "cierran",
+      "cerrar"
+    ]
+  },
+  {
+    "itemId": "verb_llamar",
+    "type": "verb",
+    "word": "llamar",
+    "meaningJa": "呼ぶ／電話する",
+    "difficultyLevel": 1,
+    "forms": [
+      "llamo",
+      "llamas",
+      "llama",
+      "llamamos",
+      "llaman",
+      "llamar"
+    ]
+  },
+  {
+    "itemId": "verb_escribir",
+    "type": "verb",
+    "word": "escribir",
+    "meaningJa": "書く",
+    "difficultyLevel": 1,
+    "forms": [
+      "escribo",
+      "escribes",
+      "escribe",
+      "escribimos",
+      "escriben",
+      "escribir"
+    ]
+  },
+  {
+    "itemId": "verb_caminar",
+    "type": "verb",
+    "word": "caminar",
+    "meaningJa": "歩く",
+    "difficultyLevel": 1,
+    "forms": [
+      "camino",
+      "caminas",
+      "camina",
+      "caminamos",
+      "caminan",
+      "caminar"
+    ]
+  },
+  {
+    "itemId": "verb_cocinar",
+    "type": "verb",
+    "word": "cocinar",
+    "meaningJa": "料理する",
+    "difficultyLevel": 1,
+    "forms": [
+      "cocino",
+      "cocinas",
+      "cocina",
+      "cocinamos",
+      "cocinan",
+      "cocinar"
+    ]
+  },
+  {
+    "itemId": "verb_pedir",
+    "type": "verb",
+    "word": "pedir",
+    "meaningJa": "頼む／注文する",
+    "difficultyLevel": 1,
+    "forms": [
+      "pido",
+      "pides",
+      "pide",
+      "pedimos",
+      "piden",
+      "pedir"
+    ]
+  },
+  {
+    "itemId": "verb_encantar",
+    "type": "verb",
+    "word": "encantar",
+    "meaningJa": "大好きである",
+    "difficultyLevel": 1,
+    "forms": [
+      "encanta",
+      "encantan"
+    ]
+  },
+  {
+    "itemId": "verb_amar",
+    "type": "verb",
+    "word": "amar",
+    "meaningJa": "愛する",
+    "difficultyLevel": 1,
+    "forms": [
+      "amo",
+      "amas",
+      "ama",
+      "amamos",
+      "aman",
+      "amar"
+    ]
+  },
+  {
+    "itemId": "verb_preferir",
+    "type": "verb",
+    "word": "preferir",
+    "meaningJa": "〜の方を好む",
+    "difficultyLevel": 1,
+    "forms": [
+      "prefiero",
+      "prefieres",
+      "prefiere",
+      "preferimos",
+      "prefieren",
+      "preferir"
+    ]
+  },
+  {
+    "itemId": "verb_sentirse",
+    "type": "verb",
+    "word": "sentirse",
+    "meaningJa": "気分が〜である",
+    "difficultyLevel": 1,
+    "forms": [
+      "me siento",
+      "te sientes",
+      "se siente",
+      "nos sentimos",
+      "se sienten",
+      "sentirse"
+    ]
+  },
+  {
+    "itemId": "verb_invitar",
+    "type": "verb",
+    "word": "invitar",
+    "meaningJa": "招待する／おごる",
+    "difficultyLevel": 1,
+    "forms": [
+      "invito",
+      "invitas",
+      "invita",
+      "invitamos",
+      "invitan",
+      "invitar"
+    ]
+  },
+  {
+    "itemId": "verb_agradecer",
+    "type": "verb",
+    "word": "agradecer",
+    "meaningJa": "感謝する",
+    "difficultyLevel": 1,
+    "forms": [
+      "agradezco",
+      "agradeces",
+      "agradece",
+      "agradecemos",
+      "agradecen",
+      "agradecer"
+    ]
+  },
+  {
+    "itemId": "adj_malo",
+    "type": "adjective",
+    "word": "malo",
+    "meaningJa": "悪い",
+    "difficultyLevel": 1,
+    "forms": [
+      "malo",
+      "mala",
+      "malos",
+      "malas"
+    ]
+  },
+  {
+    "itemId": "adj_pequeno",
+    "type": "adjective",
+    "word": "pequeño",
+    "meaningJa": "小さい",
+    "difficultyLevel": 1,
+    "forms": [
+      "pequeño",
+      "pequeña",
+      "pequeños",
+      "pequeñas"
+    ]
+  },
+  {
+    "itemId": "adj_nuevo",
+    "type": "adjective",
+    "word": "nuevo",
+    "meaningJa": "新しい",
+    "difficultyLevel": 1,
+    "forms": [
+      "nuevo",
+      "nueva",
+      "nuevos",
+      "nuevas"
+    ]
+  },
+  {
+    "itemId": "adj_viejo",
+    "type": "adjective",
+    "word": "viejo",
+    "meaningJa": "古い／年老いた",
+    "difficultyLevel": 1,
+    "forms": [
+      "viejo",
+      "vieja",
+      "viejos",
+      "viejas"
+    ]
+  },
+  {
+    "itemId": "adj_bonito",
+    "type": "adjective",
+    "word": "bonito",
+    "meaningJa": "きれいな／かわいい",
+    "difficultyLevel": 1,
+    "forms": [
+      "bonito",
+      "bonita",
+      "bonitos",
+      "bonitas"
+    ]
+  },
+  {
+    "itemId": "adj_facil",
+    "type": "adjective",
+    "word": "fácil",
+    "meaningJa": "簡単な",
+    "difficultyLevel": 1,
+    "forms": [
+      "fácil",
+      "fáciles"
+    ]
+  },
+  {
+    "itemId": "adj_dificil",
+    "type": "adjective",
+    "word": "difícil",
+    "meaningJa": "難しい",
+    "difficultyLevel": 1,
+    "forms": [
+      "difícil",
+      "difíciles"
+    ]
+  },
+  {
+    "itemId": "adj_importante",
+    "type": "adjective",
+    "word": "importante",
+    "meaningJa": "重要な／大切な",
+    "difficultyLevel": 1,
+    "forms": [
+      "importante",
+      "importantes"
+    ]
+  },
+  {
+    "itemId": "adj_feliz",
+    "type": "adjective",
+    "word": "feliz",
+    "meaningJa": "幸せな／うれしい",
+    "difficultyLevel": 1,
+    "forms": [
+      "feliz",
+      "felices"
+    ]
+  },
+  {
+    "itemId": "adj_triste",
+    "type": "adjective",
+    "word": "triste",
+    "meaningJa": "悲しい",
+    "difficultyLevel": 1,
+    "forms": [
+      "triste",
+      "tristes"
+    ]
+  },
+  {
+    "itemId": "adj_contento",
+    "type": "adjective",
+    "word": "contento",
+    "meaningJa": "満足した／うれしい",
+    "difficultyLevel": 1,
+    "forms": [
+      "contento",
+      "contenta",
+      "contentos",
+      "contentas"
+    ]
+  },
+  {
+    "itemId": "adj_ocupado",
+    "type": "adjective",
+    "word": "ocupado",
+    "meaningJa": "忙しい",
+    "difficultyLevel": 1,
+    "forms": [
+      "ocupado",
+      "ocupada",
+      "ocupados",
+      "ocupadas"
+    ]
+  },
+  {
+    "itemId": "adj_listo",
+    "type": "adjective",
+    "word": "listo",
+    "meaningJa": "準備ができた",
+    "difficultyLevel": 1,
+    "forms": [
+      "listo",
+      "lista",
+      "listos",
+      "listas"
+    ]
+  },
+  {
+    "itemId": "adj_caro",
+    "type": "adjective",
+    "word": "caro",
+    "meaningJa": "高価な／高い",
+    "difficultyLevel": 1,
+    "forms": [
+      "caro",
+      "cara",
+      "caros",
+      "caras"
+    ]
+  },
+  {
+    "itemId": "adj_barato",
+    "type": "adjective",
+    "word": "barato",
+    "meaningJa": "安い",
+    "difficultyLevel": 1,
+    "forms": [
+      "barato",
+      "barata",
+      "baratos",
+      "baratas"
+    ]
+  },
+  {
+    "itemId": "adj_rico",
+    "type": "adjective",
+    "word": "rico",
+    "meaningJa": "おいしい／豊かな",
+    "difficultyLevel": 1,
+    "forms": [
+      "rico",
+      "rica",
+      "ricos",
+      "ricas"
+    ]
+  },
+  {
+    "itemId": "adj_caliente",
+    "type": "adjective",
+    "word": "caliente",
+    "meaningJa": "熱い／温かい",
+    "difficultyLevel": 1,
+    "forms": [
+      "caliente",
+      "calientes"
+    ]
+  },
+  {
+    "itemId": "adj_frio",
+    "type": "adjective",
+    "word": "frío",
+    "meaningJa": "冷たい／寒い",
+    "difficultyLevel": 1,
+    "forms": [
+      "frío",
+      "fría",
+      "fríos",
+      "frías"
+    ]
+  },
+  {
+    "itemId": "noun_persona",
+    "type": "noun",
+    "word": "persona",
+    "meaningJa": "人",
+    "difficultyLevel": 1,
+    "forms": [
+      "persona",
+      "personas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_gente",
+    "type": "noun",
+    "word": "gente",
+    "meaningJa": "人々",
+    "difficultyLevel": 1,
+    "forms": [
+      "gente"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_familia",
+    "type": "noun",
+    "word": "familia",
+    "meaningJa": "家族",
+    "difficultyLevel": 1,
+    "forms": [
+      "familia",
+      "familias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_padre",
+    "type": "noun",
+    "word": "padre",
+    "meaningJa": "父",
+    "difficultyLevel": 1,
+    "forms": [
+      "padre",
+      "padres"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_madre",
+    "type": "noun",
+    "word": "madre",
+    "meaningJa": "母",
+    "difficultyLevel": 1,
+    "forms": [
+      "madre",
+      "madres"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_hermano",
+    "type": "noun",
+    "word": "hermano",
+    "meaningJa": "兄弟／兄・弟",
+    "difficultyLevel": 1,
+    "forms": [
+      "hermano",
+      "hermanos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_hermana",
+    "type": "noun",
+    "word": "hermana",
+    "meaningJa": "姉妹／姉・妹",
+    "difficultyLevel": 1,
+    "forms": [
+      "hermana",
+      "hermanas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_hijo",
+    "type": "noun",
+    "word": "hijo",
+    "meaningJa": "息子",
+    "difficultyLevel": 1,
+    "forms": [
+      "hijo",
+      "hijos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_nino",
+    "type": "noun",
+    "word": "niño",
+    "meaningJa": "子ども／男の子",
+    "difficultyLevel": 1,
+    "forms": [
+      "niño",
+      "niños"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_comida",
+    "type": "noun",
+    "word": "comida",
+    "meaningJa": "食べ物／食事",
+    "difficultyLevel": 1,
+    "forms": [
+      "comida",
+      "comidas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_bebida",
+    "type": "noun",
+    "word": "bebida",
+    "meaningJa": "飲み物",
+    "difficultyLevel": 1,
+    "forms": [
+      "bebida",
+      "bebidas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_dinero",
+    "type": "noun",
+    "word": "dinero",
+    "meaningJa": "お金",
+    "difficultyLevel": 1,
+    "forms": [
+      "dinero"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_trabajo",
+    "type": "noun",
+    "word": "trabajo",
+    "meaningJa": "仕事",
+    "difficultyLevel": 1,
+    "forms": [
+      "trabajo",
+      "trabajos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_tiempo",
+    "type": "noun",
+    "word": "tiempo",
+    "meaningJa": "時間／天気",
+    "difficultyLevel": 1,
+    "forms": [
+      "tiempo"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_hora",
+    "type": "noun",
+    "word": "hora",
+    "meaningJa": "時刻／時間",
+    "difficultyLevel": 1,
+    "forms": [
+      "hora",
+      "horas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_problema",
+    "type": "noun",
+    "word": "problema",
+    "meaningJa": "問題",
+    "difficultyLevel": 1,
+    "forms": [
+      "problema",
+      "problemas"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_pregunta",
+    "type": "noun",
+    "word": "pregunta",
+    "meaningJa": "質問",
+    "difficultyLevel": 1,
+    "forms": [
+      "pregunta",
+      "preguntas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_respuesta",
+    "type": "noun",
+    "word": "respuesta",
+    "meaningJa": "答え",
+    "difficultyLevel": 1,
+    "forms": [
+      "respuesta",
+      "respuestas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_idioma",
+    "type": "noun",
+    "word": "idioma",
+    "meaningJa": "言語",
+    "difficultyLevel": 1,
+    "forms": [
+      "idioma",
+      "idiomas"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_palabra",
+    "type": "noun",
+    "word": "palabra",
+    "meaningJa": "単語／言葉",
+    "difficultyLevel": 1,
+    "forms": [
+      "palabra",
+      "palabras"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_ciudad",
+    "type": "noun",
+    "word": "ciudad",
+    "meaningJa": "都市／街",
+    "difficultyLevel": 1,
+    "forms": [
+      "ciudad",
+      "ciudades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pais",
+    "type": "noun",
+    "word": "país",
+    "meaningJa": "国",
+    "difficultyLevel": 1,
+    "forms": [
+      "país",
+      "países"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_lugar",
+    "type": "noun",
+    "word": "lugar",
+    "meaningJa": "場所",
+    "difficultyLevel": 1,
+    "forms": [
+      "lugar",
+      "lugares"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_calle",
+    "type": "noun",
+    "word": "calle",
+    "meaningJa": "通り",
+    "difficultyLevel": 1,
+    "forms": [
+      "calle",
+      "calles"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_restaurante",
+    "type": "noun",
+    "word": "restaurante",
+    "meaningJa": "レストラン",
+    "difficultyLevel": 1,
+    "forms": [
+      "restaurante",
+      "restaurantes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_tienda",
+    "type": "noun",
+    "word": "tienda",
+    "meaningJa": "店",
+    "difficultyLevel": 1,
+    "forms": [
+      "tienda",
+      "tiendas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_hotel",
+    "type": "noun",
+    "word": "hotel",
+    "meaningJa": "ホテル",
+    "difficultyLevel": 1,
+    "forms": [
+      "hotel",
+      "hoteles"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cuarto",
+    "type": "noun",
+    "word": "cuarto",
+    "meaningJa": "部屋",
+    "difficultyLevel": 1,
+    "forms": [
+      "cuarto",
+      "cuartos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_puerta",
+    "type": "noun",
+    "word": "puerta",
+    "meaningJa": "ドア",
+    "difficultyLevel": 1,
+    "forms": [
+      "puerta",
+      "puertas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mesa",
+    "type": "noun",
+    "word": "mesa",
+    "meaningJa": "テーブル",
+    "difficultyLevel": 1,
+    "forms": [
+      "mesa",
+      "mesas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_silla",
+    "type": "noun",
+    "word": "silla",
+    "meaningJa": "椅子",
+    "difficultyLevel": 1,
+    "forms": [
+      "silla",
+      "sillas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_cama",
+    "type": "noun",
+    "word": "cama",
+    "meaningJa": "ベッド",
+    "difficultyLevel": 1,
+    "forms": [
+      "cama",
+      "camas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_celular",
+    "type": "noun",
+    "word": "celular",
+    "meaningJa": "携帯電話／スマホ",
+    "difficultyLevel": 1,
+    "forms": [
+      "celular",
+      "celulares"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_hambre",
+    "type": "noun",
+    "word": "hambre",
+    "meaningJa": "空腹（tener hambre ＝ お腹が空く）",
+    "difficultyLevel": 1,
+    "forms": [
+      "hambre"
+    ],
+    "gender": "feminine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_sed",
+    "type": "noun",
+    "word": "sed",
+    "meaningJa": "喉の渇き（tener sed ＝ 喉が渇く）",
+    "difficultyLevel": 1,
+    "forms": [
+      "sed"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_calor",
+    "type": "noun",
+    "word": "calor",
+    "meaningJa": "暑さ／熱（hacer calor ＝ 暑い）",
+    "difficultyLevel": 1,
+    "forms": [
+      "calor"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "det_aquel",
+    "type": "determiner",
+    "word": "aquel",
+    "meaningJa": "あの／あれ",
+    "difficultyLevel": 2,
+    "forms": [
+      "aquel",
+      "aquella",
+      "aquellos",
+      "aquellas",
+      "aquello"
+    ]
+  },
+  {
+    "itemId": "det_cada",
+    "type": "determiner",
+    "word": "cada",
+    "meaningJa": "それぞれの／毎〜",
+    "difficultyLevel": 2,
+    "forms": [
+      "cada"
+    ]
+  },
+  {
+    "itemId": "conj_aunque",
+    "type": "conjunction",
+    "word": "aunque",
+    "meaningJa": "〜だけれども",
+    "difficultyLevel": 2,
+    "forms": [
+      "aunque"
+    ]
+  },
+  {
+    "itemId": "conj_mientras",
+    "type": "conjunction",
+    "word": "mientras",
+    "meaningJa": "〜の間",
+    "difficultyLevel": 2,
+    "forms": [
+      "mientras"
+    ]
+  },
+  {
+    "itemId": "prep_durante",
+    "type": "preposition",
+    "word": "durante",
+    "meaningJa": "〜の間（期間）",
+    "difficultyLevel": 2,
+    "forms": [
+      "durante"
+    ]
+  },
+  {
+    "itemId": "adv_dentro",
+    "type": "adverb",
+    "word": "dentro",
+    "meaningJa": "中に",
+    "difficultyLevel": 2,
+    "forms": [
+      "dentro"
+    ]
+  },
+  {
+    "itemId": "adv_fuera",
+    "type": "adverb",
+    "word": "fuera",
+    "meaningJa": "外に",
+    "difficultyLevel": 2,
+    "forms": [
+      "fuera"
+    ]
+  },
+  {
+    "itemId": "adv_arriba",
+    "type": "adverb",
+    "word": "arriba",
+    "meaningJa": "上に",
+    "difficultyLevel": 2,
+    "forms": [
+      "arriba"
+    ]
+  },
+  {
+    "itemId": "adv_abajo",
+    "type": "adverb",
+    "word": "abajo",
+    "meaningJa": "下に",
+    "difficultyLevel": 2,
+    "forms": [
+      "abajo"
+    ]
+  },
+  {
+    "itemId": "adv_delante",
+    "type": "adverb",
+    "word": "delante",
+    "meaningJa": "前に（位置）",
+    "difficultyLevel": 2,
+    "forms": [
+      "delante"
+    ]
+  },
+  {
+    "itemId": "adv_detras",
+    "type": "adverb",
+    "word": "detrás",
+    "meaningJa": "後ろに",
+    "difficultyLevel": 2,
+    "forms": [
+      "detrás"
+    ]
+  },
+  {
+    "itemId": "adv_izquierda",
+    "type": "adverb",
+    "word": "izquierda",
+    "meaningJa": "左",
+    "difficultyLevel": 2,
+    "forms": [
+      "izquierda"
+    ]
+  },
+  {
+    "itemId": "adv_derecha",
+    "type": "adverb",
+    "word": "derecha",
+    "meaningJa": "右",
+    "difficultyLevel": 2,
+    "forms": [
+      "derecha"
+    ]
+  },
+  {
+    "itemId": "adv_normalmente",
+    "type": "adverb",
+    "word": "normalmente",
+    "meaningJa": "普段は／ふつう",
+    "difficultyLevel": 2,
+    "forms": [
+      "normalmente"
+    ]
+  },
+  {
+    "itemId": "adv_frecuentemente",
+    "type": "adverb",
+    "word": "frecuentemente",
+    "meaningJa": "頻繁に／よく",
+    "difficultyLevel": 2,
+    "forms": [
+      "frecuentemente"
+    ]
+  },
+  {
+    "itemId": "adv_aun",
+    "type": "adverb",
+    "word": "aún",
+    "meaningJa": "まだ／さらに",
+    "difficultyLevel": 2,
+    "forms": [
+      "aún"
+    ]
+  },
+  {
+    "itemId": "adv_anoche",
+    "type": "adverb",
+    "word": "anoche",
+    "meaningJa": "昨夜",
+    "difficultyLevel": 2,
+    "forms": [
+      "anoche"
+    ]
+  },
+  {
+    "itemId": "adv_recien",
+    "type": "adverb",
+    "word": "recién",
+    "meaningJa": "ついさっき／たった今",
+    "difficultyLevel": 2,
+    "forms": [
+      "recién"
+    ]
+  },
+  {
+    "itemId": "adv_casi",
+    "type": "adverb",
+    "word": "casi",
+    "meaningJa": "ほとんど",
+    "difficultyLevel": 2,
+    "forms": [
+      "casi"
+    ]
+  },
+  {
+    "itemId": "verb_oir",
+    "type": "verb",
+    "word": "oír",
+    "meaningJa": "聞こえる／耳にする",
+    "difficultyLevel": 2,
+    "forms": [
+      "oigo",
+      "oyes",
+      "oye",
+      "oímos",
+      "oyen",
+      "oír"
+    ]
+  },
+  {
+    "itemId": "verb_vender",
+    "type": "verb",
+    "word": "vender",
+    "meaningJa": "売る",
+    "difficultyLevel": 2,
+    "forms": [
+      "vendo",
+      "vendes",
+      "vende",
+      "vendemos",
+      "venden",
+      "vender"
+    ]
+  },
+  {
+    "itemId": "verb_costar",
+    "type": "verb",
+    "word": "costar",
+    "meaningJa": "値段が〜する",
+    "difficultyLevel": 2,
+    "forms": [
+      "cuesta",
+      "cuestan",
+      "costar"
+    ]
+  },
+  {
+    "itemId": "verb_gastar",
+    "type": "verb",
+    "word": "gastar",
+    "meaningJa": "（お金や時間を）使う・消費する",
+    "difficultyLevel": 2,
+    "forms": [
+      "gasto",
+      "gastas",
+      "gasta",
+      "gastamos",
+      "gastan",
+      "gastar"
+    ]
+  },
+  {
+    "itemId": "verb_ahorrar",
+    "type": "verb",
+    "word": "ahorrar",
+    "meaningJa": "貯金する／節約する",
+    "difficultyLevel": 2,
+    "forms": [
+      "ahorro",
+      "ahorras",
+      "ahorra",
+      "ahorramos",
+      "ahorran",
+      "ahorrar"
+    ]
+  },
+  {
+    "itemId": "verb_encender",
+    "type": "verb",
+    "word": "encender",
+    "meaningJa": "（電気・機器を）つける",
+    "difficultyLevel": 2,
+    "forms": [
+      "enciendo",
+      "enciendes",
+      "enciende",
+      "encendemos",
+      "encienden",
+      "encender"
+    ]
+  },
+  {
+    "itemId": "verb_apagar",
+    "type": "verb",
+    "word": "apagar",
+    "meaningJa": "（電気・機器を）消す",
+    "difficultyLevel": 2,
+    "forms": [
+      "apago",
+      "apagas",
+      "apaga",
+      "apagamos",
+      "apagan",
+      "apagar"
+    ]
+  },
+  {
+    "itemId": "verb_limpiar",
+    "type": "verb",
+    "word": "limpiar",
+    "meaningJa": "掃除する／きれいにする",
+    "difficultyLevel": 2,
+    "forms": [
+      "limpio",
+      "limpias",
+      "limpia",
+      "limpiamos",
+      "limpian",
+      "limpiar"
+    ]
+  },
+  {
+    "itemId": "verb_lavar",
+    "type": "verb",
+    "word": "lavar",
+    "meaningJa": "洗う",
+    "difficultyLevel": 2,
+    "forms": [
+      "lavo",
+      "lavas",
+      "lava",
+      "lavamos",
+      "lavan",
+      "lavar"
+    ]
+  },
+  {
+    "itemId": "verb_secar",
+    "type": "verb",
+    "word": "secar",
+    "meaningJa": "乾かす",
+    "difficultyLevel": 2,
+    "forms": [
+      "seco",
+      "secas",
+      "seca",
+      "secamos",
+      "secan",
+      "secar"
+    ]
+  },
+  {
+    "itemId": "verb_cambiar",
+    "type": "verb",
+    "word": "cambiar",
+    "meaningJa": "変える／両替する",
+    "difficultyLevel": 2,
+    "forms": [
+      "cambio",
+      "cambias",
+      "cambia",
+      "cambiamos",
+      "cambian",
+      "cambiar"
+    ]
+  },
+  {
+    "itemId": "verb_arreglar",
+    "type": "verb",
+    "word": "arreglar",
+    "meaningJa": "直す／片付ける",
+    "difficultyLevel": 2,
+    "forms": [
+      "arreglo",
+      "arreglas",
+      "arregla",
+      "arreglamos",
+      "arreglan",
+      "arreglar"
+    ]
+  },
+  {
+    "itemId": "verb_romper",
+    "type": "verb",
+    "word": "romper",
+    "meaningJa": "壊す／破る",
+    "difficultyLevel": 2,
+    "forms": [
+      "rompo",
+      "rompes",
+      "rompe",
+      "rompemos",
+      "rompen",
+      "romper"
+    ]
+  },
+  {
+    "itemId": "verb_perder",
+    "type": "verb",
+    "word": "perder",
+    "meaningJa": "失う／負ける／乗り遅れる",
+    "difficultyLevel": 2,
+    "forms": [
+      "pierdo",
+      "pierdes",
+      "pierde",
+      "perdemos",
+      "pierden",
+      "perder"
+    ]
+  },
+  {
+    "itemId": "verb_ganar",
+    "type": "verb",
+    "word": "ganar",
+    "meaningJa": "勝つ／稼ぐ",
+    "difficultyLevel": 2,
+    "forms": [
+      "gano",
+      "ganas",
+      "gana",
+      "ganamos",
+      "ganan",
+      "ganar"
+    ]
+  },
+  {
+    "itemId": "verb_elegir",
+    "type": "verb",
+    "word": "elegir",
+    "meaningJa": "選ぶ",
+    "difficultyLevel": 2,
+    "forms": [
+      "elijo",
+      "eliges",
+      "elige",
+      "elegimos",
+      "eligen",
+      "elegir"
+    ]
+  },
+  {
+    "itemId": "verb_probar",
+    "type": "verb",
+    "word": "probar",
+    "meaningJa": "試す／味わう",
+    "difficultyLevel": 2,
+    "forms": [
+      "pruebo",
+      "pruebas",
+      "prueba",
+      "probamos",
+      "prueban",
+      "probar"
+    ]
+  },
+  {
+    "itemId": "verb_recibir",
+    "type": "verb",
+    "word": "recibir",
+    "meaningJa": "受け取る",
+    "difficultyLevel": 2,
+    "forms": [
+      "recibo",
+      "recibes",
+      "recibe",
+      "recibimos",
+      "reciben",
+      "recibir"
+    ]
+  },
+  {
+    "itemId": "verb_enviar",
+    "type": "verb",
+    "word": "enviar",
+    "meaningJa": "送る",
+    "difficultyLevel": 2,
+    "forms": [
+      "envío",
+      "envías",
+      "envía",
+      "enviamos",
+      "envían",
+      "enviar"
+    ]
+  },
+  {
+    "itemId": "verb_contestar",
+    "type": "verb",
+    "word": "contestar",
+    "meaningJa": "返事する／電話に出る",
+    "difficultyLevel": 2,
+    "forms": [
+      "contesto",
+      "contestas",
+      "contesta",
+      "contestamos",
+      "contestan",
+      "contestar"
+    ]
+  },
+  {
+    "itemId": "verb_correr",
+    "type": "verb",
+    "word": "correr",
+    "meaningJa": "走る",
+    "difficultyLevel": 2,
+    "forms": [
+      "corro",
+      "corres",
+      "corre",
+      "corremos",
+      "corren",
+      "correr"
+    ]
+  },
+  {
+    "itemId": "verb_manejar",
+    "type": "verb",
+    "word": "manejar",
+    "meaningJa": "運転する（中南米表現）",
+    "difficultyLevel": 2,
+    "forms": [
+      "manejo",
+      "manejas",
+      "maneja",
+      "manejamos",
+      "manejan",
+      "manejar"
+    ]
+  },
+  {
+    "itemId": "verb_viajar",
+    "type": "verb",
+    "word": "viajar",
+    "meaningJa": "旅行する",
+    "difficultyLevel": 2,
+    "forms": [
+      "viajo",
+      "viajas",
+      "viaja",
+      "viajamos",
+      "viajan",
+      "viajar"
+    ]
+  },
+  {
+    "itemId": "verb_subir",
+    "type": "verb",
+    "word": "subir",
+    "meaningJa": "上がる／乗る",
+    "difficultyLevel": 2,
+    "forms": [
+      "subo",
+      "subes",
+      "sube",
+      "subimos",
+      "suben",
+      "subir"
+    ]
+  },
+  {
+    "itemId": "verb_bajar",
+    "type": "verb",
+    "word": "bajar",
+    "meaningJa": "下がる／降りる",
+    "difficultyLevel": 2,
+    "forms": [
+      "bajo",
+      "bajas",
+      "baja",
+      "bajamos",
+      "bajan",
+      "bajar"
+    ]
+  },
+  {
+    "itemId": "verb_cruzar",
+    "type": "verb",
+    "word": "cruzar",
+    "meaningJa": "渡る",
+    "difficultyLevel": 2,
+    "forms": [
+      "cruzo",
+      "cruzas",
+      "cruza",
+      "cruzamos",
+      "cruzan",
+      "cruzar"
+    ]
+  },
+  {
+    "itemId": "verb_girar",
+    "type": "verb",
+    "word": "girar",
+    "meaningJa": "曲がる",
+    "difficultyLevel": 2,
+    "forms": [
+      "giro",
+      "giras",
+      "gira",
+      "giramos",
+      "giran",
+      "girar"
+    ]
+  },
+  {
+    "itemId": "verb_parar",
+    "type": "verb",
+    "word": "parar",
+    "meaningJa": "止まる／止める",
+    "difficultyLevel": 2,
+    "forms": [
+      "paro",
+      "paras",
+      "paramos",
+      "paran",
+      "parar"
+    ]
+  },
+  {
+    "itemId": "verb_sentarse",
+    "type": "verb",
+    "word": "sentarse",
+    "meaningJa": "座る",
+    "difficultyLevel": 2,
+    "forms": [
+      "te sientas",
+      "se sienta",
+      "nos sentamos",
+      "se sientan",
+      "sentarse",
+      "sentarme",
+      "sentarte",
+      "sentarnos"
+    ]
+  },
+  {
+    "itemId": "verb_levantarse",
+    "type": "verb",
+    "word": "levantarse",
+    "meaningJa": "起き上がる",
+    "difficultyLevel": 2,
+    "forms": [
+      "me levanto",
+      "te levantas",
+      "se levanta",
+      "nos levantamos",
+      "se levantan",
+      "levantarse",
+      "levantarme",
+      "levantarte",
+      "levantarnos"
+    ]
+  },
+  {
+    "itemId": "verb_acostarse",
+    "type": "verb",
+    "word": "acostarse",
+    "meaningJa": "寝る／横になる",
+    "difficultyLevel": 2,
+    "forms": [
+      "me acuesto",
+      "te acuestas",
+      "se acuesta",
+      "nos acostamos",
+      "se acuestan",
+      "acostarse",
+      "acostarme",
+      "acostarte",
+      "acostarnos"
+    ]
+  },
+  {
+    "itemId": "verb_despertarse",
+    "type": "verb",
+    "word": "despertarse",
+    "meaningJa": "目覚める",
+    "difficultyLevel": 2,
+    "forms": [
+      "me despierto",
+      "te despiertas",
+      "se despierta",
+      "nos despertamos",
+      "se despiertan",
+      "despertarse",
+      "despertarme",
+      "despertarte",
+      "despertarnos"
+    ]
+  },
+  {
+    "itemId": "verb_ducharse",
+    "type": "verb",
+    "word": "ducharse",
+    "meaningJa": "シャワーを浴びる",
+    "difficultyLevel": 2,
+    "forms": [
+      "me ducho",
+      "te duchas",
+      "se ducha",
+      "nos duchamos",
+      "se duchan",
+      "ducharse",
+      "ducharme",
+      "ducharte",
+      "ducharnos"
+    ]
+  },
+  {
+    "itemId": "verb_vestirse",
+    "type": "verb",
+    "word": "vestirse",
+    "meaningJa": "服を着る",
+    "difficultyLevel": 2,
+    "forms": [
+      "me visto",
+      "te vistes",
+      "se viste",
+      "nos vestimos",
+      "se visten",
+      "vestirse",
+      "vestirme",
+      "vestirte",
+      "vestirnos"
+    ]
+  },
+  {
+    "itemId": "verb_quitar",
+    "type": "verb",
+    "word": "quitar",
+    "meaningJa": "取り除く／どかす",
+    "difficultyLevel": 2,
+    "forms": [
+      "quito",
+      "quitas",
+      "quita",
+      "quitamos",
+      "quitan",
+      "quitar"
+    ]
+  },
+  {
+    "itemId": "verb_meter",
+    "type": "verb",
+    "word": "meter",
+    "meaningJa": "入れる",
+    "difficultyLevel": 2,
+    "forms": [
+      "meto",
+      "metes",
+      "mete",
+      "metemos",
+      "meten",
+      "meter"
+    ]
+  },
+  {
+    "itemId": "verb_sacar",
+    "type": "verb",
+    "word": "sacar",
+    "meaningJa": "取り出す／（写真を）撮る",
+    "difficultyLevel": 2,
+    "forms": [
+      "saco",
+      "sacas",
+      "saca",
+      "sacamos",
+      "sacan",
+      "sacar"
+    ]
+  },
+  {
+    "itemId": "verb_preparar",
+    "type": "verb",
+    "word": "preparar",
+    "meaningJa": "準備する／作る",
+    "difficultyLevel": 2,
+    "forms": [
+      "preparo",
+      "preparas",
+      "prepara",
+      "preparamos",
+      "preparan",
+      "preparar"
+    ]
+  },
+  {
+    "itemId": "verb_odiar",
+    "type": "verb",
+    "word": "odiar",
+    "meaningJa": "嫌う",
+    "difficultyLevel": 2,
+    "forms": [
+      "odio",
+      "odias",
+      "odia",
+      "odiamos",
+      "odian",
+      "odiar"
+    ]
+  },
+  {
+    "itemId": "verb_sentir",
+    "type": "verb",
+    "word": "sentir",
+    "meaningJa": "感じる",
+    "difficultyLevel": 2,
+    "forms": [
+      "siento",
+      "sientes",
+      "siente",
+      "sentimos",
+      "sienten",
+      "sentir"
+    ]
+  },
+  {
+    "itemId": "verb_preocuparse",
+    "type": "verb",
+    "word": "preocuparse",
+    "meaningJa": "心配する",
+    "difficultyLevel": 2,
+    "forms": [
+      "me preocupo",
+      "te preocupas",
+      "se preocupa",
+      "nos preocupamos",
+      "se preocupan",
+      "preocuparse",
+      "preocuparme",
+      "preocuparte",
+      "preocuparnos"
+    ]
+  },
+  {
+    "itemId": "verb_importar",
+    "type": "verb",
+    "word": "importar",
+    "meaningJa": "重要である／気にする",
+    "difficultyLevel": 2,
+    "forms": [
+      "importa",
+      "importan",
+      "importar"
+    ]
+  },
+  {
+    "itemId": "verb_interesar",
+    "type": "verb",
+    "word": "interesar",
+    "meaningJa": "興味を引く",
+    "difficultyLevel": 2,
+    "forms": [
+      "interesa",
+      "interesan",
+      "interesar"
+    ]
+  },
+  {
+    "itemId": "verb_molestar",
+    "type": "verb",
+    "word": "molestar",
+    "meaningJa": "迷惑をかける／嫌だ",
+    "difficultyLevel": 2,
+    "forms": [
+      "molesta",
+      "molestan",
+      "molestar"
+    ]
+  },
+  {
+    "itemId": "verb_extranar",
+    "type": "verb",
+    "word": "extrañar",
+    "meaningJa": "恋しく思う",
+    "difficultyLevel": 2,
+    "forms": [
+      "extraño",
+      "extrañas",
+      "extraña",
+      "extrañamos",
+      "extrañan",
+      "extrañar"
+    ]
+  },
+  {
+    "itemId": "verb_prometer",
+    "type": "verb",
+    "word": "prometer",
+    "meaningJa": "約束する",
+    "difficultyLevel": 2,
+    "forms": [
+      "prometo",
+      "prometes",
+      "promete",
+      "prometemos",
+      "prometen",
+      "prometer"
+    ]
+  },
+  {
+    "itemId": "verb_aceptar",
+    "type": "verb",
+    "word": "aceptar",
+    "meaningJa": "受け入れる",
+    "difficultyLevel": 2,
+    "forms": [
+      "acepto",
+      "aceptas",
+      "acepta",
+      "aceptamos",
+      "aceptan",
+      "aceptar"
+    ]
+  },
+  {
+    "itemId": "verb_compartir",
+    "type": "verb",
+    "word": "compartir",
+    "meaningJa": "共有する／分け合う",
+    "difficultyLevel": 2,
+    "forms": [
+      "comparto",
+      "compartes",
+      "comparte",
+      "compartimos",
+      "comparten",
+      "compartir"
+    ]
+  },
+  {
+    "itemId": "verb_acompanar",
+    "type": "verb",
+    "word": "acompañar",
+    "meaningJa": "付き添う／一緒に行く",
+    "difficultyLevel": 2,
+    "forms": [
+      "acompaño",
+      "acompañas",
+      "acompaña",
+      "acompañamos",
+      "acompañan",
+      "acompañar"
+    ]
+  },
+  {
+    "itemId": "verb_visitar",
+    "type": "verb",
+    "word": "visitar",
+    "meaningJa": "訪ねる",
+    "difficultyLevel": 2,
+    "forms": [
+      "visito",
+      "visitas",
+      "visita",
+      "visitamos",
+      "visitan",
+      "visitar"
+    ]
+  },
+  {
+    "itemId": "verb_conversar",
+    "type": "verb",
+    "word": "conversar",
+    "meaningJa": "会話する",
+    "difficultyLevel": 2,
+    "forms": [
+      "converso",
+      "conversas",
+      "conversa",
+      "conversamos",
+      "conversan",
+      "conversar"
+    ]
+  },
+  {
+    "itemId": "verb_charlar",
+    "type": "verb",
+    "word": "charlar",
+    "meaningJa": "おしゃべりする",
+    "difficultyLevel": 2,
+    "forms": [
+      "charlo",
+      "charlas",
+      "charla",
+      "charlamos",
+      "charlan",
+      "charlar"
+    ]
+  },
+  {
+    "itemId": "verb_reir",
+    "type": "verb",
+    "word": "reír",
+    "meaningJa": "笑う",
+    "difficultyLevel": 2,
+    "forms": [
+      "río",
+      "ríes",
+      "ríe",
+      "reímos",
+      "ríen",
+      "reír"
+    ]
+  },
+  {
+    "itemId": "verb_sonreir",
+    "type": "verb",
+    "word": "sonreír",
+    "meaningJa": "微笑む",
+    "difficultyLevel": 2,
+    "forms": [
+      "sonrío",
+      "sonríes",
+      "sonríe",
+      "sonreímos",
+      "sonríen",
+      "sonreír"
+    ]
+  },
+  {
+    "itemId": "verb_llorar",
+    "type": "verb",
+    "word": "llorar",
+    "meaningJa": "泣く",
+    "difficultyLevel": 2,
+    "forms": [
+      "lloro",
+      "lloras",
+      "llora",
+      "lloramos",
+      "lloran",
+      "llorar"
+    ]
+  },
+  {
+    "itemId": "verb_perdonar",
+    "type": "verb",
+    "word": "perdonar",
+    "meaningJa": "許す",
+    "difficultyLevel": 2,
+    "forms": [
+      "perdono",
+      "perdonas",
+      "perdona",
+      "perdonamos",
+      "perdonan",
+      "perdonar"
+    ]
+  },
+  {
+    "itemId": "verb_saludar",
+    "type": "verb",
+    "word": "saludar",
+    "meaningJa": "挨拶する",
+    "difficultyLevel": 2,
+    "forms": [
+      "saludo",
+      "saludas",
+      "saluda",
+      "saludamos",
+      "saludan",
+      "saludar"
+    ]
+  },
+  {
+    "itemId": "verb_despedirse",
+    "type": "verb",
+    "word": "despedirse",
+    "meaningJa": "別れの挨拶をする",
+    "difficultyLevel": 2,
+    "forms": [
+      "me despido",
+      "te despides",
+      "se despide",
+      "nos despedimos",
+      "se despiden",
+      "despedirse",
+      "despedirme",
+      "despedirte",
+      "despedirnos"
+    ]
+  },
+  {
+    "itemId": "verb_presentar",
+    "type": "verb",
+    "word": "presentar",
+    "meaningJa": "紹介する",
+    "difficultyLevel": 2,
+    "forms": [
+      "presento",
+      "presentas",
+      "presenta",
+      "presentamos",
+      "presentan",
+      "presentar"
+    ]
+  },
+  {
+    "itemId": "verb_cuidar",
+    "type": "verb",
+    "word": "cuidar",
+    "meaningJa": "世話をする／大切にする",
+    "difficultyLevel": 2,
+    "forms": [
+      "cuido",
+      "cuidas",
+      "cuida",
+      "cuidamos",
+      "cuidan",
+      "cuidar"
+    ]
+  },
+  {
+    "itemId": "verb_abrazar",
+    "type": "verb",
+    "word": "abrazar",
+    "meaningJa": "抱きしめる",
+    "difficultyLevel": 2,
+    "forms": [
+      "abrazo",
+      "abrazas",
+      "abraza",
+      "abrazamos",
+      "abrazan",
+      "abrazar"
+    ]
+  },
+  {
+    "itemId": "verb_besar",
+    "type": "verb",
+    "word": "besar",
+    "meaningJa": "キスする",
+    "difficultyLevel": 2,
+    "forms": [
+      "beso",
+      "besas",
+      "besa",
+      "besamos",
+      "besan",
+      "besar"
+    ]
+  },
+  {
+    "itemId": "verb_quedarse",
+    "type": "verb",
+    "word": "quedarse",
+    "meaningJa": "とどまる／残る",
+    "difficultyLevel": 2,
+    "forms": [
+      "me quedo",
+      "te quedas",
+      "se queda",
+      "nos quedamos",
+      "se quedan",
+      "quedarse",
+      "quedarme",
+      "quedarte",
+      "quedarnos"
+    ]
+  },
+  {
+    "itemId": "verb_reunirse",
+    "type": "verb",
+    "word": "reunirse",
+    "meaningJa": "集まる／会う",
+    "difficultyLevel": 2,
+    "forms": [
+      "me reúno",
+      "te reúnes",
+      "se reúne",
+      "nos reunimos",
+      "se reúnen",
+      "reunirse",
+      "reunirnos",
+      "reunirme",
+      "reunirte"
+    ]
+  },
+  {
+    "itemId": "verb_decidir",
+    "type": "verb",
+    "word": "decidir",
+    "meaningJa": "決める",
+    "difficultyLevel": 2,
+    "forms": [
+      "decido",
+      "decides",
+      "decide",
+      "decidimos",
+      "deciden",
+      "decidir"
+    ]
+  },
+  {
+    "itemId": "verb_intentar",
+    "type": "verb",
+    "word": "intentar",
+    "meaningJa": "試みる／やってみる",
+    "difficultyLevel": 2,
+    "forms": [
+      "intento",
+      "intentas",
+      "intenta",
+      "intentamos",
+      "intentan",
+      "intentar"
+    ]
+  },
+  {
+    "itemId": "verb_parecer",
+    "type": "verb",
+    "word": "parecer",
+    "meaningJa": "〜のように見える",
+    "difficultyLevel": 2,
+    "forms": [
+      "parezco",
+      "pareces",
+      "parece",
+      "parecemos",
+      "parecen",
+      "parecer"
+    ]
+  },
+  {
+    "itemId": "adj_joven",
+    "type": "adjective",
+    "word": "joven",
+    "meaningJa": "若い",
+    "difficultyLevel": 2,
+    "forms": [
+      "joven",
+      "jóvenes"
+    ]
+  },
+  {
+    "itemId": "adj_feo",
+    "type": "adjective",
+    "word": "feo",
+    "meaningJa": "醜い／かっこ悪い",
+    "difficultyLevel": 2,
+    "forms": [
+      "feo",
+      "fea",
+      "feos",
+      "feas"
+    ]
+  },
+  {
+    "itemId": "adj_necesario",
+    "type": "adjective",
+    "word": "necesario",
+    "meaningJa": "必要な",
+    "difficultyLevel": 2,
+    "forms": [
+      "necesario",
+      "necesaria",
+      "necesarios",
+      "necesarias"
+    ]
+  },
+  {
+    "itemId": "adj_posible",
+    "type": "adjective",
+    "word": "posible",
+    "meaningJa": "可能な",
+    "difficultyLevel": 2,
+    "forms": [
+      "posible",
+      "posibles"
+    ]
+  },
+  {
+    "itemId": "adj_imposible",
+    "type": "adjective",
+    "word": "imposible",
+    "meaningJa": "不可能な",
+    "difficultyLevel": 2,
+    "forms": [
+      "imposible",
+      "imposibles"
+    ]
+  },
+  {
+    "itemId": "adj_interesante",
+    "type": "adjective",
+    "word": "interesante",
+    "meaningJa": "面白い／興味深い",
+    "difficultyLevel": 2,
+    "forms": [
+      "interesante",
+      "interesantes"
+    ]
+  },
+  {
+    "itemId": "adj_aburrido",
+    "type": "adjective",
+    "word": "aburrido",
+    "meaningJa": "退屈な",
+    "difficultyLevel": 2,
+    "forms": [
+      "aburrido",
+      "aburrida",
+      "aburridos",
+      "aburridas"
+    ]
+  },
+  {
+    "itemId": "adj_divertido",
+    "type": "adjective",
+    "word": "divertido",
+    "meaningJa": "楽しい",
+    "difficultyLevel": 2,
+    "forms": [
+      "divertido",
+      "divertida",
+      "divertidos",
+      "divertidas"
+    ]
+  },
+  {
+    "itemId": "adj_enojado",
+    "type": "adjective",
+    "word": "enojado",
+    "meaningJa": "怒った",
+    "difficultyLevel": 2,
+    "forms": [
+      "enojado",
+      "enojada",
+      "enojados",
+      "enojadas"
+    ]
+  },
+  {
+    "itemId": "adj_enfermo",
+    "type": "adjective",
+    "word": "enfermo",
+    "meaningJa": "病気の",
+    "difficultyLevel": 2,
+    "forms": [
+      "enfermo",
+      "enferma",
+      "enfermos",
+      "enfermas"
+    ]
+  },
+  {
+    "itemId": "adj_sano",
+    "type": "adjective",
+    "word": "sano",
+    "meaningJa": "健康な",
+    "difficultyLevel": 2,
+    "forms": [
+      "sano",
+      "sana",
+      "sanos",
+      "sanas"
+    ]
+  },
+  {
+    "itemId": "adj_libre",
+    "type": "adjective",
+    "word": "libre",
+    "meaningJa": "暇な／自由な",
+    "difficultyLevel": 2,
+    "forms": [
+      "libre",
+      "libres"
+    ]
+  },
+  {
+    "itemId": "adj_seguro",
+    "type": "adjective",
+    "word": "seguro",
+    "meaningJa": "安全な／確かな",
+    "difficultyLevel": 2,
+    "forms": [
+      "seguro",
+      "segura",
+      "seguros",
+      "seguras"
+    ]
+  },
+  {
+    "itemId": "adj_peligroso",
+    "type": "adjective",
+    "word": "peligroso",
+    "meaningJa": "危険な",
+    "difficultyLevel": 2,
+    "forms": [
+      "peligroso",
+      "peligrosa",
+      "peligrosos",
+      "peligrosas"
+    ]
+  },
+  {
+    "itemId": "adj_tranquilo",
+    "type": "adjective",
+    "word": "tranquilo",
+    "meaningJa": "落ち着いた／静かな",
+    "difficultyLevel": 2,
+    "forms": [
+      "tranquilo",
+      "tranquila",
+      "tranquilos",
+      "tranquilas"
+    ]
+  },
+  {
+    "itemId": "adj_nervioso",
+    "type": "adjective",
+    "word": "nervioso",
+    "meaningJa": "緊張した",
+    "difficultyLevel": 2,
+    "forms": [
+      "nervioso",
+      "nerviosa",
+      "nerviosos",
+      "nerviosas"
+    ]
+  },
+  {
+    "itemId": "adj_amable",
+    "type": "adjective",
+    "word": "amable",
+    "meaningJa": "親切な",
+    "difficultyLevel": 2,
+    "forms": [
+      "amable",
+      "amables"
+    ]
+  },
+  {
+    "itemId": "adj_simpatico",
+    "type": "adjective",
+    "word": "simpático",
+    "meaningJa": "感じのよい／フレンドリーな",
+    "difficultyLevel": 2,
+    "forms": [
+      "simpático",
+      "simpática",
+      "simpáticos",
+      "simpáticas"
+    ]
+  },
+  {
+    "itemId": "adj_serio",
+    "type": "adjective",
+    "word": "serio",
+    "meaningJa": "真面目な",
+    "difficultyLevel": 2,
+    "forms": [
+      "serio",
+      "seria",
+      "serios",
+      "serias"
+    ]
+  },
+  {
+    "itemId": "adj_timido",
+    "type": "adjective",
+    "word": "tímido",
+    "meaningJa": "内気な／恥ずかしがり屋の",
+    "difficultyLevel": 2,
+    "forms": [
+      "tímido",
+      "tímida",
+      "tímidos",
+      "tímidas"
+    ]
+  },
+  {
+    "itemId": "adj_inteligente",
+    "type": "adjective",
+    "word": "inteligente",
+    "meaningJa": "賢い／頭が良い",
+    "difficultyLevel": 2,
+    "forms": [
+      "inteligente",
+      "inteligentes"
+    ]
+  },
+  {
+    "itemId": "adj_tonto",
+    "type": "adjective",
+    "word": "tonto",
+    "meaningJa": "ばかな／おっちょこちょいな",
+    "difficultyLevel": 2,
+    "forms": [
+      "tonto",
+      "tonta",
+      "tontos",
+      "tontas"
+    ]
+  },
+  {
+    "itemId": "adj_rapido",
+    "type": "adjective",
+    "word": "rápido",
+    "meaningJa": "速い",
+    "difficultyLevel": 2,
+    "forms": [
+      "rápido",
+      "rápida",
+      "rápidos",
+      "rápidas"
+    ]
+  },
+  {
+    "itemId": "adj_lento",
+    "type": "adjective",
+    "word": "lento",
+    "meaningJa": "遅い",
+    "difficultyLevel": 2,
+    "forms": [
+      "lento",
+      "lenta",
+      "lentos",
+      "lentas"
+    ]
+  },
+  {
+    "itemId": "adj_pobre",
+    "type": "adjective",
+    "word": "pobre",
+    "meaningJa": "貧しい／かわいそうな",
+    "difficultyLevel": 2,
+    "forms": [
+      "pobre",
+      "pobres"
+    ]
+  },
+  {
+    "itemId": "adj_limpio",
+    "type": "adjective",
+    "word": "limpio",
+    "meaningJa": "清潔な／きれいな",
+    "difficultyLevel": 2,
+    "forms": [
+      "limpio",
+      "limpia",
+      "limpios",
+      "limpias"
+    ]
+  },
+  {
+    "itemId": "adj_sucio",
+    "type": "adjective",
+    "word": "sucio",
+    "meaningJa": "汚い",
+    "difficultyLevel": 2,
+    "forms": [
+      "sucio",
+      "sucia",
+      "sucios",
+      "sucias"
+    ]
+  },
+  {
+    "itemId": "adj_lleno",
+    "type": "adjective",
+    "word": "lleno",
+    "meaningJa": "いっぱいの",
+    "difficultyLevel": 2,
+    "forms": [
+      "lleno",
+      "llena",
+      "llenos",
+      "llenas"
+    ]
+  },
+  {
+    "itemId": "adj_vacio",
+    "type": "adjective",
+    "word": "vacío",
+    "meaningJa": "空の",
+    "difficultyLevel": 2,
+    "forms": [
+      "vacío",
+      "vacía",
+      "vacíos",
+      "vacías"
+    ]
+  },
+  {
+    "itemId": "noun_nina",
+    "type": "noun",
+    "word": "niña",
+    "meaningJa": "女の子",
+    "difficultyLevel": 2,
+    "forms": [
+      "niña",
+      "niñas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_hija",
+    "type": "noun",
+    "word": "hija",
+    "meaningJa": "娘",
+    "difficultyLevel": 2,
+    "forms": [
+      "hija",
+      "hijas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_abuelo",
+    "type": "noun",
+    "word": "abuelo",
+    "meaningJa": "祖父／おじいさん",
+    "difficultyLevel": 2,
+    "forms": [
+      "abuelo",
+      "abuelos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_abuela",
+    "type": "noun",
+    "word": "abuela",
+    "meaningJa": "祖母／おばあさん",
+    "difficultyLevel": 2,
+    "forms": [
+      "abuela",
+      "abuelas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pareja",
+    "type": "noun",
+    "word": "pareja",
+    "meaningJa": "パートナー／カップル",
+    "difficultyLevel": 2,
+    "forms": [
+      "pareja",
+      "parejas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_novio",
+    "type": "noun",
+    "word": "novio",
+    "meaningJa": "彼氏／婚約者",
+    "difficultyLevel": 2,
+    "forms": [
+      "novio",
+      "novios"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_novia",
+    "type": "noun",
+    "word": "novia",
+    "meaningJa": "彼女／婚約者",
+    "difficultyLevel": 2,
+    "forms": [
+      "novia",
+      "novias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_esposo",
+    "type": "noun",
+    "word": "esposo",
+    "meaningJa": "夫",
+    "difficultyLevel": 2,
+    "forms": [
+      "esposo",
+      "esposos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_esposa",
+    "type": "noun",
+    "word": "esposa",
+    "meaningJa": "妻",
+    "difficultyLevel": 2,
+    "forms": [
+      "esposa",
+      "esposas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_vecino",
+    "type": "noun",
+    "word": "vecino",
+    "meaningJa": "近所の人／隣人",
+    "difficultyLevel": 2,
+    "forms": [
+      "vecino",
+      "vecinos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_companero",
+    "type": "noun",
+    "word": "compañero",
+    "meaningJa": "仲間／同僚",
+    "difficultyLevel": 2,
+    "forms": [
+      "compañero",
+      "compañeros"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_jefe",
+    "type": "noun",
+    "word": "jefe",
+    "meaningJa": "上司",
+    "difficultyLevel": 2,
+    "forms": [
+      "jefe",
+      "jefes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cliente",
+    "type": "noun",
+    "word": "cliente",
+    "meaningJa": "客",
+    "difficultyLevel": 2,
+    "forms": [
+      "cliente",
+      "clientes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_profesor",
+    "type": "noun",
+    "word": "profesor",
+    "meaningJa": "先生／教授",
+    "difficultyLevel": 2,
+    "forms": [
+      "profesor",
+      "profesores"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_estudiante",
+    "type": "noun",
+    "word": "estudiante",
+    "meaningJa": "学生",
+    "difficultyLevel": 2,
+    "forms": [
+      "estudiante",
+      "estudiantes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_escuela",
+    "type": "noun",
+    "word": "escuela",
+    "meaningJa": "学校",
+    "difficultyLevel": 2,
+    "forms": [
+      "escuela",
+      "escuelas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_universidad",
+    "type": "noun",
+    "word": "universidad",
+    "meaningJa": "大学",
+    "difficultyLevel": 2,
+    "forms": [
+      "universidad",
+      "universidades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_frase",
+    "type": "noun",
+    "word": "frase",
+    "meaningJa": "文／フレーズ",
+    "difficultyLevel": 2,
+    "forms": [
+      "frase",
+      "frases"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_conversacion",
+    "type": "noun",
+    "word": "conversación",
+    "meaningJa": "会話",
+    "difficultyLevel": 2,
+    "forms": [
+      "conversación",
+      "conversaciones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_historia",
+    "type": "noun",
+    "word": "historia",
+    "meaningJa": "話／歴史",
+    "difficultyLevel": 2,
+    "forms": [
+      "historia",
+      "historias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_verdad",
+    "type": "noun",
+    "word": "verdad",
+    "meaningJa": "真実／本当のこと",
+    "difficultyLevel": 2,
+    "forms": [
+      "verdad",
+      "verdades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mentira",
+    "type": "noun",
+    "word": "mentira",
+    "meaningJa": "嘘",
+    "difficultyLevel": 2,
+    "forms": [
+      "mentira",
+      "mentiras"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_idea",
+    "type": "noun",
+    "word": "idea",
+    "meaningJa": "考え／アイデア",
+    "difficultyLevel": 2,
+    "forms": [
+      "idea",
+      "ideas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_error",
+    "type": "noun",
+    "word": "error",
+    "meaningJa": "間違い／エラー",
+    "difficultyLevel": 2,
+    "forms": [
+      "error",
+      "errores"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_noticia",
+    "type": "noun",
+    "word": "noticia",
+    "meaningJa": "ニュース／知らせ",
+    "difficultyLevel": 2,
+    "forms": [
+      "noticia",
+      "noticias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mensaje",
+    "type": "noun",
+    "word": "mensaje",
+    "meaningJa": "メッセージ",
+    "difficultyLevel": 2,
+    "forms": [
+      "mensaje",
+      "mensajes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_habitacion",
+    "type": "noun",
+    "word": "habitación",
+    "meaningJa": "部屋",
+    "difficultyLevel": 2,
+    "forms": [
+      "habitación",
+      "habitaciones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_cocina",
+    "type": "noun",
+    "word": "cocina",
+    "meaningJa": "台所／料理",
+    "difficultyLevel": 2,
+    "forms": [
+      "cocina",
+      "cocinas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_ventana",
+    "type": "noun",
+    "word": "ventana",
+    "meaningJa": "窓",
+    "difficultyLevel": 2,
+    "forms": [
+      "ventana",
+      "ventanas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_llave",
+    "type": "noun",
+    "word": "llave",
+    "meaningJa": "鍵",
+    "difficultyLevel": 2,
+    "forms": [
+      "llave",
+      "llaves"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_luz",
+    "type": "noun",
+    "word": "luz",
+    "meaningJa": "光／照明",
+    "difficultyLevel": 2,
+    "forms": [
+      "luz",
+      "luces"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_arroz",
+    "type": "noun",
+    "word": "arroz",
+    "meaningJa": "米／ご飯",
+    "difficultyLevel": 2,
+    "forms": [
+      "arroz"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_carne",
+    "type": "noun",
+    "word": "carne",
+    "meaningJa": "肉",
+    "difficultyLevel": 2,
+    "forms": [
+      "carne",
+      "carnes"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pollo",
+    "type": "noun",
+    "word": "pollo",
+    "meaningJa": "鶏肉",
+    "difficultyLevel": 2,
+    "forms": [
+      "pollo",
+      "pollos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_pescado",
+    "type": "noun",
+    "word": "pescado",
+    "meaningJa": "魚（食用）",
+    "difficultyLevel": 2,
+    "forms": [
+      "pescado",
+      "pescados"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_huevo",
+    "type": "noun",
+    "word": "huevo",
+    "meaningJa": "卵",
+    "difficultyLevel": 2,
+    "forms": [
+      "huevo",
+      "huevos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_queso",
+    "type": "noun",
+    "word": "queso",
+    "meaningJa": "チーズ",
+    "difficultyLevel": 2,
+    "forms": [
+      "queso",
+      "quesos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_fruta",
+    "type": "noun",
+    "word": "fruta",
+    "meaningJa": "果物",
+    "difficultyLevel": 2,
+    "forms": [
+      "fruta",
+      "frutas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_verdura",
+    "type": "noun",
+    "word": "verdura",
+    "meaningJa": "野菜",
+    "difficultyLevel": 2,
+    "forms": [
+      "verdura",
+      "verduras"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_platano",
+    "type": "noun",
+    "word": "plátano",
+    "meaningJa": "バナナ",
+    "difficultyLevel": 2,
+    "forms": [
+      "plátano",
+      "plátanos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_azucar",
+    "type": "noun",
+    "word": "azúcar",
+    "meaningJa": "砂糖",
+    "difficultyLevel": 2,
+    "forms": [
+      "azúcar"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_sal",
+    "type": "noun",
+    "word": "sal",
+    "meaningJa": "塩",
+    "difficultyLevel": 2,
+    "forms": [
+      "sal"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_desayuno",
+    "type": "noun",
+    "word": "desayuno",
+    "meaningJa": "朝食",
+    "difficultyLevel": 2,
+    "forms": [
+      "desayuno",
+      "desayunos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_almuerzo",
+    "type": "noun",
+    "word": "almuerzo",
+    "meaningJa": "昼食",
+    "difficultyLevel": 2,
+    "forms": [
+      "almuerzo",
+      "almuerzos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cena",
+    "type": "noun",
+    "word": "cena",
+    "meaningJa": "夕食",
+    "difficultyLevel": 2,
+    "forms": [
+      "cena",
+      "cenas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_bar",
+    "type": "noun",
+    "word": "bar",
+    "meaningJa": "バー",
+    "difficultyLevel": 2,
+    "forms": [
+      "bar",
+      "bares"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_mercado",
+    "type": "noun",
+    "word": "mercado",
+    "meaningJa": "市場／マーケット",
+    "difficultyLevel": 2,
+    "forms": [
+      "mercado",
+      "mercados"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_supermercado",
+    "type": "noun",
+    "word": "supermercado",
+    "meaningJa": "スーパー",
+    "difficultyLevel": 2,
+    "forms": [
+      "supermercado",
+      "supermercados"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_precio",
+    "type": "noun",
+    "word": "precio",
+    "meaningJa": "価格／値段",
+    "difficultyLevel": 2,
+    "forms": [
+      "precio",
+      "precios"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cuenta",
+    "type": "noun",
+    "word": "cuenta",
+    "meaningJa": "お会計／勘定／口座",
+    "difficultyLevel": 2,
+    "forms": [
+      "cuenta",
+      "cuentas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_cambio",
+    "type": "noun",
+    "word": "cambio",
+    "meaningJa": "お釣り／変化",
+    "difficultyLevel": 2,
+    "forms": [
+      "cambio",
+      "cambios"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_tarjeta",
+    "type": "noun",
+    "word": "tarjeta",
+    "meaningJa": "カード",
+    "difficultyLevel": 2,
+    "forms": [
+      "tarjeta",
+      "tarjetas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_efectivo",
+    "type": "noun",
+    "word": "efectivo",
+    "meaningJa": "現金",
+    "difficultyLevel": 2,
+    "forms": [
+      "efectivo"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_ropa",
+    "type": "noun",
+    "word": "ropa",
+    "meaningJa": "服／衣類",
+    "difficultyLevel": 2,
+    "forms": [
+      "ropa"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_camisa",
+    "type": "noun",
+    "word": "camisa",
+    "meaningJa": "シャツ",
+    "difficultyLevel": 2,
+    "forms": [
+      "camisa",
+      "camisas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pantalon",
+    "type": "noun",
+    "word": "pantalón",
+    "meaningJa": "ズボン",
+    "difficultyLevel": 2,
+    "forms": [
+      "pantalón",
+      "pantalones"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_zapato",
+    "type": "noun",
+    "word": "zapato",
+    "meaningJa": "靴",
+    "difficultyLevel": 2,
+    "forms": [
+      "zapato",
+      "zapatos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_bolsa",
+    "type": "noun",
+    "word": "bolsa",
+    "meaningJa": "袋／バッグ",
+    "difficultyLevel": 2,
+    "forms": [
+      "bolsa",
+      "bolsas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pueblo",
+    "type": "noun",
+    "word": "pueblo",
+    "meaningJa": "町／村",
+    "difficultyLevel": 2,
+    "forms": [
+      "pueblo",
+      "pueblos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_camino",
+    "type": "noun",
+    "word": "camino",
+    "meaningJa": "道",
+    "difficultyLevel": 2,
+    "forms": [
+      "camino",
+      "caminos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_centro",
+    "type": "noun",
+    "word": "centro",
+    "meaningJa": "中心／市街地",
+    "difficultyLevel": 2,
+    "forms": [
+      "centro"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_parque",
+    "type": "noun",
+    "word": "parque",
+    "meaningJa": "公園",
+    "difficultyLevel": 2,
+    "forms": [
+      "parque",
+      "parques"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_plaza",
+    "type": "noun",
+    "word": "plaza",
+    "meaningJa": "広場",
+    "difficultyLevel": 2,
+    "forms": [
+      "plaza",
+      "plazas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_aeropuerto",
+    "type": "noun",
+    "word": "aeropuerto",
+    "meaningJa": "空港",
+    "difficultyLevel": 2,
+    "forms": [
+      "aeropuerto",
+      "aeropuertos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_parada",
+    "type": "noun",
+    "word": "parada",
+    "meaningJa": "停留所／バス停",
+    "difficultyLevel": 2,
+    "forms": [
+      "parada",
+      "paradas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_tren",
+    "type": "noun",
+    "word": "tren",
+    "meaningJa": "列車／電車",
+    "difficultyLevel": 2,
+    "forms": [
+      "tren",
+      "trenes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_autobus",
+    "type": "noun",
+    "word": "autobús",
+    "meaningJa": "バス",
+    "difficultyLevel": 2,
+    "forms": [
+      "autobús",
+      "autobuses"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_taxi",
+    "type": "noun",
+    "word": "taxi",
+    "meaningJa": "タクシー",
+    "difficultyLevel": 2,
+    "forms": [
+      "taxi",
+      "taxis"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_avion",
+    "type": "noun",
+    "word": "avión",
+    "meaningJa": "飛行機",
+    "difficultyLevel": 2,
+    "forms": [
+      "avión",
+      "aviones"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_carro",
+    "type": "noun",
+    "word": "carro",
+    "meaningJa": "車（中南米表現）",
+    "difficultyLevel": 2,
+    "forms": [
+      "carro",
+      "carros"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_bicicleta",
+    "type": "noun",
+    "word": "bicicleta",
+    "meaningJa": "自転車",
+    "difficultyLevel": 2,
+    "forms": [
+      "bicicleta",
+      "bicicletas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_metro",
+    "type": "noun",
+    "word": "metro",
+    "meaningJa": "地下鉄",
+    "difficultyLevel": 2,
+    "forms": [
+      "metro"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_boleto",
+    "type": "noun",
+    "word": "boleto",
+    "meaningJa": "チケット／切符",
+    "difficultyLevel": 2,
+    "forms": [
+      "boleto",
+      "boletos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_pasaporte",
+    "type": "noun",
+    "word": "pasaporte",
+    "meaningJa": "パスポート",
+    "difficultyLevel": 2,
+    "forms": [
+      "pasaporte",
+      "pasaportes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_viaje",
+    "type": "noun",
+    "word": "viaje",
+    "meaningJa": "旅行",
+    "difficultyLevel": 2,
+    "forms": [
+      "viaje",
+      "viajes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_mapa",
+    "type": "noun",
+    "word": "mapa",
+    "meaningJa": "地図",
+    "difficultyLevel": 2,
+    "forms": [
+      "mapa",
+      "mapas"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_direccion",
+    "type": "noun",
+    "word": "dirección",
+    "meaningJa": "住所／方向",
+    "difficultyLevel": 2,
+    "forms": [
+      "dirección",
+      "direcciones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_minuto",
+    "type": "noun",
+    "word": "minuto",
+    "meaningJa": "分",
+    "difficultyLevel": 2,
+    "forms": [
+      "minuto",
+      "minutos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_semana",
+    "type": "noun",
+    "word": "semana",
+    "meaningJa": "週",
+    "difficultyLevel": 2,
+    "forms": [
+      "semana",
+      "semanas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mes",
+    "type": "noun",
+    "word": "mes",
+    "meaningJa": "月（期間）",
+    "difficultyLevel": 2,
+    "forms": [
+      "mes",
+      "meses"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_ano",
+    "type": "noun",
+    "word": "año",
+    "meaningJa": "年",
+    "difficultyLevel": 2,
+    "forms": [
+      "año",
+      "años"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_lunes",
+    "type": "noun",
+    "word": "lunes",
+    "meaningJa": "月曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "lunes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_martes",
+    "type": "noun",
+    "word": "martes",
+    "meaningJa": "火曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "martes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_miercoles",
+    "type": "noun",
+    "word": "miércoles",
+    "meaningJa": "水曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "miércoles"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_jueves",
+    "type": "noun",
+    "word": "jueves",
+    "meaningJa": "木曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "jueves"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_viernes",
+    "type": "noun",
+    "word": "viernes",
+    "meaningJa": "金曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "viernes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_sabado",
+    "type": "noun",
+    "word": "sábado",
+    "meaningJa": "土曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "sábado",
+      "sábados"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_domingo",
+    "type": "noun",
+    "word": "domingo",
+    "meaningJa": "日曜日",
+    "difficultyLevel": 2,
+    "forms": [
+      "domingo",
+      "domingos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_momento",
+    "type": "noun",
+    "word": "momento",
+    "meaningJa": "瞬間／ちょっとの間",
+    "difficultyLevel": 2,
+    "forms": [
+      "momento",
+      "momentos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_noche",
+    "type": "noun",
+    "word": "noche",
+    "meaningJa": "夜",
+    "difficultyLevel": 2,
+    "forms": [
+      "noche",
+      "noches"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_cumpleanos",
+    "type": "noun",
+    "word": "cumpleaños",
+    "meaningJa": "誕生日",
+    "difficultyLevel": 2,
+    "forms": [
+      "cumpleaños"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_vacaciones",
+    "type": "noun",
+    "word": "vacaciones",
+    "meaningJa": "休暇／休み",
+    "difficultyLevel": 2,
+    "forms": [
+      "vacaciones"
+    ],
+    "gender": "feminine",
+    "article": "las"
+  },
+  {
+    "itemId": "noun_plan",
+    "type": "noun",
+    "word": "plan",
+    "meaningJa": "計画／予定",
+    "difficultyLevel": 2,
+    "forms": [
+      "plan",
+      "planes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cita",
+    "type": "noun",
+    "word": "cita",
+    "meaningJa": "約束／予約／デート",
+    "difficultyLevel": 2,
+    "forms": [
+      "cita",
+      "citas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_cosa",
+    "type": "noun",
+    "word": "cosa",
+    "meaningJa": "物／こと",
+    "difficultyLevel": 2,
+    "forms": [
+      "cosa",
+      "cosas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_vez",
+    "type": "noun",
+    "word": "vez",
+    "meaningJa": "回／度",
+    "difficultyLevel": 2,
+    "forms": [
+      "vez",
+      "veces"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_favor",
+    "type": "noun",
+    "word": "favor",
+    "meaningJa": "お願い／親切",
+    "difficultyLevel": 2,
+    "forms": [
+      "favor",
+      "favores"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_suerte",
+    "type": "noun",
+    "word": "suerte",
+    "meaningJa": "運／幸運",
+    "difficultyLevel": 2,
+    "forms": [
+      "suerte"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_computadora",
+    "type": "noun",
+    "word": "computadora",
+    "meaningJa": "パソコン／コンピュータ",
+    "difficultyLevel": 2,
+    "forms": [
+      "computadora",
+      "computadoras"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_internet",
+    "type": "noun",
+    "word": "internet",
+    "meaningJa": "インターネット",
+    "difficultyLevel": 2,
+    "forms": [
+      "internet"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_foto",
+    "type": "noun",
+    "word": "foto",
+    "meaningJa": "写真",
+    "difficultyLevel": 2,
+    "forms": [
+      "foto",
+      "fotos"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_pelicula",
+    "type": "noun",
+    "word": "película",
+    "meaningJa": "映画",
+    "difficultyLevel": 2,
+    "forms": [
+      "película",
+      "películas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_deporte",
+    "type": "noun",
+    "word": "deporte",
+    "meaningJa": "スポーツ",
+    "difficultyLevel": 2,
+    "forms": [
+      "deporte",
+      "deportes"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_medico",
+    "type": "noun",
+    "word": "médico",
+    "meaningJa": "医者",
+    "difficultyLevel": 2,
+    "forms": [
+      "médico",
+      "médicos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_hospital",
+    "type": "noun",
+    "word": "hospital",
+    "meaningJa": "病院",
+    "difficultyLevel": 2,
+    "forms": [
+      "hospital",
+      "hospitales"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_farmacia",
+    "type": "noun",
+    "word": "farmacia",
+    "meaningJa": "薬局",
+    "difficultyLevel": 2,
+    "forms": [
+      "farmacia",
+      "farmacias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_banco",
+    "type": "noun",
+    "word": "banco",
+    "meaningJa": "銀行／ベンチ",
+    "difficultyLevel": 2,
+    "forms": [
+      "banco",
+      "bancos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_oficina",
+    "type": "noun",
+    "word": "oficina",
+    "meaningJa": "オフィス／事務所",
+    "difficultyLevel": 2,
+    "forms": [
+      "oficina",
+      "oficinas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_playa",
+    "type": "noun",
+    "word": "playa",
+    "meaningJa": "ビーチ／海辺",
+    "difficultyLevel": 2,
+    "forms": [
+      "playa",
+      "playas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_montana",
+    "type": "noun",
+    "word": "montaña",
+    "meaningJa": "山",
+    "difficultyLevel": 2,
+    "forms": [
+      "montaña",
+      "montañas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_lluvia",
+    "type": "noun",
+    "word": "lluvia",
+    "meaningJa": "雨",
+    "difficultyLevel": 2,
+    "forms": [
+      "lluvia",
+      "lluvias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_sol",
+    "type": "noun",
+    "word": "sol",
+    "meaningJa": "太陽／日差し",
+    "difficultyLevel": 2,
+    "forms": [
+      "sol"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "conj_sin_embargo",
+    "type": "conjunction",
+    "word": "sin embargo",
+    "meaningJa": "しかしながら／それでも",
+    "difficultyLevel": 3,
+    "forms": [
+      "sin embargo"
+    ]
+  },
+  {
+    "itemId": "verb_confiar",
+    "type": "verb",
+    "word": "confiar",
+    "meaningJa": "信頼する",
+    "difficultyLevel": 3,
+    "forms": [
+      "confío",
+      "confías",
+      "confía",
+      "confiamos",
+      "confían",
+      "confiar"
+    ]
+  },
+  {
+    "itemId": "verb_dudar",
+    "type": "verb",
+    "word": "dudar",
+    "meaningJa": "疑う／迷う",
+    "difficultyLevel": 3,
+    "forms": [
+      "dudo",
+      "dudas",
+      "duda",
+      "dudamos",
+      "dudan",
+      "dudar"
+    ]
+  },
+  {
+    "itemId": "verb_mentir",
+    "type": "verb",
+    "word": "mentir",
+    "meaningJa": "嘘をつく",
+    "difficultyLevel": 3,
+    "forms": [
+      "miento",
+      "mientes",
+      "miente",
+      "mentimos",
+      "mienten",
+      "mentir"
+    ]
+  },
+  {
+    "itemId": "verb_rechazar",
+    "type": "verb",
+    "word": "rechazar",
+    "meaningJa": "断る／拒否する",
+    "difficultyLevel": 3,
+    "forms": [
+      "rechazo",
+      "rechazas",
+      "rechaza",
+      "rechazamos",
+      "rechazan",
+      "rechazar"
+    ]
+  },
+  {
+    "itemId": "verb_permitir",
+    "type": "verb",
+    "word": "permitir",
+    "meaningJa": "許可する／許す",
+    "difficultyLevel": 3,
+    "forms": [
+      "permito",
+      "permites",
+      "permite",
+      "permitimos",
+      "permiten",
+      "permitir"
+    ]
+  },
+  {
+    "itemId": "verb_prohibir",
+    "type": "verb",
+    "word": "prohibir",
+    "meaningJa": "禁止する",
+    "difficultyLevel": 3,
+    "forms": [
+      "prohíbo",
+      "prohíbes",
+      "prohíbe",
+      "prohibimos",
+      "prohíben",
+      "prohibir"
+    ]
+  },
+  {
+    "itemId": "verb_gritar",
+    "type": "verb",
+    "word": "gritar",
+    "meaningJa": "叫ぶ／大声を出す",
+    "difficultyLevel": 3,
+    "forms": [
+      "grito",
+      "gritas",
+      "grita",
+      "gritamos",
+      "gritan",
+      "gritar"
+    ]
+  },
+  {
+    "itemId": "verb_discutir",
+    "type": "verb",
+    "word": "discutir",
+    "meaningJa": "議論する／言い争う",
+    "difficultyLevel": 3,
+    "forms": [
+      "discuto",
+      "discutes",
+      "discute",
+      "discutimos",
+      "discuten",
+      "discutir"
+    ]
+  },
+  {
+    "itemId": "verb_pelear",
+    "type": "verb",
+    "word": "pelear",
+    "meaningJa": "けんかする／戦う",
+    "difficultyLevel": 3,
+    "forms": [
+      "peleo",
+      "peleas",
+      "pelea",
+      "peleamos",
+      "pelean",
+      "pelear"
+    ]
+  },
+  {
+    "itemId": "verb_casarse",
+    "type": "verb",
+    "word": "casarse",
+    "meaningJa": "結婚する",
+    "difficultyLevel": 3,
+    "forms": [
+      "me caso",
+      "te casas",
+      "se casa",
+      "nos casamos",
+      "se casan",
+      "casarse",
+      "casarme"
+    ]
+  },
+  {
+    "itemId": "verb_separarse",
+    "type": "verb",
+    "word": "separarse",
+    "meaningJa": "別れる／離れる",
+    "difficultyLevel": 3,
+    "forms": [
+      "me separo",
+      "te separas",
+      "se separa",
+      "nos separamos",
+      "se separan",
+      "separarse",
+      "separarme"
+    ]
+  },
+  {
+    "itemId": "verb_lograr",
+    "type": "verb",
+    "word": "lograr",
+    "meaningJa": "達成する／やり遂げる",
+    "difficultyLevel": 3,
+    "forms": [
+      "logro",
+      "logras",
+      "logra",
+      "logramos",
+      "logran",
+      "lograr"
+    ]
+  },
+  {
+    "itemId": "verb_ocurrir",
+    "type": "verb",
+    "word": "ocurrir",
+    "meaningJa": "起こる",
+    "difficultyLevel": 3,
+    "forms": [
+      "ocurre",
+      "ocurren",
+      "ocurrir"
+    ]
+  },
+  {
+    "itemId": "verb_resultar",
+    "type": "verb",
+    "word": "resultar",
+    "meaningJa": "結果として〜になる",
+    "difficultyLevel": 3,
+    "forms": [
+      "resulta",
+      "resultan",
+      "resultar"
+    ]
+  },
+  {
+    "itemId": "noun_distancia",
+    "type": "noun",
+    "word": "distancia",
+    "meaningJa": "距離",
+    "difficultyLevel": 3,
+    "forms": [
+      "distancia",
+      "distancias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_segundo",
+    "type": "noun",
+    "word": "segundo",
+    "meaningJa": "秒",
+    "difficultyLevel": 3,
+    "forms": [
+      "segundo",
+      "segundos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_madrugada",
+    "type": "noun",
+    "word": "madrugada",
+    "meaningJa": "夜明け前／未明",
+    "difficultyLevel": 3,
+    "forms": [
+      "madrugada",
+      "madrugadas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mediodia",
+    "type": "noun",
+    "word": "mediodía",
+    "meaningJa": "正午／昼ごろ",
+    "difficultyLevel": 3,
+    "forms": [
+      "mediodía"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_fecha",
+    "type": "noun",
+    "word": "fecha",
+    "meaningJa": "日付",
+    "difficultyLevel": 3,
+    "forms": [
+      "fecha",
+      "fechas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_opinion",
+    "type": "noun",
+    "word": "opinión",
+    "meaningJa": "意見",
+    "difficultyLevel": 3,
+    "forms": [
+      "opinión",
+      "opiniones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_solucion",
+    "type": "noun",
+    "word": "solución",
+    "meaningJa": "解決策",
+    "difficultyLevel": 3,
+    "forms": [
+      "solución",
+      "soluciones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_razon",
+    "type": "noun",
+    "word": "razón",
+    "meaningJa": "理由／正しさ",
+    "difficultyLevel": 3,
+    "forms": [
+      "razón",
+      "razones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_ejemplo",
+    "type": "noun",
+    "word": "ejemplo",
+    "meaningJa": "例",
+    "difficultyLevel": 3,
+    "forms": [
+      "ejemplo",
+      "ejemplos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_vida",
+    "type": "noun",
+    "word": "vida",
+    "meaningJa": "人生／生活／命",
+    "difficultyLevel": 3,
+    "forms": [
+      "vida",
+      "vidas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mundo",
+    "type": "noun",
+    "word": "mundo",
+    "meaningJa": "世界",
+    "difficultyLevel": 3,
+    "forms": [
+      "mundo",
+      "mundos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_parte",
+    "type": "noun",
+    "word": "parte",
+    "meaningJa": "部分／一部",
+    "difficultyLevel": 3,
+    "forms": [
+      "parte",
+      "partes"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_forma",
+    "type": "noun",
+    "word": "forma",
+    "meaningJa": "形／方法",
+    "difficultyLevel": 3,
+    "forms": [
+      "forma",
+      "formas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_manera",
+    "type": "noun",
+    "word": "manera",
+    "meaningJa": "やり方／方法",
+    "difficultyLevel": 3,
+    "forms": [
+      "manera",
+      "maneras"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_caso",
+    "type": "noun",
+    "word": "caso",
+    "meaningJa": "場合／ケース",
+    "difficultyLevel": 3,
+    "forms": [
+      "caso",
+      "casos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_fin",
+    "type": "noun",
+    "word": "fin",
+    "meaningJa": "終わり／目的",
+    "difficultyLevel": 3,
+    "forms": [
+      "fin",
+      "fines"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_principio",
+    "type": "noun",
+    "word": "principio",
+    "meaningJa": "始まり／最初",
+    "difficultyLevel": 3,
+    "forms": [
+      "principio",
+      "principios"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_nivel",
+    "type": "noun",
+    "word": "nivel",
+    "meaningJa": "水準／レベル",
+    "difficultyLevel": 3,
+    "forms": [
+      "nivel",
+      "niveles"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_punto",
+    "type": "noun",
+    "word": "punto",
+    "meaningJa": "点／要点",
+    "difficultyLevel": 3,
+    "forms": [
+      "punto",
+      "puntos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_numero",
+    "type": "noun",
+    "word": "número",
+    "meaningJa": "数字／番号",
+    "difficultyLevel": 3,
+    "forms": [
+      "número",
+      "números"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_cantidad",
+    "type": "noun",
+    "word": "cantidad",
+    "meaningJa": "量／数",
+    "difficultyLevel": 3,
+    "forms": [
+      "cantidad",
+      "cantidades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mitad",
+    "type": "noun",
+    "word": "mitad",
+    "meaningJa": "半分",
+    "difficultyLevel": 3,
+    "forms": [
+      "mitad",
+      "mitades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_mayoria",
+    "type": "noun",
+    "word": "mayoría",
+    "meaningJa": "大多数",
+    "difficultyLevel": 3,
+    "forms": [
+      "mayoría"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_grupo",
+    "type": "noun",
+    "word": "grupo",
+    "meaningJa": "グループ",
+    "difficultyLevel": 3,
+    "forms": [
+      "grupo",
+      "grupos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_tipo",
+    "type": "noun",
+    "word": "tipo",
+    "meaningJa": "種類／タイプ",
+    "difficultyLevel": 3,
+    "forms": [
+      "tipo",
+      "tipos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_clase",
+    "type": "noun",
+    "word": "clase",
+    "meaningJa": "種類／授業",
+    "difficultyLevel": 3,
+    "forms": [
+      "clase",
+      "clases"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_sistema",
+    "type": "noun",
+    "word": "sistema",
+    "meaningJa": "仕組み／システム",
+    "difficultyLevel": 3,
+    "forms": [
+      "sistema",
+      "sistemas"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_servicio",
+    "type": "noun",
+    "word": "servicio",
+    "meaningJa": "サービス",
+    "difficultyLevel": 3,
+    "forms": [
+      "servicio",
+      "servicios"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_permiso",
+    "type": "noun",
+    "word": "permiso",
+    "meaningJa": "許可",
+    "difficultyLevel": 3,
+    "forms": [
+      "permiso",
+      "permisos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_oportunidad",
+    "type": "noun",
+    "word": "oportunidad",
+    "meaningJa": "機会／チャンス",
+    "difficultyLevel": 3,
+    "forms": [
+      "oportunidad",
+      "oportunidades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_experiencia",
+    "type": "noun",
+    "word": "experiencia",
+    "meaningJa": "経験",
+    "difficultyLevel": 3,
+    "forms": [
+      "experiencia",
+      "experiencias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_recuerdo",
+    "type": "noun",
+    "word": "recuerdo",
+    "meaningJa": "思い出／記憶",
+    "difficultyLevel": 3,
+    "forms": [
+      "recuerdo",
+      "recuerdos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_sueno",
+    "type": "noun",
+    "word": "sueño",
+    "meaningJa": "夢",
+    "difficultyLevel": 3,
+    "forms": [
+      "sueño",
+      "sueños"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_meta",
+    "type": "noun",
+    "word": "meta",
+    "meaningJa": "目標／ゴール",
+    "difficultyLevel": 3,
+    "forms": [
+      "meta",
+      "metas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_exito",
+    "type": "noun",
+    "word": "éxito",
+    "meaningJa": "成功",
+    "difficultyLevel": 3,
+    "forms": [
+      "éxito",
+      "éxitos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_fracaso",
+    "type": "noun",
+    "word": "fracaso",
+    "meaningJa": "失敗",
+    "difficultyLevel": 3,
+    "forms": [
+      "fracaso",
+      "fracasos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_miedo",
+    "type": "noun",
+    "word": "miedo",
+    "meaningJa": "恐れ／怖さ",
+    "difficultyLevel": 3,
+    "forms": [
+      "miedo",
+      "miedos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_alegria",
+    "type": "noun",
+    "word": "alegría",
+    "meaningJa": "喜び",
+    "difficultyLevel": 3,
+    "forms": [
+      "alegría",
+      "alegrías"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_amor",
+    "type": "noun",
+    "word": "amor",
+    "meaningJa": "愛",
+    "difficultyLevel": 3,
+    "forms": [
+      "amor",
+      "amores"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_amistad",
+    "type": "noun",
+    "word": "amistad",
+    "meaningJa": "友情",
+    "difficultyLevel": 3,
+    "forms": [
+      "amistad",
+      "amistades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_confianza",
+    "type": "noun",
+    "word": "confianza",
+    "meaningJa": "信頼／自信",
+    "difficultyLevel": 3,
+    "forms": [
+      "confianza"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_respeto",
+    "type": "noun",
+    "word": "respeto",
+    "meaningJa": "尊敬",
+    "difficultyLevel": 3,
+    "forms": [
+      "respeto"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_libertad",
+    "type": "noun",
+    "word": "libertad",
+    "meaningJa": "自由",
+    "difficultyLevel": 3,
+    "forms": [
+      "libertad",
+      "libertades"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_salud",
+    "type": "noun",
+    "word": "salud",
+    "meaningJa": "健康",
+    "difficultyLevel": 3,
+    "forms": [
+      "salud"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_energia",
+    "type": "noun",
+    "word": "energía",
+    "meaningJa": "エネルギー／元気",
+    "difficultyLevel": 3,
+    "forms": [
+      "energía",
+      "energías"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_fuerza",
+    "type": "noun",
+    "word": "fuerza",
+    "meaningJa": "力／強さ",
+    "difficultyLevel": 3,
+    "forms": [
+      "fuerza",
+      "fuerzas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_paz",
+    "type": "noun",
+    "word": "paz",
+    "meaningJa": "平和",
+    "difficultyLevel": 3,
+    "forms": [
+      "paz"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_cultura",
+    "type": "noun",
+    "word": "cultura",
+    "meaningJa": "文化",
+    "difficultyLevel": 3,
+    "forms": [
+      "cultura",
+      "culturas"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_costumbre",
+    "type": "noun",
+    "word": "costumbre",
+    "meaningJa": "習慣",
+    "difficultyLevel": 3,
+    "forms": [
+      "costumbre",
+      "costumbres"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_diferencia",
+    "type": "noun",
+    "word": "diferencia",
+    "meaningJa": "違い",
+    "difficultyLevel": 3,
+    "forms": [
+      "diferencia",
+      "diferencias"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_relacion",
+    "type": "noun",
+    "word": "relación",
+    "meaningJa": "関係",
+    "difficultyLevel": 3,
+    "forms": [
+      "relación",
+      "relaciones"
+    ],
+    "gender": "feminine",
+    "article": "la"
+  },
+  {
+    "itemId": "noun_sentido",
+    "type": "noun",
+    "word": "sentido",
+    "meaningJa": "意味／感覚",
+    "difficultyLevel": 3,
+    "forms": [
+      "sentido",
+      "sentidos"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_futuro",
+    "type": "noun",
+    "word": "futuro",
+    "meaningJa": "未来",
+    "difficultyLevel": 3,
+    "forms": [
+      "futuro"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  },
+  {
+    "itemId": "noun_pasado",
+    "type": "noun",
+    "word": "pasado",
+    "meaningJa": "過去",
+    "difficultyLevel": 3,
+    "forms": [
+      "pasado"
+    ],
+    "gender": "masculine",
+    "article": "el"
+  }
+]
