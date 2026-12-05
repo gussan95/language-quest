@@ -52,7 +52,7 @@
   },
   {
     "questionId": "q004",
-    "questionType": "word",
+    "questionType": "sentence",
     "sentenceLevel": 1,
     "promptJa": "どうもありがとう。",
     "answerEs": "Muchas gracias.",
@@ -132,7 +132,7 @@
   },
   {
     "questionId": "q008",
-    "questionType": "word",
+    "questionType": "sentence",
     "sentenceLevel": 2,
     "promptJa": "私は日本人です。",
     "answerEs": "Soy japonés.",
@@ -3486,11 +3486,12 @@
     "acceptedAnswers": [
       "Yo quiero ir al baño."
     ],
-    "explanationJa": "quiero = 欲しい／〜したい／愛している（querer・私）\nir = 行く（irの原形）\nal = a + el（〜へ）\nbaño = トイレ［男性名詞・el baño］\na + el は al になります。",
+    "explanationJa": "quiero = 欲しい／〜したい／愛している（querer・私）\nir = 行く（irの原形）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nbaño = トイレ［男性名詞・el baño］\na + el は al になります。",
     "targetItemIds": [
       "verb_querer",
       "verb_ir",
-      "noun_bano"
+      "noun_bano",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_querer": [
@@ -3501,6 +3502,9 @@
       ],
       "noun_bano": [
         "baño"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -4174,7 +4178,7 @@
   },
   {
     "questionId": "q179",
-    "questionType": "word",
+    "questionType": "sentence",
     "sentenceLevel": 3,
     "promptJa": "あなたはどこへ行きますか？",
     "answerEs": "¿Adónde vas?",
@@ -8009,7 +8013,7 @@
   },
   {
     "questionId": "q336",
-    "questionType": "word",
+    "questionType": "sentence",
     "sentenceLevel": 1,
     "promptJa": "たくさん読書をする？",
     "answerEs": "¿Lees mucho?",
@@ -8533,11 +8537,12 @@
     "promptJa": "私にはコーヒーを1つお願いします。",
     "answerEs": "Un café para mí, por favor.",
     "acceptedAnswers": [],
-    "explanationJa": "un = 1つの（男性名詞）\ncafé = コーヒー［男性名詞・el café］\npara = 〜のために／〜用の\nmí = 私（前置詞の後）\npor favor = お願いします\n前置詞の後の「私」は mí（アクセント記号つき）。",
+    "explanationJa": "un = 1つの（男性名詞）\ncafé = コーヒー［男性名詞・el café］\npara = 〜のために／〜用の\nmí = 私は（yo）\npor favor = お願いします\n前置詞の後の「私」は mí（アクセント記号つき）。",
     "targetItemIds": [
       "greet_por_favor",
       "noun_cafe",
-      "prep_para"
+      "prep_para",
+      "pron_yo"
     ],
     "targetWordForms": {
       "greet_por_favor": [
@@ -8548,6 +8553,9 @@
       ],
       "prep_para": [
         "para"
+      ],
+      "pron_yo": [
+        "mí"
       ]
     }
   },
@@ -8579,10 +8587,11 @@
     "promptJa": "これはあなたにだよ。（親しい相手に）",
     "answerEs": "Es para ti.",
     "acceptedAnswers": [],
-    "explanationJa": "es = 〜である（ser・彼・彼女）\npara = 〜のために／〜用の\nti = あなた（前置詞の後）\n前置詞の後の「あなた」は ti。",
+    "explanationJa": "es = 〜である（ser・彼・彼女）\npara = 〜のために／〜用の\nti = あなたは（親しい相手）（tú）\n前置詞の後の「あなた」は ti。",
     "targetItemIds": [
       "intro_ser",
-      "prep_para"
+      "prep_para",
+      "pron_tu"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -8590,6 +8599,9 @@
       ],
       "prep_para": [
         "para"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -9391,10 +9403,11 @@
     "promptJa": "コーヒーは1日1杯。",
     "answerEs": "Un café al día.",
     "acceptedAnswers": [],
-    "explanationJa": "un = 1つの（男性名詞）\ncafé = コーヒー［男性名詞・el café］\nal = a + el（〜へ）\ndía = 日／1日［男性名詞・el día］\nal día ＝ 1日につき",
+    "explanationJa": "un = 1つの（男性名詞）\ncafé = コーヒー［男性名詞・el café］\nal = 〜へ／〜に（人が目的語のときも a）（a）\ndía = 日／1日［男性名詞・el día］\nal día ＝ 1日につき",
     "targetItemIds": [
       "noun_cafe",
-      "noun_dia"
+      "noun_dia",
+      "prep_a"
     ],
     "targetWordForms": {
       "noun_cafe": [
@@ -9402,6 +9415,9 @@
       ],
       "noun_dia": [
         "día"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -12780,11 +12796,12 @@
     "promptJa": "誰か良いレストランを知っていますか？",
     "answerEs": "¿Alguien conoce un buen restaurante?",
     "acceptedAnswers": [],
-    "explanationJa": "alguien = 誰か\nconoce = （人・場所を）知っている／会ったことがある（conocer・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "alguien = 誰か\nconoce = （人・場所を）知っている／会ったことがある（conocer・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "pron_alguien",
       "verb_conocer",
-      "noun_restaurante"
+      "noun_restaurante",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "pron_alguien": [
@@ -12795,6 +12812,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -13242,11 +13262,12 @@
     "promptJa": "同じレストランに行きますか？",
     "answerEs": "¿Vamos al mismo restaurante?",
     "acceptedAnswers": [],
-    "explanationJa": "vamos = 行く（ir・私たち）\nal = a + el（〜へ）\nmismo = 同じ\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "vamos = 行く（ir・私たち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmismo = 同じ\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "verb_ir",
       "det_mismo",
-      "noun_restaurante"
+      "noun_restaurante",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -13257,6 +13278,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -14128,12 +14152,13 @@
     "acceptedAnswers": [
       "Yo creo que es un buen amigo."
     ],
-    "explanationJa": "creo = 信じる／思う（creer・私）\nque = 〜ということ／〜という\nes = 〜である（ser・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\namigo = 友達（男性）［男性名詞・el amigo］",
+    "explanationJa": "creo = 信じる／思う（creer・私）\nque = 〜ということ／〜という\nes = 〜である（ser・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\namigo = 友達（男性）［男性名詞・el amigo］",
     "targetItemIds": [
       "intro_ser",
       "noun_amigo",
       "conj_que",
-      "verb_creer"
+      "verb_creer",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -14147,6 +14172,9 @@
       ],
       "verb_creer": [
         "creo"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -14671,12 +14699,13 @@
     "acceptedAnswers": [
       "Yo no quiero salir sin ti."
     ],
-    "explanationJa": "no = いいえ／〜ない（否定）\nquiero = 欲しい／〜したい／愛している（querer・私）\nsalir = 出る／出かける（salirの原形）\nsin = 〜なしで\nti = あなた（前置詞の後）",
+    "explanationJa": "no = いいえ／〜ない（否定）\nquiero = 欲しい／〜したい／愛している（querer・私）\nsalir = 出る／出かける（salirの原形）\nsin = 〜なしで\nti = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "verb_querer",
       "adv_no",
       "prep_sin",
-      "verb_salir"
+      "verb_salir",
+      "pron_tu"
     ],
     "targetWordForms": {
       "verb_querer": [
@@ -14690,6 +14719,9 @@
       ],
       "verb_salir": [
         "salir"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -14820,12 +14852,14 @@
     "acceptedAnswers": [
       "Yo voy contigo hasta esa tienda."
     ],
-    "explanationJa": "voy = 行く（ir・私）\ncontigo = あなたと一緒に\nhasta = 〜まで\nesa = その／それ（ese）\ntienda = 店［女性名詞・la tienda］",
+    "explanationJa": "voy = 行く（ir・私）\ncontigo = 〜と一緒に／〜入りの（con）\ncontigo = あなたは（親しい相手）（tú）\nhasta = 〜まで\nesa = その／それ（ese）\ntienda = 店［女性名詞・la tienda］",
     "targetItemIds": [
       "verb_ir",
       "det_ese",
       "prep_hasta",
-      "noun_tienda"
+      "noun_tienda",
+      "prep_con",
+      "pron_tu"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -14839,6 +14873,12 @@
       ],
       "noun_tienda": [
         "tienda"
+      ],
+      "prep_con": [
+        "contigo"
+      ],
+      "pron_tu": [
+        "contigo"
       ]
     }
   },
@@ -15652,13 +15692,15 @@
     "promptJa": "あなたと話した後で気分がいいです。",
     "answerEs": "Después de hablar contigo, me siento bien.",
     "acceptedAnswers": [],
-    "explanationJa": "después = 後で／〜の後で\nde = 〜の／〜から\nhablar = 話す（hablarの原形）\ncontigo = あなたと一緒に\nme siento = 気分が〜である（sentirse・私）\nbien = 元気に／上手に／よく",
+    "explanationJa": "después = 後で／〜の後で\nde = 〜の／〜から\nhablar = 話す（hablarの原形）\ncontigo = 〜と一緒に／〜入りの（con）\ncontigo = あなたは（親しい相手）（tú）\nme siento = 気分が〜である（sentirse・私）\nbien = 元気に／上手に／よく",
     "targetItemIds": [
       "verb_hablar",
       "adv_bien",
       "prep_de",
       "adv_despues",
-      "verb_sentirse"
+      "verb_sentirse",
+      "prep_con",
+      "pron_tu"
     ],
     "targetWordForms": {
       "verb_hablar": [
@@ -15675,6 +15717,12 @@
       ],
       "verb_sentirse": [
         "me siento"
+      ],
+      "prep_con": [
+        "contigo"
+      ],
+      "pron_tu": [
+        "contigo"
       ]
     }
   },
@@ -15685,13 +15733,14 @@
     "promptJa": "学んだ後でレストランに行きます。",
     "answerEs": "Después de aprender, vamos al restaurante.",
     "acceptedAnswers": [],
-    "explanationJa": "después = 後で／〜の後で\nde = 〜の／〜から\naprender = 学ぶ（aprenderの原形）\nvamos = 行く（ir・私たち）\nal = a + el（〜へ）\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "después = 後で／〜の後で\nde = 〜の／〜から\naprender = 学ぶ（aprenderの原形）\nvamos = 行く（ir・私たち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "verb_ir",
       "prep_de",
       "adv_despues",
       "verb_aprender",
-      "noun_restaurante"
+      "noun_restaurante",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -15708,6 +15757,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -16140,11 +16192,12 @@
     "acceptedAnswers": [
       "Nosotros estamos cerca del restaurante."
     ],
-    "explanationJa": "estamos = （状態・場所）〜である／〜にいる（estar・私たち）\ncerca = 近く／近くに\ndel = de + el（〜の／〜から）\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "estamos = （状態・場所）〜である／〜にいる（estar・私たち）\ncerca = 近く／近くに\ndel = 〜の／〜から（de）\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "verb_estar",
       "adv_cerca",
-      "noun_restaurante"
+      "noun_restaurante",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -16155,6 +16208,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -17224,12 +17280,13 @@
     "acceptedAnswers": [
       "Yo llego muy temprano al hotel."
     ],
-    "explanationJa": "llego = 到着する／着く（llegar・私）\nmuy = とても\ntemprano = 早く\nal = a + el（〜へ）\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "llego = 到着する／着く（llegar・私）\nmuy = とても\ntemprano = 早く\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "adv_muy",
       "adv_temprano",
       "verb_llegar",
-      "noun_hotel"
+      "noun_hotel",
+      "prep_a"
     ],
     "targetWordForms": {
       "adv_muy": [
@@ -17243,6 +17300,9 @@
       ],
       "noun_hotel": [
         "hotel"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -17926,11 +17986,12 @@
     "promptJa": "彼らはレストランに来ます。",
     "answerEs": "Ellos vienen al restaurante.",
     "acceptedAnswers": [],
-    "explanationJa": "ellos = 彼らは／彼女たちと彼ら\nvienen = 来る（venir・彼ら／あなたたち）\nal = a + el（〜へ）\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "ellos = 彼らは／彼女たちと彼ら\nvienen = 来る（venir・彼ら／あなたたち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "pron_ellos",
       "verb_venir",
-      "noun_restaurante"
+      "noun_restaurante",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_ellos": [
@@ -17941,6 +18002,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -18320,11 +18384,12 @@
     "promptJa": "この辺りの良い場所を知っていますか？",
     "answerEs": "¿Conoces un buen lugar aquí?",
     "acceptedAnswers": [],
-    "explanationJa": "conoces = （人・場所を）知っている／会ったことがある（conocer・あなた）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nlugar = 場所［男性名詞・el lugar］\naquí = ここ／ここに",
+    "explanationJa": "conoces = （人・場所を）知っている／会ったことがある（conocer・あなた）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nlugar = 場所［男性名詞・el lugar］\naquí = ここ／ここに",
     "targetItemIds": [
       "adv_aqui",
       "verb_conocer",
-      "noun_lugar"
+      "noun_lugar",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "adv_aqui": [
@@ -18335,6 +18400,9 @@
       ],
       "noun_lugar": [
         "lugar"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -18724,13 +18792,14 @@
     "promptJa": "彼女はその男の子に食べ物をあげます。",
     "answerEs": "Ella le da comida al niño.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nle = 彼・彼女・あなた（丁寧）に\nda = あげる／与える（dar・彼・彼女）\ncomida = 食べ物／食事［女性名詞・la comida］\nal = a + el（〜へ）\nniño = 子ども／男の子［男性名詞・el niño］",
+    "explanationJa": "ella = 彼女は\nle = 彼・彼女・あなた（丁寧）に\nda = あげる／与える（dar・彼・彼女）\ncomida = 食べ物／食事［女性名詞・la comida］\nal = 〜へ／〜に（人が目的語のときも a）（a）\nniño = 子ども／男の子［男性名詞・el niño］",
     "targetItemIds": [
       "pron_ella",
       "pron_le",
       "verb_dar",
       "noun_nino",
-      "noun_comida"
+      "noun_comida",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_ella": [
@@ -18747,6 +18816,9 @@
       ],
       "noun_comida": [
         "comida"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -19110,7 +19182,8 @@
         "ella"
       ],
       "prep_a": [
-        "a"
+        "a",
+        "al"
       ],
       "verb_llevar": [
         "lleva"
@@ -19423,10 +19496,11 @@
     "promptJa": "良い一日をお過ごしください。",
     "answerEs": "Pasa un buen día.",
     "acceptedAnswers": [],
-    "explanationJa": "pasa = 通る／過ごす／起こる（pasar・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\ndía = 日／1日［男性名詞・el día］",
+    "explanationJa": "pasa = 通る／過ごす／起こる（pasar・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\ndía = 日／1日［男性名詞・el día］",
     "targetItemIds": [
       "noun_dia",
-      "verb_pasar"
+      "verb_pasar",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "noun_dia": [
@@ -19434,6 +19508,9 @@
       ],
       "verb_pasar": [
         "pasa"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -19614,10 +19691,11 @@
     "acceptedAnswers": [
       "Nosotros salimos del restaurante."
     ],
-    "explanationJa": "salimos = 出る／出かける（salir・私たち）\ndel = de + el（〜の／〜から）\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "salimos = 出る／出かける（salir・私たち）\ndel = 〜の／〜から（de）\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "verb_salir",
-      "noun_restaurante"
+      "noun_restaurante",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_salir": [
@@ -19625,6 +19703,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -19635,11 +19716,12 @@
     "promptJa": "どうぞ部屋に入ってください。",
     "answerEs": "Entra al cuarto, por favor.",
     "acceptedAnswers": [],
-    "explanationJa": "entra = 入る（entrar・彼・彼女）\nal = a + el（〜へ）\ncuarto = 部屋［男性名詞・el cuarto］\npor favor = お願いします",
+    "explanationJa": "entra = 入る（entrar・彼・彼女）\nal = 〜へ／〜に（人が目的語のときも a）（a）\ncuarto = 部屋［男性名詞・el cuarto］\npor favor = お願いします",
     "targetItemIds": [
       "greet_por_favor",
       "verb_entrar",
-      "noun_cuarto"
+      "noun_cuarto",
+      "prep_a"
     ],
     "targetWordForms": {
       "greet_por_favor": [
@@ -19650,6 +19732,9 @@
       ],
       "noun_cuarto": [
         "cuarto"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -19693,11 +19778,12 @@
     "promptJa": "彼女はホテルに入ります。",
     "answerEs": "Ella entra al hotel.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nentra = 入る（entrar・彼・彼女）\nal = a + el（〜へ）\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "ella = 彼女は\nentra = 入る（entrar・彼・彼女）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "pron_ella",
       "verb_entrar",
-      "noun_hotel"
+      "noun_hotel",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_ella": [
@@ -19708,6 +19794,9 @@
       ],
       "noun_hotel": [
         "hotel"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -19741,11 +19830,12 @@
     "promptJa": "彼らはレストランに入ります。",
     "answerEs": "Ellos entran al restaurante.",
     "acceptedAnswers": [],
-    "explanationJa": "ellos = 彼らは／彼女たちと彼ら\nentran = 入る（entrar・彼ら／あなたたち）\nal = a + el（〜へ）\nrestaurante = レストラン［男性名詞・el restaurante］",
+    "explanationJa": "ellos = 彼らは／彼女たちと彼ら\nentran = 入る（entrar・彼ら／あなたたち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nrestaurante = レストラン［男性名詞・el restaurante］",
     "targetItemIds": [
       "pron_ellos",
       "verb_entrar",
-      "noun_restaurante"
+      "noun_restaurante",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_ellos": [
@@ -19756,6 +19846,9 @@
       ],
       "noun_restaurante": [
         "restaurante"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -19768,11 +19861,12 @@
     "acceptedAnswers": [
       "Yo llego pronto al hotel."
     ],
-    "explanationJa": "llego = 到着する／着く（llegar・私）\npronto = すぐに／もうすぐ\nal = a + el（〜へ）\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "llego = 到着する／着く（llegar・私）\npronto = すぐに／もうすぐ\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "adv_pronto",
       "verb_llegar",
-      "noun_hotel"
+      "noun_hotel",
+      "prep_a"
     ],
     "targetWordForms": {
       "adv_pronto": [
@@ -19783,6 +19877,9 @@
       ],
       "noun_hotel": [
         "hotel"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -19959,11 +20056,12 @@
     "acceptedAnswers": [
       "Nosotros volvemos al mismo hotel."
     ],
-    "explanationJa": "volvemos = 戻る／帰る（volver・私たち）\nal = a + el（〜へ）\nmismo = 同じ\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "volvemos = 戻る／帰る（volver・私たち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmismo = 同じ\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "det_mismo",
       "verb_volver",
-      "noun_hotel"
+      "noun_hotel",
+      "prep_a"
     ],
     "targetWordForms": {
       "det_mismo": [
@@ -19974,6 +20072,9 @@
       ],
       "noun_hotel": [
         "hotel"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -20714,11 +20815,12 @@
     "promptJa": "彼は良い仕事を探しています。",
     "answerEs": "Él busca un buen trabajo.",
     "acceptedAnswers": [],
-    "explanationJa": "él = 彼は\nbusca = 探す（buscar・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\ntrabajo = 仕事［男性名詞・el trabajo］",
+    "explanationJa": "él = 彼は\nbusca = 探す（buscar・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\ntrabajo = 仕事［男性名詞・el trabajo］",
     "targetItemIds": [
       "pron_el",
       "verb_buscar",
-      "noun_trabajo"
+      "noun_trabajo",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "pron_el": [
@@ -20729,6 +20831,9 @@
       ],
       "noun_trabajo": [
         "trabajo"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -20878,10 +20983,11 @@
     "acceptedAnswers": [
       "Nosotros encontramos un buen hotel."
     ],
-    "explanationJa": "encontramos = 見つける（encontrar・私たち）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "encontramos = 見つける（encontrar・私たち）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "verb_encontrar",
-      "noun_hotel"
+      "noun_hotel",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "verb_encontrar": [
@@ -20889,6 +20995,9 @@
       ],
       "noun_hotel": [
         "hotel"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -21048,10 +21157,11 @@
     "acceptedAnswers": [
       "Yo creo en ti."
     ],
-    "explanationJa": "creo = 信じる／思う（creer・私）\nen = 〜に／〜で\nti = あなた（前置詞の後）",
+    "explanationJa": "creo = 信じる／思う（creer・私）\nen = 〜に／〜で\nti = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "prep_en",
-      "verb_creer"
+      "verb_creer",
+      "pron_tu"
     ],
     "targetWordForms": {
       "prep_en": [
@@ -21059,6 +21169,9 @@
       ],
       "verb_creer": [
         "creo"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -22773,10 +22886,11 @@
     "acceptedAnswers": [
       "Nosotros llamamos al hotel."
     ],
-    "explanationJa": "llamamos = 呼ぶ／電話する（llamar・私たち）\nal = a + el（〜へ）\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "llamamos = 呼ぶ／電話する（llamar・私たち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "verb_llamar",
-      "noun_hotel"
+      "noun_hotel",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_llamar": [
@@ -22784,6 +22898,9 @@
       ],
       "noun_hotel": [
         "hotel"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -26617,12 +26734,13 @@
     "promptJa": "私の父は仕事に行きます。",
     "answerEs": "Mi padre va al trabajo.",
     "acceptedAnswers": [],
-    "explanationJa": "mi = 私の\npadre = 父［男性名詞・el padre］\nva = 行く（ir・彼・彼女）\nal = a + el（〜へ）\ntrabajo = 仕事［男性名詞・el trabajo］",
+    "explanationJa": "mi = 私の\npadre = 父［男性名詞・el padre］\nva = 行く（ir・彼・彼女）\nal = 〜へ／〜に（人が目的語のときも a）（a）\ntrabajo = 仕事［男性名詞・el trabajo］",
     "targetItemIds": [
       "verb_ir",
       "det_mi",
       "noun_padre",
-      "noun_trabajo"
+      "noun_trabajo",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -26636,6 +26754,9 @@
       ],
       "noun_trabajo": [
         "trabajo"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -27139,11 +27260,12 @@
     "acceptedAnswers": [
       "Yo cierro la puerta del cuarto."
     ],
-    "explanationJa": "cierro = 閉める（cerrar・私）\nla = その（女性名詞の定冠詞）\npuerta = ドア［女性名詞・la puerta］\ndel = de + el（〜の／〜から）\ncuarto = 部屋［男性名詞・el cuarto］",
+    "explanationJa": "cierro = 閉める（cerrar・私）\nla = その（女性名詞の定冠詞）\npuerta = ドア［女性名詞・la puerta］\ndel = 〜の／〜から（de）\ncuarto = 部屋［男性名詞・el cuarto］",
     "targetItemIds": [
       "verb_cerrar",
       "noun_cuarto",
-      "noun_puerta"
+      "noun_puerta",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_cerrar": [
@@ -27154,6 +27276,9 @@
       ],
       "noun_puerta": [
         "puerta"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -27576,12 +27701,13 @@
     "promptJa": "あなたなしでは何も欲しくありません。",
     "answerEs": "Sin ti no quiero nada.",
     "acceptedAnswers": [],
-    "explanationJa": "sin = 〜なしで\nti = あなた（前置詞の後）\nno = いいえ／〜ない（否定）\nquiero = 欲しい／〜したい／愛している（querer・私）\nnada = 何も〜ない",
+    "explanationJa": "sin = 〜なしで\nti = あなたは（親しい相手）（tú）\nno = いいえ／〜ない（否定）\nquiero = 欲しい／〜したい／愛している（querer・私）\nnada = 何も〜ない",
     "targetItemIds": [
       "verb_querer",
       "adv_no",
       "pron_nada",
-      "prep_sin"
+      "prep_sin",
+      "pron_tu"
     ],
     "targetWordForms": {
       "verb_querer": [
@@ -27595,6 +27721,9 @@
       ],
       "prep_sin": [
         "sin"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -28873,12 +29002,13 @@
     "promptJa": "銀行の外で待っています。",
     "answerEs": "Te espero fuera del banco.",
     "acceptedAnswers": [],
-    "explanationJa": "te = あなたを／あなたに（親しい相手）\nespero = 待つ／望む（esperar・私）\nfuera = 外に\ndel = de + el（〜の／〜から）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
+    "explanationJa": "te = あなたを／あなたに（親しい相手）\nespero = 待つ／望む（esperar・私）\nfuera = 外に\ndel = 〜の／〜から（de）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
     "targetItemIds": [
       "pron_te",
       "verb_esperar",
       "adv_fuera",
-      "noun_banco"
+      "noun_banco",
+      "prep_de"
     ],
     "targetWordForms": {
       "pron_te": [
@@ -28892,6 +29022,9 @@
       ],
       "noun_banco": [
         "banco"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29248,11 +29381,12 @@
       "La pelota está abajo del auto.",
       "La pelota está abajo del coche."
     ],
-    "explanationJa": "la = その（女性名詞の定冠詞）\npelota = ボール\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nabajo = 下に\ndel = de + el（〜の／〜から）\ncarro = 車（中南米表現）［男性名詞・el carro］",
+    "explanationJa": "la = その（女性名詞の定冠詞）\npelota = ボール\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nabajo = 下に\ndel = 〜の／〜から（de）\ncarro = 車（中南米表現）［男性名詞・el carro］",
     "targetItemIds": [
       "verb_estar",
       "adv_abajo",
-      "noun_carro"
+      "noun_carro",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -29263,6 +29397,9 @@
       ],
       "noun_carro": [
         "carro"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29273,12 +29410,13 @@
     "promptJa": "銀行の前にバス停があります。",
     "answerEs": "Hay una parada delante del banco.",
     "acceptedAnswers": [],
-    "explanationJa": "hay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nparada = 停留所／バス停［女性名詞・la parada］\ndelante = 前に（位置）\ndel = de + el（〜の／〜から）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
+    "explanationJa": "hay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nparada = 停留所／バス停［女性名詞・la parada］\ndelante = 前に（位置）\ndel = 〜の／〜から（de）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
     "targetItemIds": [
       "verb_haber",
       "adv_delante",
       "noun_parada",
-      "noun_banco"
+      "noun_banco",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_haber": [
@@ -29292,6 +29430,9 @@
       ],
       "noun_banco": [
         "banco"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29341,12 +29482,13 @@
     "promptJa": "彼は私の前を歩いています。",
     "answerEs": "Él camina delante de mí.",
     "acceptedAnswers": [],
-    "explanationJa": "él = 彼は\ncamina = 歩く（caminar・彼・彼女）\ndelante = 前に（位置）\nde = 〜の／〜から\nmí = 私（前置詞の後）",
+    "explanationJa": "él = 彼は\ncamina = 歩く（caminar・彼・彼女）\ndelante = 前に（位置）\nde = 〜の／〜から\nmí = 私は（yo）",
     "targetItemIds": [
       "pron_el",
       "prep_de",
       "verb_caminar",
-      "adv_delante"
+      "adv_delante",
+      "pron_yo"
     ],
     "targetWordForms": {
       "pron_el": [
@@ -29360,6 +29502,9 @@
       ],
       "adv_delante": [
         "delante"
+      ],
+      "pron_yo": [
+        "mí"
       ]
     }
   },
@@ -29370,12 +29515,13 @@
     "promptJa": "公園の前にホテルがあります。",
     "answerEs": "El hotel está delante del parque.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\nhotel = ホテル［男性名詞・el hotel］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\ndelante = 前に（位置）\ndel = de + el（〜の／〜から）\nparque = 公園［男性名詞・el parque］",
+    "explanationJa": "el = その（男性名詞の定冠詞）\nhotel = ホテル［男性名詞・el hotel］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\ndelante = 前に（位置）\ndel = 〜の／〜から（de）\nparque = 公園［男性名詞・el parque］",
     "targetItemIds": [
       "verb_estar",
       "noun_hotel",
       "adv_delante",
-      "noun_parque"
+      "noun_parque",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -29389,6 +29535,9 @@
       ],
       "noun_parque": [
         "parque"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29502,12 +29651,13 @@
     "promptJa": "スーパーの後ろに薬局があります。",
     "answerEs": "Detrás del supermercado hay una farmacia.",
     "acceptedAnswers": [],
-    "explanationJa": "detrás = 後ろに\ndel = de + el（〜の／〜から）\nsupermercado = スーパー［男性名詞・el supermercado］\nhay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nfarmacia = 薬局［女性名詞・la farmacia］",
+    "explanationJa": "detrás = 後ろに\ndel = 〜の／〜から（de）\nsupermercado = スーパー［男性名詞・el supermercado］\nhay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nfarmacia = 薬局［女性名詞・la farmacia］",
     "targetItemIds": [
       "verb_haber",
       "adv_detras",
       "noun_supermercado",
-      "noun_farmacia"
+      "noun_farmacia",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_haber": [
@@ -29521,6 +29671,9 @@
       ],
       "noun_farmacia": [
         "farmacia"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29533,11 +29686,12 @@
     "acceptedAnswers": [
       "Yo vivo detrás del hospital."
     ],
-    "explanationJa": "vivo = 住む（vivir・私）\ndetrás = 後ろに\ndel = de + el（〜の／〜から）\nhospital = 病院［男性名詞・el hospital］",
+    "explanationJa": "vivo = 住む（vivir・私）\ndetrás = 後ろに\ndel = 〜の／〜から（de）\nhospital = 病院［男性名詞・el hospital］",
     "targetItemIds": [
       "verb_vivir",
       "adv_detras",
-      "noun_hospital"
+      "noun_hospital",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_vivir": [
@@ -29548,6 +29702,9 @@
       ],
       "noun_hospital": [
         "hospital"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29561,12 +29718,13 @@
       "La bicicleta está detrás del auto.",
       "La bicicleta está detrás del coche."
     ],
-    "explanationJa": "la = その（女性名詞の定冠詞）\nbicicleta = 自転車［女性名詞・la bicicleta］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\ndetrás = 後ろに\ndel = de + el（〜の／〜から）\ncarro = 車（中南米表現）［男性名詞・el carro］",
+    "explanationJa": "la = その（女性名詞の定冠詞）\nbicicleta = 自転車［女性名詞・la bicicleta］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\ndetrás = 後ろに\ndel = 〜の／〜から（de）\ncarro = 車（中南米表現）［男性名詞・el carro］",
     "targetItemIds": [
       "verb_estar",
       "adv_detras",
       "noun_carro",
-      "noun_bicicleta"
+      "noun_bicicleta",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -29580,6 +29738,9 @@
       ],
       "noun_bicicleta": [
         "bicicleta"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -29859,7 +30020,8 @@
         "estación"
       ],
       "prep_a": [
-        "a"
+        "a",
+        "al"
       ],
       "prep_de": [
         "de"
@@ -29943,13 +30105,14 @@
     "promptJa": "普段はバスで職場に通います（行きます）。",
     "answerEs": "Normalmente voy al trabajo en autobús.",
     "acceptedAnswers": [],
-    "explanationJa": "normalmente = 普段は／ふつう\nvoy = 行く（ir・私）\nal = a + el（〜へ）\ntrabajo = 仕事［男性名詞・el trabajo］\nen = 〜に／〜で\nautobús = バス［男性名詞・el autobús］",
+    "explanationJa": "normalmente = 普段は／ふつう\nvoy = 行く（ir・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\ntrabajo = 仕事［男性名詞・el trabajo］\nen = 〜に／〜で\nautobús = バス［男性名詞・el autobús］",
     "targetItemIds": [
       "verb_ir",
       "prep_en",
       "noun_trabajo",
       "adv_normalmente",
-      "noun_autobus"
+      "noun_autobus",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -29966,6 +30129,9 @@
       ],
       "noun_autobus": [
         "autobús"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -30715,14 +30881,15 @@
     "acceptedAnswers": [
       "Yo conozco a casi toda la gente del pueblo."
     ],
-    "explanationJa": "conozco = （人・場所を）知っている／会ったことがある（conocer・私）\na = 〜へ／〜に（人が目的語のときも a）\ncasi = ほとんど\ntoda = すべて／全部の（todo）\nla = その（女性名詞の定冠詞）\ngente = 人々［女性名詞・la gente］\ndel = de + el（〜の／〜から）\npueblo = 町／村［男性名詞・el pueblo］",
+    "explanationJa": "conozco = （人・場所を）知っている／会ったことがある（conocer・私）\na = 〜へ／〜に（人が目的語のときも a）\ncasi = ほとんど\ntoda = すべて／全部の（todo）\nla = その（女性名詞の定冠詞）\ngente = 人々［女性名詞・la gente］\ndel = 〜の／〜から（de）\npueblo = 町／村［男性名詞・el pueblo］",
     "targetItemIds": [
       "prep_a",
       "pron_todo",
       "verb_conocer",
       "noun_gente",
       "adv_casi",
-      "noun_pueblo"
+      "noun_pueblo",
+      "prep_de"
     ],
     "targetWordForms": {
       "prep_a": [
@@ -30742,6 +30909,9 @@
       ],
       "noun_pueblo": [
         "pueblo"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -31157,12 +31327,13 @@
     "promptJa": "空港までのチケットはいくらしますか？",
     "answerEs": "¿Cuánto cuesta el boleto al aeropuerto?",
     "acceptedAnswers": [],
-    "explanationJa": "cuánto = いくら／どれくらい\ncuesta = 値段が〜する（costar）\nel = その（男性名詞の定冠詞）\nboleto = チケット／切符［男性名詞・el boleto］\nal = a + el（〜へ）\naeropuerto = 空港［男性名詞・el aeropuerto］",
+    "explanationJa": "cuánto = いくら／どれくらい\ncuesta = 値段が〜する（costar）\nel = その（男性名詞の定冠詞）\nboleto = チケット／切符［男性名詞・el boleto］\nal = 〜へ／〜に（人が目的語のときも a）（a）\naeropuerto = 空港［男性名詞・el aeropuerto］",
     "targetItemIds": [
       "ask_cuanto",
       "verb_costar",
       "noun_aeropuerto",
-      "noun_boleto"
+      "noun_boleto",
+      "prep_a"
     ],
     "targetWordForms": {
       "ask_cuanto": [
@@ -31176,6 +31347,9 @@
       ],
       "noun_boleto": [
         "boleto"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -31694,12 +31868,13 @@
     "acceptedAnswers": [
       "Nosotros apagamos las luces después del trabajo."
     ],
-    "explanationJa": "apagamos = （電気・機器を）消す（apagar・私たち）\nlas = それらの（女性・複数の定冠詞）\nluces = 光／照明（luz）［女性名詞・la luz］\ndespués = 後で／〜の後で\ndel = de + el（〜の／〜から）\ntrabajo = 仕事［男性名詞・el trabajo］",
+    "explanationJa": "apagamos = （電気・機器を）消す（apagar・私たち）\nlas = それらの（女性・複数の定冠詞）\nluces = 光／照明（luz）［女性名詞・la luz］\ndespués = 後で／〜の後で\ndel = 〜の／〜から（de）\ntrabajo = 仕事［男性名詞・el trabajo］",
     "targetItemIds": [
       "adv_despues",
       "noun_trabajo",
       "verb_apagar",
-      "noun_luz"
+      "noun_luz",
+      "prep_de"
     ],
     "targetWordForms": {
       "adv_despues": [
@@ -31713,6 +31888,9 @@
       ],
       "noun_luz": [
         "luces"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -32219,11 +32397,12 @@
     "acceptedAnswers": [
       "Nosotros cambiamos la hora del tren."
     ],
-    "explanationJa": "cambiamos = 変える／両替する（cambiar・私たち）\nla = その（女性名詞の定冠詞）\nhora = 時刻／時間［女性名詞・la hora］\ndel = de + el（〜の／〜から）\ntren = 列車／電車［男性名詞・el tren］",
+    "explanationJa": "cambiamos = 変える／両替する（cambiar・私たち）\nla = その（女性名詞の定冠詞）\nhora = 時刻／時間［女性名詞・la hora］\ndel = 〜の／〜から（de）\ntren = 列車／電車［男性名詞・el tren］",
     "targetItemIds": [
       "noun_hora",
       "verb_cambiar",
-      "noun_tren"
+      "noun_tren",
+      "prep_de"
     ],
     "targetWordForms": {
       "noun_hora": [
@@ -32234,6 +32413,9 @@
       ],
       "noun_tren": [
         "tren"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -32889,12 +33071,13 @@
     "acceptedAnswers": [
       "Yo pruebo la comida del restaurante nuevo."
     ],
-    "explanationJa": "pruebo = 試す／味わう（probar・私）\nla = その（女性名詞の定冠詞）\ncomida = 食べ物／食事［女性名詞・la comida］\ndel = de + el（〜の／〜から）\nrestaurante = レストラン［男性名詞・el restaurante］\nnuevo = 新しい",
+    "explanationJa": "pruebo = 試す／味わう（probar・私）\nla = その（女性名詞の定冠詞）\ncomida = 食べ物／食事［女性名詞・la comida］\ndel = 〜の／〜から（de）\nrestaurante = レストラン［男性名詞・el restaurante］\nnuevo = 新しい",
     "targetItemIds": [
       "adj_nuevo",
       "noun_comida",
       "noun_restaurante",
-      "verb_probar"
+      "verb_probar",
+      "prep_de"
     ],
     "targetWordForms": {
       "adj_nuevo": [
@@ -32908,6 +33091,9 @@
       ],
       "verb_probar": [
         "pruebo"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -33191,12 +33377,13 @@
     "promptJa": "彼はお客様にメッセージを送ります。",
     "answerEs": "Él envía un mensaje al cliente.",
     "acceptedAnswers": [],
-    "explanationJa": "él = 彼は\nenvía = 送る（enviar・彼・彼女）\nun = 1つの（男性名詞）\nmensaje = メッセージ［男性名詞・el mensaje］\nal = a + el（〜へ）\ncliente = 客［男性名詞・el cliente］",
+    "explanationJa": "él = 彼は\nenvía = 送る（enviar・彼・彼女）\nun = 1つの（男性名詞）\nmensaje = メッセージ［男性名詞・el mensaje］\nal = 〜へ／〜に（人が目的語のときも a）（a）\ncliente = 客［男性名詞・el cliente］",
     "targetItemIds": [
       "pron_el",
       "verb_enviar",
       "noun_cliente",
-      "noun_mensaje"
+      "noun_mensaje",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_el": [
@@ -33210,6 +33397,9 @@
       ],
       "noun_mensaje": [
         "mensaje"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -33222,11 +33412,12 @@
     "acceptedAnswers": [
       "Nosotros enviamos el plan al jefe."
     ],
-    "explanationJa": "enviamos = 送る（enviar・私たち）\nel = その（男性名詞の定冠詞）\nplan = 計画／予定［男性名詞・el plan］\nal = a + el（〜へ）\njefe = 上司［男性名詞・el jefe］",
+    "explanationJa": "enviamos = 送る（enviar・私たち）\nel = その（男性名詞の定冠詞）\nplan = 計画／予定［男性名詞・el plan］\nal = 〜へ／〜に（人が目的語のときも a）（a）\njefe = 上司［男性名詞・el jefe］",
     "targetItemIds": [
       "verb_enviar",
       "noun_jefe",
-      "noun_plan"
+      "noun_plan",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_enviar": [
@@ -33237,6 +33428,9 @@
       ],
       "noun_plan": [
         "plan"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -33512,14 +33706,15 @@
       "Yo manejo mi coche al trabajo cada día.",
       "Yo conduzco mi carro al trabajo cada día."
     ],
-    "explanationJa": "manejo = 運転する（中南米表現）（manejar・私）\nmi = 私の\ncarro = 車（中南米表現）［男性名詞・el carro］\nal = a + el（〜へ）\ntrabajo = 仕事［男性名詞・el trabajo］\ncada = それぞれの／毎〜\ndía = 日／1日［男性名詞・el día］",
+    "explanationJa": "manejo = 運転する（中南米表現）（manejar・私）\nmi = 私の\ncarro = 車（中南米表現）［男性名詞・el carro］\nal = 〜へ／〜に（人が目的語のときも a）（a）\ntrabajo = 仕事［男性名詞・el trabajo］\ncada = それぞれの／毎〜\ndía = 日／1日［男性名詞・el día］",
     "targetItemIds": [
       "noun_dia",
       "det_mi",
       "noun_trabajo",
       "det_cada",
       "verb_manejar",
-      "noun_carro"
+      "noun_carro",
+      "prep_a"
     ],
     "targetWordForms": {
       "noun_dia": [
@@ -33539,6 +33734,9 @@
       ],
       "noun_carro": [
         "carro"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -33775,11 +33973,12 @@
     "promptJa": "ここでバスに乗りますか？",
     "answerEs": "¿Subes al autobús aquí?",
     "acceptedAnswers": [],
-    "explanationJa": "subes = 上がる／乗る（subir・あなた）\nal = a + el（〜へ）\nautobús = バス［男性名詞・el autobús］\naquí = ここ／ここに",
+    "explanationJa": "subes = 上がる／乗る（subir・あなた）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nautobús = バス［男性名詞・el autobús］\naquí = ここ／ここに",
     "targetItemIds": [
       "adv_aqui",
       "verb_subir",
-      "noun_autobus"
+      "noun_autobus",
+      "prep_a"
     ],
     "targetWordForms": {
       "adv_aqui": [
@@ -33790,6 +33989,9 @@
       ],
       "noun_autobus": [
         "autobús"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -33935,10 +34137,11 @@
     "acceptedAnswers": [
       "Nosotros bajamos del metro."
     ],
-    "explanationJa": "bajamos = 下がる／降りる（bajar・私たち）\ndel = de + el（〜の／〜から）\nmetro = 地下鉄［男性名詞・el metro］",
+    "explanationJa": "bajamos = 下がる／降りる（bajar・私たち）\ndel = 〜の／〜から（de）\nmetro = 地下鉄［男性名詞・el metro］",
     "targetItemIds": [
       "verb_bajar",
-      "noun_metro"
+      "noun_metro",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_bajar": [
@@ -33946,6 +34149,9 @@
       ],
       "noun_metro": [
         "metro"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -34217,11 +34423,12 @@
     "promptJa": "タクシーは病院の前で止まります。",
     "answerEs": "El taxi para delante del hospital.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\ntaxi = タクシー［男性名詞・el taxi］\npara = 止まる／止める（parar）\ndelante = 前に（位置）\ndel = de + el（〜の／〜から）\nhospital = 病院［男性名詞・el hospital］",
+    "explanationJa": "el = その（男性名詞の定冠詞）\ntaxi = タクシー［男性名詞・el taxi］\npara = 止まる／止める（parar）\ndelante = 前に（位置）\ndel = 〜の／〜から（de）\nhospital = 病院［男性名詞・el hospital］",
     "targetItemIds": [
       "adv_delante",
       "noun_taxi",
       "noun_hospital",
+      "prep_de",
       "verb_parar"
     ],
     "targetWordForms": {
@@ -34233,6 +34440,9 @@
       ],
       "noun_hospital": [
         "hospital"
+      ],
+      "prep_de": [
+        "del"
       ],
       "verb_parar": [
         "para"
@@ -34354,12 +34564,13 @@
     "promptJa": "彼女はいつも私の前に座ります。",
     "answerEs": "Ella se sienta delante de mí.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nse sienta = 座る（sentarse・彼・彼女）\ndelante = 前に（位置）\nde = 〜の／〜から\nmí = 私（前置詞の後）",
+    "explanationJa": "ella = 彼女は\nse sienta = 座る（sentarse・彼・彼女）\ndelante = 前に（位置）\nde = 〜の／〜から\nmí = 私は（yo）",
     "targetItemIds": [
       "pron_ella",
       "prep_de",
       "adv_delante",
-      "verb_sentarse"
+      "verb_sentarse",
+      "pron_yo"
     ],
     "targetWordForms": {
       "pron_ella": [
@@ -34373,6 +34584,9 @@
       ],
       "verb_sentarse": [
         "se sienta"
+      ],
+      "pron_yo": [
+        "mí"
       ]
     }
   },
@@ -34666,13 +34880,14 @@
     "promptJa": "彼女は太陽の光で目覚めます。",
     "answerEs": "Ella se despierta con la luz del sol.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nse despierta = 目覚める（despertarse・彼・彼女）\ncon = 〜と一緒に／〜入りの\nla = その（女性名詞の定冠詞）\nluz = 光／照明［女性名詞・la luz］\ndel = de + el（〜の／〜から）\nsol = 太陽／日差し［男性名詞・el sol］",
+    "explanationJa": "ella = 彼女は\nse despierta = 目覚める（despertarse・彼・彼女）\ncon = 〜と一緒に／〜入りの\nla = その（女性名詞の定冠詞）\nluz = 光／照明［女性名詞・la luz］\ndel = 〜の／〜から（de）\nsol = 太陽／日差し［男性名詞・el sol］",
     "targetItemIds": [
       "pron_ella",
       "prep_con",
       "verb_despertarse",
       "noun_luz",
-      "noun_sol"
+      "noun_sol",
+      "prep_de"
     ],
     "targetWordForms": {
       "pron_ella": [
@@ -34689,6 +34904,9 @@
       ],
       "noun_sol": [
         "sol"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -34778,12 +34996,13 @@
     "promptJa": "彼はスポーツの後でシャワーを浴びます。",
     "answerEs": "Él se ducha después del deporte.",
     "acceptedAnswers": [],
-    "explanationJa": "él = 彼は\nse ducha = シャワーを浴びる（ducharse・彼・彼女）\ndespués = 後で／〜の後で\ndel = de + el（〜の／〜から）\ndeporte = スポーツ［男性名詞・el deporte］",
+    "explanationJa": "él = 彼は\nse ducha = シャワーを浴びる（ducharse・彼・彼女）\ndespués = 後で／〜の後で\ndel = 〜の／〜から（de）\ndeporte = スポーツ［男性名詞・el deporte］",
     "targetItemIds": [
       "pron_el",
       "adv_despues",
       "verb_ducharse",
-      "noun_deporte"
+      "noun_deporte",
+      "prep_de"
     ],
     "targetWordForms": {
       "pron_el": [
@@ -34797,6 +35016,9 @@
       ],
       "noun_deporte": [
         "deporte"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -35275,12 +35497,13 @@
     "promptJa": "彼女は銀行で現金を引き出します（取り出します）。",
     "answerEs": "Ella saca efectivo del banco.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nsaca = 取り出す／（写真を）撮る（sacar・彼・彼女）\nefectivo = 現金［男性名詞・el efectivo］\ndel = de + el（〜の／〜から）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
+    "explanationJa": "ella = 彼女は\nsaca = 取り出す／（写真を）撮る（sacar・彼・彼女）\nefectivo = 現金［男性名詞・el efectivo］\ndel = 〜の／〜から（de）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
     "targetItemIds": [
       "pron_ella",
       "verb_sacar",
       "noun_efectivo",
-      "noun_banco"
+      "noun_banco",
+      "prep_de"
     ],
     "targetWordForms": {
       "pron_ella": [
@@ -35294,6 +35517,9 @@
       ],
       "noun_banco": [
         "banco"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -35643,10 +35869,11 @@
     "promptJa": "あなたのことを心配しています。",
     "answerEs": "Me preocupo por ti.",
     "acceptedAnswers": [],
-    "explanationJa": "me preocupo = 心配する（preocuparse・私）\npor = 〜のために／〜によって／〜あたり\nti = あなた（前置詞の後）",
+    "explanationJa": "me preocupo = 心配する（preocuparse・私）\npor = 〜のために／〜によって／〜あたり\nti = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "prep_por",
-      "verb_preocuparse"
+      "verb_preocuparse",
+      "pron_tu"
     ],
     "targetWordForms": {
       "prep_por": [
@@ -35654,6 +35881,9 @@
       ],
       "verb_preocuparse": [
         "me preocupo"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -36395,10 +36625,12 @@
     "promptJa": "私と食べ物を分け合いますか？",
     "answerEs": "¿Compartes la comida conmigo?",
     "acceptedAnswers": [],
-    "explanationJa": "compartes = 共有する／分け合う（compartir・あなた）\nla = その（女性名詞の定冠詞）\ncomida = 食べ物／食事［女性名詞・la comida］\nconmigo = 私と一緒に",
+    "explanationJa": "compartes = 共有する／分け合う（compartir・あなた）\nla = その（女性名詞の定冠詞）\ncomida = 食べ物／食事［女性名詞・la comida］\nconmigo = 〜と一緒に／〜入りの（con）\nconmigo = 私は（yo）",
     "targetItemIds": [
       "noun_comida",
-      "verb_compartir"
+      "verb_compartir",
+      "prep_con",
+      "pron_yo"
     ],
     "targetWordForms": {
       "noun_comida": [
@@ -36406,6 +36638,12 @@
       ],
       "verb_compartir": [
         "compartes"
+      ],
+      "prep_con": [
+        "conmigo"
+      ],
+      "pron_yo": [
+        "conmigo"
       ]
     }
   },
@@ -36509,11 +36747,12 @@
     "promptJa": "病院まで付き添ってくれますか？",
     "answerEs": "¿Me acompañas al hospital?",
     "acceptedAnswers": [],
-    "explanationJa": "me = 私を／私に\nacompañas = 付き添う／一緒に行く（acompañar・あなた）\nal = a + el（〜へ）\nhospital = 病院［男性名詞・el hospital］",
+    "explanationJa": "me = 私を／私に\nacompañas = 付き添う／一緒に行く（acompañar・あなた）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhospital = 病院［男性名詞・el hospital］",
     "targetItemIds": [
       "pron_me",
       "verb_acompanar",
-      "noun_hospital"
+      "noun_hospital",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_me": [
@@ -36524,6 +36763,9 @@
       ],
       "noun_hospital": [
         "hospital"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -36548,7 +36790,8 @@
         "él"
       ],
       "prep_a": [
-        "a"
+        "a",
+        "al"
       ],
       "det_su": [
         "su"
@@ -36583,7 +36826,8 @@
     ],
     "targetWordForms": {
       "prep_a": [
-        "a"
+        "a",
+        "al"
       ],
       "noun_amiga": [
         "amiga"
@@ -36709,11 +36953,12 @@
     "acceptedAnswers": [
       "Nosotros visitamos la plaza del centro."
     ],
-    "explanationJa": "visitamos = 訪ねる（visitar・私たち）\nla = その（女性名詞の定冠詞）\nplaza = 広場［女性名詞・la plaza］\ndel = de + el（〜の／〜から）\ncentro = 中心／市街地［男性名詞・el centro］",
+    "explanationJa": "visitamos = 訪ねる（visitar・私たち）\nla = その（女性名詞の定冠詞）\nplaza = 広場［女性名詞・la plaza］\ndel = 〜の／〜から（de）\ncentro = 中心／市街地［男性名詞・el centro］",
     "targetItemIds": [
       "verb_visitar",
       "noun_centro",
-      "noun_plaza"
+      "noun_plaza",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_visitar": [
@@ -36724,6 +36969,9 @@
       ],
       "noun_plaza": [
         "plaza"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -37726,11 +37974,12 @@
     "acceptedAnswers": [
       "Nosotros presentamos el plan al cliente."
     ],
-    "explanationJa": "presentamos = 紹介する（presentar・私たち）\nel = その（男性名詞の定冠詞）\nplan = 計画／予定［男性名詞・el plan］\nal = a + el（〜へ）\ncliente = 客［男性名詞・el cliente］",
+    "explanationJa": "presentamos = 紹介する（presentar・私たち）\nel = その（男性名詞の定冠詞）\nplan = 計画／予定［男性名詞・el plan］\nal = 〜へ／〜に（人が目的語のときも a）（a）\ncliente = 客［男性名詞・el cliente］",
     "targetItemIds": [
       "verb_presentar",
       "noun_cliente",
-      "noun_plan"
+      "noun_plan",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_presentar": [
@@ -37741,6 +37990,9 @@
       ],
       "noun_plan": [
         "plan"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -38368,12 +38620,13 @@
     "promptJa": "私たちはカフェで待ち合わせて集まります。",
     "answerEs": "Nos reunimos en el café del centro.",
     "acceptedAnswers": [],
-    "explanationJa": "nos reunimos = 集まる／会う（reunirse・私たち）\nen = 〜に／〜で\nel = その（男性名詞の定冠詞）\ncafé = コーヒー［男性名詞・el café］\ndel = de + el（〜の／〜から）\ncentro = 中心／市街地［男性名詞・el centro］",
+    "explanationJa": "nos reunimos = 集まる／会う（reunirse・私たち）\nen = 〜に／〜で\nel = その（男性名詞の定冠詞）\ncafé = コーヒー［男性名詞・el café］\ndel = 〜の／〜から（de）\ncentro = 中心／市街地［男性名詞・el centro］",
     "targetItemIds": [
       "noun_cafe",
       "prep_en",
       "verb_reunirse",
-      "noun_centro"
+      "noun_centro",
+      "prep_de"
     ],
     "targetWordForms": {
       "noun_cafe": [
@@ -38387,6 +38640,9 @@
       ],
       "noun_centro": [
         "centro"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -39260,11 +39516,13 @@
     "promptJa": "あなたと一緒ならすべてが可能です。",
     "answerEs": "Todo es posible contigo.",
     "acceptedAnswers": [],
-    "explanationJa": "todo = すべて／全部の\nes = 〜である（ser・彼・彼女）\nposible = 可能な\ncontigo = あなたと一緒に",
+    "explanationJa": "todo = すべて／全部の\nes = 〜である（ser・彼・彼女）\nposible = 可能な\ncontigo = 〜と一緒に／〜入りの（con）\ncontigo = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "intro_ser",
       "pron_todo",
-      "adj_posible"
+      "adj_posible",
+      "prep_con",
+      "pron_tu"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -39275,6 +39533,12 @@
       ],
       "adj_posible": [
         "posible"
+      ],
+      "prep_con": [
+        "contigo"
+      ],
+      "pron_tu": [
+        "contigo"
       ]
     }
   },
@@ -39357,13 +39621,14 @@
     "promptJa": "あなたなしではこれを終えるのは不可能です。",
     "answerEs": "Es imposible terminar esto sin ti.",
     "acceptedAnswers": [],
-    "explanationJa": "es = 〜である（ser・彼・彼女）\nimposible = 不可能な\nterminar = 終える／終わる（terminarの原形）\nesto = この／これ（este）\nsin = 〜なしで\nti = あなた（前置詞の後）",
+    "explanationJa": "es = 〜である（ser・彼・彼女）\nimposible = 不可能な\nterminar = 終える／終わる（terminarの原形）\nesto = この／これ（este）\nsin = 〜なしで\nti = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "intro_ser",
       "det_este",
       "prep_sin",
       "verb_terminar",
-      "adj_imposible"
+      "adj_imposible",
+      "pron_tu"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -39380,6 +39645,9 @@
       ],
       "adj_imposible": [
         "imposible"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -39717,14 +39985,15 @@
     "promptJa": "友達と公園に行くのは楽しいです。",
     "answerEs": "Ir al parque con amigos es divertido.",
     "acceptedAnswers": [],
-    "explanationJa": "ir = 行く（irの原形）\nal = a + el（〜へ）\nparque = 公園［男性名詞・el parque］\ncon = 〜と一緒に／〜入りの\namigos = 友達（男性）（amigo）［男性名詞・el amigo］\nes = 〜である（ser・彼・彼女）\ndivertido = 楽しい",
+    "explanationJa": "ir = 行く（irの原形）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nparque = 公園［男性名詞・el parque］\ncon = 〜と一緒に／〜入りの\namigos = 友達（男性）（amigo）［男性名詞・el amigo］\nes = 〜である（ser・彼・彼女）\ndivertido = 楽しい",
     "targetItemIds": [
       "intro_ser",
       "verb_ir",
       "prep_con",
       "noun_amigo",
       "adj_divertido",
-      "noun_parque"
+      "noun_parque",
+      "prep_a"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -39744,6 +40013,9 @@
       ],
       "noun_parque": [
         "parque"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -40029,7 +40301,7 @@
     "promptJa": "弟は少し具合が悪く（病気で）病院にいます。",
     "answerEs": "Mi hermano está enfermo y va al hospital.",
     "acceptedAnswers": [],
-    "explanationJa": "mi = 私の\nhermano = 兄弟／兄・弟［男性名詞・el hermano］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nenfermo = 病気の\ny = そして／〜と〜\nva = 行く（ir・彼・彼女）\nal = a + el（〜へ）\nhospital = 病院［男性名詞・el hospital］",
+    "explanationJa": "mi = 私の\nhermano = 兄弟／兄・弟［男性名詞・el hermano］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nenfermo = 病気の\ny = そして／〜と〜\nva = 行く（ir・彼・彼女）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhospital = 病院［男性名詞・el hospital］",
     "targetItemIds": [
       "verb_ir",
       "verb_estar",
@@ -40037,7 +40309,8 @@
       "det_mi",
       "noun_hermano",
       "adj_enfermo",
-      "noun_hospital"
+      "noun_hospital",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -40060,6 +40333,9 @@
       ],
       "noun_hospital": [
         "hospital"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -40936,14 +41212,15 @@
     "acceptedAnswers": [
       "Antes de ir al médico estoy nerviosa."
     ],
-    "explanationJa": "antes = 前に／〜の前に\nde = 〜の／〜から\nir = 行く（irの原形）\nal = a + el（〜へ）\nmédico = 医者［男性名詞・el médico］\nestoy = （状態・場所）〜である／〜にいる（estar・私）\nnervioso = 緊張した",
+    "explanationJa": "antes = 前に／〜の前に\nde = 〜の／〜から\nir = 行く（irの原形）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmédico = 医者［男性名詞・el médico］\nestoy = （状態・場所）〜である／〜にいる（estar・私）\nnervioso = 緊張した",
     "targetItemIds": [
       "verb_ir",
       "verb_estar",
       "prep_de",
       "adv_antes",
       "adj_nervioso",
-      "noun_medico"
+      "noun_medico",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -40963,6 +41240,9 @@
       ],
       "noun_medico": [
         "médico"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -40975,12 +41255,13 @@
     "acceptedAnswers": [
       "¿Estás nervioso antes del viaje?"
     ],
-    "explanationJa": "estás = （状態・場所）〜である／〜にいる（estar・あなた）\nnerviosa = 緊張した（nervioso）\nantes = 前に／〜の前に\ndel = de + el（〜の／〜から）\nviaje = 旅行［男性名詞・el viaje］",
+    "explanationJa": "estás = （状態・場所）〜である／〜にいる（estar・あなた）\nnerviosa = 緊張した（nervioso）\nantes = 前に／〜の前に\ndel = 〜の／〜から（de）\nviaje = 旅行［男性名詞・el viaje］",
     "targetItemIds": [
       "verb_estar",
       "adv_antes",
       "adj_nervioso",
-      "noun_viaje"
+      "noun_viaje",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -40994,6 +41275,9 @@
       ],
       "noun_viaje": [
         "viaje"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -41004,13 +41288,14 @@
     "promptJa": "彼はお客さんの前で少し緊張しています。",
     "answerEs": "Él está nervioso delante del cliente.",
     "acceptedAnswers": [],
-    "explanationJa": "él = 彼は\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nnervioso = 緊張した\ndelante = 前に（位置）\ndel = de + el（〜の／〜から）\ncliente = 客［男性名詞・el cliente］",
+    "explanationJa": "él = 彼は\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nnervioso = 緊張した\ndelante = 前に（位置）\ndel = 〜の／〜から（de）\ncliente = 客［男性名詞・el cliente］",
     "targetItemIds": [
       "verb_estar",
       "pron_el",
       "adv_delante",
       "adj_nervioso",
-      "noun_cliente"
+      "noun_cliente",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -41027,6 +41312,9 @@
       ],
       "noun_cliente": [
         "cliente"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -41167,12 +41455,14 @@
     "promptJa": "彼女はいつも親切に助けてくれます。",
     "answerEs": "Ella es muy amable conmigo.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nes = 〜である（ser・彼・彼女）\nmuy = とても\namable = 親切な\nconmigo = 私と一緒に",
+    "explanationJa": "ella = 彼女は\nes = 〜である（ser・彼・彼女）\nmuy = とても\namable = 親切な\nconmigo = 〜と一緒に／〜入りの（con）\nconmigo = 私は（yo）",
     "targetItemIds": [
       "intro_ser",
       "adv_muy",
       "pron_ella",
-      "adj_amable"
+      "adj_amable",
+      "prep_con",
+      "pron_yo"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -41186,6 +41476,12 @@
       ],
       "adj_amable": [
         "amable"
+      ],
+      "prep_con": [
+        "conmigo"
+      ],
+      "pron_yo": [
+        "conmigo"
       ]
     }
   },
@@ -43869,12 +44165,13 @@
     "promptJa": "ホテルの部屋は広いです。",
     "answerEs": "La habitación del hotel es grande.",
     "acceptedAnswers": [],
-    "explanationJa": "la = その（女性名詞の定冠詞）\nhabitación = 部屋［女性名詞・la habitación］\ndel = de + el（〜の／〜から）\nhotel = ホテル［男性名詞・el hotel］\nes = 〜である（ser・彼・彼女）\ngrande = 大きい",
+    "explanationJa": "la = その（女性名詞の定冠詞）\nhabitación = 部屋［女性名詞・la habitación］\ndel = 〜の／〜から（de）\nhotel = ホテル［男性名詞・el hotel］\nes = 〜である（ser・彼・彼女）\ngrande = 大きい",
     "targetItemIds": [
       "intro_ser",
       "adj_grande",
       "noun_hotel",
-      "noun_habitacion"
+      "noun_habitacion",
+      "prep_de"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -43888,6 +44185,9 @@
       ],
       "noun_habitacion": [
         "habitación"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -44001,13 +44301,14 @@
     "promptJa": "部屋に太陽の光が入ります。",
     "answerEs": "Entra la luz del sol en el cuarto.",
     "acceptedAnswers": [],
-    "explanationJa": "entra = 入る（entrar・彼・彼女）\nla = その（女性名詞の定冠詞）\nluz = 光／照明［女性名詞・la luz］\ndel = de + el（〜の／〜から）\nsol = 太陽／日差し［男性名詞・el sol］\nen = 〜に／〜で\nel = その（男性名詞の定冠詞）\ncuarto = 部屋［男性名詞・el cuarto］",
+    "explanationJa": "entra = 入る（entrar・彼・彼女）\nla = その（女性名詞の定冠詞）\nluz = 光／照明［女性名詞・la luz］\ndel = 〜の／〜から（de）\nsol = 太陽／日差し［男性名詞・el sol］\nen = 〜に／〜で\nel = その（男性名詞の定冠詞）\ncuarto = 部屋［男性名詞・el cuarto］",
     "targetItemIds": [
       "prep_en",
       "verb_entrar",
       "noun_cuarto",
       "noun_luz",
-      "noun_sol"
+      "noun_sol",
+      "prep_de"
     ],
     "targetWordForms": {
       "prep_en": [
@@ -44024,6 +44325,9 @@
       ],
       "noun_sol": [
         "sol"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -44957,11 +45261,12 @@
     "promptJa": "空港へ行く道を知っていますか？",
     "answerEs": "¿Sabes el camino al aeropuerto?",
     "acceptedAnswers": [],
-    "explanationJa": "sabes = （事実・方法を）知っている（saber・あなた）\nel = その（男性名詞の定冠詞）\ncamino = 道［男性名詞・el camino］\nal = a + el（〜へ）\naeropuerto = 空港［男性名詞・el aeropuerto］",
+    "explanationJa": "sabes = （事実・方法を）知っている（saber・あなた）\nel = その（男性名詞の定冠詞）\ncamino = 道［男性名詞・el camino］\nal = 〜へ／〜に（人が目的語のときも a）（a）\naeropuerto = 空港［男性名詞・el aeropuerto］",
     "targetItemIds": [
       "verb_saber",
       "noun_camino",
-      "noun_aeropuerto"
+      "noun_aeropuerto",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_saber": [
@@ -44972,6 +45277,9 @@
       ],
       "noun_aeropuerto": [
         "aeropuerto"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -45046,13 +45354,14 @@
     "promptJa": "ホテルは街の中心の広場にあります。",
     "answerEs": "El hotel está en la plaza del centro.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\nhotel = ホテル［男性名詞・el hotel］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nen = 〜に／〜で\nla = その（女性名詞の定冠詞）\nplaza = 広場［女性名詞・la plaza］\ndel = de + el（〜の／〜から）\ncentro = 中心／市街地［男性名詞・el centro］",
+    "explanationJa": "el = その（男性名詞の定冠詞）\nhotel = ホテル［男性名詞・el hotel］\nestá = （状態・場所）〜である／〜にいる（estar・彼・彼女）\nen = 〜に／〜で\nla = その（女性名詞の定冠詞）\nplaza = 広場［女性名詞・la plaza］\ndel = 〜の／〜から（de）\ncentro = 中心／市街地［男性名詞・el centro］",
     "targetItemIds": [
       "verb_estar",
       "prep_en",
       "noun_hotel",
       "noun_centro",
-      "noun_plaza"
+      "noun_plaza",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -45069,6 +45378,9 @@
       ],
       "noun_plaza": [
         "plaza"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -45162,12 +45474,13 @@
     "acceptedAnswers": [
       "Yo vengo del aeropuerto en autobús."
     ],
-    "explanationJa": "vengo = 来る（venir・私）\ndel = de + el（〜の／〜から）\naeropuerto = 空港［男性名詞・el aeropuerto］\nen = 〜に／〜で\nautobús = バス［男性名詞・el autobús］",
+    "explanationJa": "vengo = 来る（venir・私）\ndel = 〜の／〜から（de）\naeropuerto = 空港［男性名詞・el aeropuerto］\nen = 〜に／〜で\nautobús = バス［男性名詞・el autobús］",
     "targetItemIds": [
       "prep_en",
       "verb_venir",
       "noun_aeropuerto",
-      "noun_autobus"
+      "noun_autobus",
+      "prep_de"
     ],
     "targetWordForms": {
       "prep_en": [
@@ -45181,6 +45494,9 @@
       ],
       "noun_autobus": [
         "autobús"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -45410,18 +45726,22 @@
   },
   {
     "questionId": "q1590",
-    "questionType": "word",
+    "questionType": "sentence",
     "sentenceLevel": 2,
     "promptJa": "良い旅を！",
     "answerEs": "¡Buen viaje!",
     "acceptedAnswers": [],
-    "explanationJa": "buen = 良い（男性単数名詞の前）\nviaje = 旅行［男性名詞・el viaje］",
+    "explanationJa": "buen = 良い／おいしい／優しい（bueno）\nviaje = 旅行［男性名詞・el viaje］",
     "targetItemIds": [
-      "noun_viaje"
+      "noun_viaje",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "noun_viaje": [
         "viaje"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -45463,11 +45783,12 @@
     "promptJa": "ホテルの住所を知っていますか？",
     "answerEs": "¿Sabes la dirección del hotel?",
     "acceptedAnswers": [],
-    "explanationJa": "sabes = （事実・方法を）知っている（saber・あなた）\nla = その（女性名詞の定冠詞）\ndirección = 住所／方向［女性名詞・la dirección］\ndel = de + el（〜の／〜から）\nhotel = ホテル［男性名詞・el hotel］",
+    "explanationJa": "sabes = （事実・方法を）知っている（saber・あなた）\nla = その（女性名詞の定冠詞）\ndirección = 住所／方向［女性名詞・la dirección］\ndel = 〜の／〜から（de）\nhotel = ホテル［男性名詞・el hotel］",
     "targetItemIds": [
       "verb_saber",
       "noun_hotel",
-      "noun_direccion"
+      "noun_direccion",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_saber": [
@@ -45478,6 +45799,9 @@
       ],
       "noun_direccion": [
         "dirección"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -45666,11 +45990,12 @@
     "promptJa": "水曜日に先生と会います。",
     "answerEs": "Los miércoles veo al profesor.",
     "acceptedAnswers": [],
-    "explanationJa": "los = それらの（男性・複数の定冠詞）\nmiércoles = 水曜日［男性名詞・el miércoles］\nveo = 見る／会う（ver・私）\nal = a + el（〜へ）\nprofesor = 先生／教授［男性名詞・el profesor］",
+    "explanationJa": "los = それらの（男性・複数の定冠詞）\nmiércoles = 水曜日［男性名詞・el miércoles］\nveo = 見る／会う（ver・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nprofesor = 先生／教授［男性名詞・el profesor］",
     "targetItemIds": [
       "verb_ver",
       "noun_profesor",
-      "noun_miercoles"
+      "noun_miercoles",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ver": [
@@ -45681,6 +46006,9 @@
       ],
       "noun_miercoles": [
         "miércoles"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -45691,13 +46019,14 @@
     "promptJa": "木曜日は友達とバーに行きます。",
     "answerEs": "Los jueves voy al bar con amigos.",
     "acceptedAnswers": [],
-    "explanationJa": "los = それらの（男性・複数の定冠詞）\njueves = 木曜日［男性名詞・el jueves］\nvoy = 行く（ir・私）\nal = a + el（〜へ）\nbar = バー［男性名詞・el bar］\ncon = 〜と一緒に／〜入りの\namigos = 友達（男性）（amigo）［男性名詞・el amigo］",
+    "explanationJa": "los = それらの（男性・複数の定冠詞）\njueves = 木曜日［男性名詞・el jueves］\nvoy = 行く（ir・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nbar = バー［男性名詞・el bar］\ncon = 〜と一緒に／〜入りの\namigos = 友達（男性）（amigo）［男性名詞・el amigo］",
     "targetItemIds": [
       "verb_ir",
       "prep_con",
       "noun_amigo",
       "noun_bar",
-      "noun_jueves"
+      "noun_jueves",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -45714,6 +46043,9 @@
       ],
       "noun_jueves": [
         "jueves"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -45749,11 +46081,12 @@
     "promptJa": "土曜日は市場に行きます。",
     "answerEs": "Los sábados vamos al mercado.",
     "acceptedAnswers": [],
-    "explanationJa": "los = それらの（男性・複数の定冠詞）\nsábados = 土曜日（sábado）［男性名詞・el sábado］\nvamos = 行く（ir・私たち）\nal = a + el（〜へ）\nmercado = 市場／マーケット［男性名詞・el mercado］",
+    "explanationJa": "los = それらの（男性・複数の定冠詞）\nsábados = 土曜日（sábado）［男性名詞・el sábado］\nvamos = 行く（ir・私たち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmercado = 市場／マーケット［男性名詞・el mercado］",
     "targetItemIds": [
       "verb_ir",
       "noun_mercado",
-      "noun_sabado"
+      "noun_sabado",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -45764,6 +46097,9 @@
       ],
       "noun_sabado": [
         "sábados"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -46207,12 +46543,13 @@
     "promptJa": "ホテルのインターネットは速いです。",
     "answerEs": "El internet del hotel es rápido.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\ninternet = インターネット［男性名詞・el internet］\ndel = de + el（〜の／〜から）\nhotel = ホテル［男性名詞・el hotel］\nes = 〜である（ser・彼・彼女）\nrápido = 速い",
+    "explanationJa": "el = その（男性名詞の定冠詞）\ninternet = インターネット［男性名詞・el internet］\ndel = 〜の／〜から（de）\nhotel = ホテル［男性名詞・el hotel］\nes = 〜である（ser・彼・彼女）\nrápido = 速い",
     "targetItemIds": [
       "intro_ser",
       "noun_hotel",
       "adj_rapido",
-      "noun_internet"
+      "noun_internet",
+      "prep_de"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -46226,6 +46563,9 @@
       ],
       "noun_internet": [
         "internet"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -46238,11 +46578,12 @@
     "acceptedAnswers": [
       "Yo tengo muchas fotos del viaje."
     ],
-    "explanationJa": "tengo = 持っている（tener・私）\nmuchas = たくさんの\nfotos = 写真（foto）［女性名詞・la foto］\ndel = de + el（〜の／〜から）\nviaje = 旅行［男性名詞・el viaje］",
+    "explanationJa": "tengo = 持っている（tener・私）\nmuchas = たくさんの\nfotos = 写真（foto）［女性名詞・la foto］\ndel = 〜の／〜から（de）\nviaje = 旅行［男性名詞・el viaje］",
     "targetItemIds": [
       "verb_tener",
       "noun_viaje",
-      "noun_foto"
+      "noun_foto",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -46253,6 +46594,9 @@
       ],
       "noun_foto": [
         "fotos"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -46321,13 +46665,14 @@
       "Voy al hospital porque estoy enferma.",
       "Yo voy al hospital porque estoy enferma."
     ],
-    "explanationJa": "voy = 行く（ir・私）\nal = a + el（〜へ）\nhospital = 病院［男性名詞・el hospital］\nporque = なぜなら\nestoy = （状態・場所）〜である／〜にいる（estar・私）\nenfermo = 病気の",
+    "explanationJa": "voy = 行く（ir・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nhospital = 病院［男性名詞・el hospital］\nporque = なぜなら\nestoy = （状態・場所）〜である／〜にいる（estar・私）\nenfermo = 病気の",
     "targetItemIds": [
       "verb_ir",
       "verb_estar",
       "conj_porque",
       "adj_enfermo",
-      "noun_hospital"
+      "noun_hospital",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -46344,6 +46689,9 @@
       ],
       "noun_hospital": [
         "hospital"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -46381,13 +46729,14 @@
     "acceptedAnswers": [
       "Yo voy al banco para sacar dinero."
     ],
-    "explanationJa": "voy = 行く（ir・私）\nal = a + el（〜へ）\nbanco = 銀行／ベンチ［男性名詞・el banco］\npara = 〜のために／〜用の\nsacar = 取り出す／（写真を）撮る（sacarの原形）\ndinero = お金［男性名詞・el dinero］",
+    "explanationJa": "voy = 行く（ir・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nbanco = 銀行／ベンチ［男性名詞・el banco］\npara = 〜のために／〜用の\nsacar = 取り出す／（写真を）撮る（sacarの原形）\ndinero = お金［男性名詞・el dinero］",
     "targetItemIds": [
       "verb_ir",
       "prep_para",
       "noun_dinero",
       "verb_sacar",
-      "noun_banco"
+      "noun_banco",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -46404,6 +46753,9 @@
       ],
       "noun_banco": [
         "banco"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -46573,14 +46925,15 @@
     "promptJa": "祖父と祖母は毎週市場へ行きます。",
     "answerEs": "Mis abuelos van al mercado cada semana.",
     "acceptedAnswers": [],
-    "explanationJa": "mis = 私の（mi）\nabuelos = 祖父／おじいさん（abuelo）［男性名詞・el abuelo］\nvan = 行く（ir・彼ら／あなたたち）\nal = a + el（〜へ）\nmercado = 市場／マーケット［男性名詞・el mercado］\ncada = それぞれの／毎〜\nsemana = 週［女性名詞・la semana］",
+    "explanationJa": "mis = 私の（mi）\nabuelos = 祖父／おじいさん（abuelo）［男性名詞・el abuelo］\nvan = 行く（ir・彼ら／あなたたち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmercado = 市場／マーケット［男性名詞・el mercado］\ncada = それぞれの／毎〜\nsemana = 週［女性名詞・la semana］",
     "targetItemIds": [
       "verb_ir",
       "det_mi",
       "det_cada",
       "noun_abuelo",
       "noun_mercado",
-      "noun_semana"
+      "noun_semana",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -46600,6 +46953,9 @@
       ],
       "noun_semana": [
         "semana"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -46716,14 +47072,15 @@
     "promptJa": "スーパーの前にバス停と銀行があります。",
     "answerEs": "Delante del supermercado hay una parada y un banco.",
     "acceptedAnswers": [],
-    "explanationJa": "delante = 前に（位置）\ndel = de + el（〜の／〜から）\nsupermercado = スーパー［男性名詞・el supermercado］\nhay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nparada = 停留所／バス停［女性名詞・la parada］\ny = そして／〜と〜\nun = 1つの（男性名詞）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
+    "explanationJa": "delante = 前に（位置）\ndel = 〜の／〜から（de）\nsupermercado = スーパー［男性名詞・el supermercado］\nhay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nparada = 停留所／バス停［女性名詞・la parada］\ny = そして／〜と〜\nun = 1つの（男性名詞）\nbanco = 銀行／ベンチ［男性名詞・el banco］",
     "targetItemIds": [
       "conj_y",
       "verb_haber",
       "adv_delante",
       "noun_supermercado",
       "noun_parada",
-      "noun_banco"
+      "noun_banco",
+      "prep_de"
     ],
     "targetWordForms": {
       "conj_y": [
@@ -46743,6 +47100,9 @@
       ],
       "noun_banco": [
         "banco"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -46786,14 +47146,15 @@
     "promptJa": "病院の右側に安い薬局があります。",
     "answerEs": "A la derecha del hospital hay una farmacia barata.",
     "acceptedAnswers": [],
-    "explanationJa": "a = 〜へ／〜に（人が目的語のときも a）\nla = その（女性名詞の定冠詞）\nderecha = 右\ndel = de + el（〜の／〜から）\nhospital = 病院［男性名詞・el hospital］\nhay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nfarmacia = 薬局［女性名詞・la farmacia］\nbarata = 安い（barato）",
+    "explanationJa": "a = 〜へ／〜に（人が目的語のときも a）\nla = その（女性名詞の定冠詞）\nderecha = 右\ndel = 〜の／〜から（de）\nhospital = 病院［男性名詞・el hospital］\nhay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\nfarmacia = 薬局［女性名詞・la farmacia］\nbarata = 安い（barato）",
     "targetItemIds": [
       "prep_a",
       "verb_haber",
       "adj_barato",
       "adv_derecha",
       "noun_hospital",
-      "noun_farmacia"
+      "noun_farmacia",
+      "prep_de"
     ],
     "targetWordForms": {
       "prep_a": [
@@ -46813,6 +47174,9 @@
       ],
       "noun_farmacia": [
         "farmacia"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -48442,12 +48806,13 @@
     "promptJa": "そのバーの食事は塩が少なめです。",
     "answerEs": "La comida del bar tiene poca sal.",
     "acceptedAnswers": [],
-    "explanationJa": "la = その（女性名詞の定冠詞）\ncomida = 食べ物／食事［女性名詞・la comida］\ndel = de + el（〜の／〜から）\nbar = バー［男性名詞・el bar］\ntiene = 持っている（tener・彼・彼女）\npoca = 少しの（女性名詞）\nsal = 塩［女性名詞・la sal］",
+    "explanationJa": "la = その（女性名詞の定冠詞）\ncomida = 食べ物／食事［女性名詞・la comida］\ndel = 〜の／〜から（de）\nbar = バー［男性名詞・el bar］\ntiene = 持っている（tener・彼・彼女）\npoca = 少しの（女性名詞）\nsal = 塩［女性名詞・la sal］",
     "targetItemIds": [
       "verb_tener",
       "noun_comida",
       "noun_sal",
-      "noun_bar"
+      "noun_bar",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -48461,6 +48826,9 @@
       ],
       "noun_bar": [
         "bar"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -48654,13 +49022,14 @@
     "acceptedAnswers": [
       "Yo corro cinco minutos y subo al metro."
     ],
-    "explanationJa": "corro = 走る（correr・私）\ncinco = 5\nminutos = 分（minuto）［男性名詞・el minuto］\ny = そして／〜と〜\nsubo = 上がる／乗る（subir・私）\nal = a + el（〜へ）\nmetro = 地下鉄［男性名詞・el metro］",
+    "explanationJa": "corro = 走る（correr・私）\ncinco = 5\nminutos = 分（minuto）［男性名詞・el minuto］\ny = そして／〜と〜\nsubo = 上がる／乗る（subir・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmetro = 地下鉄［男性名詞・el metro］",
     "targetItemIds": [
       "conj_y",
       "verb_correr",
       "verb_subir",
       "noun_metro",
-      "noun_minuto"
+      "noun_minuto",
+      "prep_a"
     ],
     "targetWordForms": {
       "conj_y": [
@@ -48677,6 +49046,9 @@
       ],
       "noun_minuto": [
         "minutos"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -49393,13 +49765,14 @@
     "acceptedAnswers": [
       "Yo decido ir al centro en metro."
     ],
-    "explanationJa": "decido = 決める（decidir・私）\nir = 行く（irの原形）\nal = a + el（〜へ）\ncentro = 中心／市街地［男性名詞・el centro］\nen = 〜に／〜で\nmetro = 地下鉄［男性名詞・el metro］",
+    "explanationJa": "decido = 決める（decidir・私）\nir = 行く（irの原形）\nal = 〜へ／〜に（人が目的語のときも a）（a）\ncentro = 中心／市街地［男性名詞・el centro］\nen = 〜に／〜で\nmetro = 地下鉄［男性名詞・el metro］",
     "targetItemIds": [
       "verb_ir",
       "prep_en",
       "verb_decidir",
       "noun_centro",
-      "noun_metro"
+      "noun_metro",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_ir": [
@@ -49416,6 +49789,9 @@
       ],
       "noun_metro": [
         "metro"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -50923,10 +51299,11 @@
     "promptJa": "私を信頼してくれますか？",
     "answerEs": "¿Confías en mí?",
     "acceptedAnswers": [],
-    "explanationJa": "confías = 信頼する（confiar・あなた）\nen = 〜に／〜で\nmí = 私（前置詞の後）",
+    "explanationJa": "confías = 信頼する（confiar・あなた）\nen = 〜に／〜で\nmí = 私は（yo）",
     "targetItemIds": [
       "prep_en",
-      "verb_confiar"
+      "verb_confiar",
+      "pron_yo"
     ],
     "targetWordForms": {
       "prep_en": [
@@ -50934,6 +51311,9 @@
       ],
       "verb_confiar": [
         "confías"
+      ],
+      "pron_yo": [
+        "mí"
       ]
     }
   },
@@ -51103,12 +51483,13 @@
     "promptJa": "彼は良い結果が出るか疑っています。",
     "answerEs": "Él duda del éxito del plan.",
     "acceptedAnswers": [],
-    "explanationJa": "él = 彼は\nduda = 疑う／迷う（dudar・彼・彼女）\ndel = de + el（〜の／〜から）\néxito = 成功［男性名詞・el éxito］\nplan = 計画／予定［男性名詞・el plan］",
+    "explanationJa": "él = 彼は\nduda = 疑う／迷う（dudar・彼・彼女）\ndel = 〜の／〜から（de）\néxito = 成功［男性名詞・el éxito］\nplan = 計画／予定［男性名詞・el plan］",
     "targetItemIds": [
       "pron_el",
       "noun_plan",
       "verb_dudar",
-      "noun_exito"
+      "noun_exito",
+      "prep_de"
     ],
     "targetWordForms": {
       "pron_el": [
@@ -51122,6 +51503,9 @@
       ],
       "noun_exito": [
         "éxito"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -52495,11 +52879,12 @@
     "promptJa": "どうしてグループから離れるのですか？",
     "answerEs": "¿Por qué te separas del grupo?",
     "acceptedAnswers": [],
-    "explanationJa": "por qué = なぜ／どうして\nte separas = 別れる／離れる（separarse・あなた）\ndel = de + el（〜の／〜から）\ngrupo = グループ［男性名詞・el grupo］",
+    "explanationJa": "por qué = なぜ／どうして\nte separas = 別れる／離れる（separarse・あなた）\ndel = 〜の／〜から（de）\ngrupo = グループ［男性名詞・el grupo］",
     "targetItemIds": [
       "ask_por_que",
       "verb_separarse",
-      "noun_grupo"
+      "noun_grupo",
+      "prep_de"
     ],
     "targetWordForms": {
       "ask_por_que": [
@@ -52510,6 +52895,9 @@
       ],
       "noun_grupo": [
         "grupo"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -52727,11 +53115,12 @@
     "promptJa": "彼らは大きな成功を収めます。",
     "answerEs": "Ellos logran un gran éxito.",
     "acceptedAnswers": [],
-    "explanationJa": "ellos = 彼らは／彼女たちと彼ら\nlogran = 達成する／やり遂げる（lograr・彼ら／あなたたち）\nun = 1つの（男性名詞）\ngran = 大きな／偉大な（名詞の前）\néxito = 成功［男性名詞・el éxito］",
+    "explanationJa": "ellos = 彼らは／彼女たちと彼ら\nlogran = 達成する／やり遂げる（lograr・彼ら／あなたたち）\nun = 1つの（男性名詞）\ngran = 大きい（grande）\néxito = 成功［男性名詞・el éxito］",
     "targetItemIds": [
       "pron_ellos",
       "verb_lograr",
-      "noun_exito"
+      "noun_exito",
+      "adj_grande"
     ],
     "targetWordForms": {
       "pron_ellos": [
@@ -52742,6 +53131,9 @@
       ],
       "noun_exito": [
         "éxito"
+      ],
+      "adj_grande": [
+        "gran"
       ]
     }
   },
@@ -52785,11 +53177,12 @@
     "promptJa": "正午に何かが起こります。",
     "answerEs": "Algo ocurre al mediodía.",
     "acceptedAnswers": [],
-    "explanationJa": "algo = 何か\nocurre = 起こる（ocurrir）\nal = a + el（〜へ）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
+    "explanationJa": "algo = 何か\nocurre = 起こる（ocurrir）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
     "targetItemIds": [
       "pron_algo",
       "verb_ocurrir",
-      "noun_mediodia"
+      "noun_mediodia",
+      "prep_a"
     ],
     "targetWordForms": {
       "pron_algo": [
@@ -52800,6 +53193,9 @@
       ],
       "noun_mediodia": [
         "mediodía"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -53016,12 +53412,13 @@
     "promptJa": "みんなにとって素晴らしいチャンスになります。",
     "answerEs": "Resulta una gran oportunidad para todos.",
     "acceptedAnswers": [],
-    "explanationJa": "resulta = 結果として〜になる（resultar）\nuna = 1つの（女性名詞）\ngran = 大きな／偉大な（名詞の前）\noportunidad = 機会／チャンス［女性名詞・la oportunidad］\npara = 〜のために／〜用の\ntodos = すべて／全部の（todo）",
+    "explanationJa": "resulta = 結果として〜になる（resultar）\nuna = 1つの（女性名詞）\ngran = 大きい（grande）\noportunidad = 機会／チャンス［女性名詞・la oportunidad］\npara = 〜のために／〜用の\ntodos = すべて／全部の（todo）",
     "targetItemIds": [
       "prep_para",
       "pron_todo",
       "verb_resultar",
-      "noun_oportunidad"
+      "noun_oportunidad",
+      "adj_grande"
     ],
     "targetWordForms": {
       "prep_para": [
@@ -53035,6 +53432,9 @@
       ],
       "noun_oportunidad": [
         "oportunidad"
+      ],
+      "adj_grande": [
+        "gran"
       ]
     }
   },
@@ -53078,14 +53478,15 @@
     "promptJa": "ここから空港までの距離は大きいです（遠いです）。",
     "answerEs": "La distancia desde aquí al aeropuerto es grande.",
     "acceptedAnswers": [],
-    "explanationJa": "la = その（女性名詞の定冠詞）\ndistancia = 距離［女性名詞・la distancia］\ndesde = 〜から\naquí = ここ／ここに\nal = a + el（〜へ）\naeropuerto = 空港［男性名詞・el aeropuerto］\nes = 〜である（ser・彼・彼女）\ngrande = 大きい",
+    "explanationJa": "la = その（女性名詞の定冠詞）\ndistancia = 距離［女性名詞・la distancia］\ndesde = 〜から\naquí = ここ／ここに\nal = 〜へ／〜に（人が目的語のときも a）（a）\naeropuerto = 空港［男性名詞・el aeropuerto］\nes = 〜である（ser・彼・彼女）\ngrande = 大きい",
     "targetItemIds": [
       "intro_ser",
       "adj_grande",
       "adv_aqui",
       "prep_desde",
       "noun_aeropuerto",
-      "noun_distancia"
+      "noun_distancia",
+      "prep_a"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -53105,6 +53506,9 @@
       ],
       "noun_distancia": [
         "distancia"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -53551,13 +53955,14 @@
     "promptJa": "正午に友達と昼食を食べます。",
     "answerEs": "Al mediodía como con mis amigos.",
     "acceptedAnswers": [],
-    "explanationJa": "al = a + el（〜へ）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］\ncomo = 食べる（comer・私）\ncon = 〜と一緒に／〜入りの\nmis = 私の（mi）\namigos = 友達（男性）（amigo）［男性名詞・el amigo］",
+    "explanationJa": "al = 〜へ／〜に（人が目的語のときも a）（a）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］\ncomo = 食べる（comer・私）\ncon = 〜と一緒に／〜入りの\nmis = 私の（mi）\namigos = 友達（男性）（amigo）［男性名詞・el amigo］",
     "targetItemIds": [
       "verb_comer",
       "prep_con",
       "noun_amigo",
       "det_mi",
-      "noun_mediodia"
+      "noun_mediodia",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_comer": [
@@ -53574,6 +53979,9 @@
       ],
       "noun_mediodia": [
         "mediodía"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -53584,12 +53992,13 @@
     "promptJa": "太陽は正午に一番暑いです。",
     "answerEs": "El sol hace calor al mediodía.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\nsol = 太陽／日差し［男性名詞・el sol］\nhace = する／作る（hacer・彼・彼女）\ncalor = 暑さ／熱（hacer calor ＝ 暑い）［男性名詞・el calor］\nal = a + el（〜へ）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
+    "explanationJa": "el = その（男性名詞の定冠詞）\nsol = 太陽／日差し［男性名詞・el sol］\nhace = する／作る（hacer・彼・彼女）\ncalor = 暑さ／熱（hacer calor ＝ 暑い）［男性名詞・el calor］\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
     "targetItemIds": [
       "verb_hacer",
       "noun_calor",
       "noun_sol",
-      "noun_mediodia"
+      "noun_mediodia",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_hacer": [
@@ -53603,6 +54012,9 @@
       ],
       "noun_mediodia": [
         "mediodía"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -53648,12 +54060,13 @@
     "promptJa": "その店は正午に一度閉まります。",
     "answerEs": "Esa tienda cierra al mediodía.",
     "acceptedAnswers": [],
-    "explanationJa": "esa = その／それ（ese）\ntienda = 店［女性名詞・la tienda］\ncierra = 閉める（cerrar・彼・彼女）\nal = a + el（〜へ）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
+    "explanationJa": "esa = その／それ（ese）\ntienda = 店［女性名詞・la tienda］\ncierra = 閉める（cerrar・彼・彼女）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
     "targetItemIds": [
       "det_ese",
       "verb_cerrar",
       "noun_tienda",
-      "noun_mediodia"
+      "noun_mediodia",
+      "prep_a"
     ],
     "targetWordForms": {
       "det_ese": [
@@ -53667,6 +54080,9 @@
       ],
       "noun_mediodia": [
         "mediodía"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -53679,12 +54095,13 @@
     "acceptedAnswers": [
       "Nosotros volvemos en el tren del mediodía."
     ],
-    "explanationJa": "volvemos = 戻る／帰る（volver・私たち）\nen = 〜に／〜で\nel = その（男性名詞の定冠詞）\ntren = 列車／電車［男性名詞・el tren］\ndel = de + el（〜の／〜から）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
+    "explanationJa": "volvemos = 戻る／帰る（volver・私たち）\nen = 〜に／〜で\nel = その（男性名詞の定冠詞）\ntren = 列車／電車［男性名詞・el tren］\ndel = 〜の／〜から（de）\nmediodía = 正午／昼ごろ［男性名詞・el mediodía］",
     "targetItemIds": [
       "prep_en",
       "verb_volver",
       "noun_tren",
-      "noun_mediodia"
+      "noun_mediodia",
+      "prep_de"
     ],
     "targetWordForms": {
       "prep_en": [
@@ -53698,6 +54115,9 @@
       ],
       "noun_mediodia": [
         "mediodía"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -53780,11 +54200,12 @@
     "acceptedAnswers": [
       "Nosotros decidimos la fecha del viaje."
     ],
-    "explanationJa": "decidimos = 決める（decidir・私たち）\nla = その（女性名詞の定冠詞）\nfecha = 日付［女性名詞・la fecha］\ndel = de + el（〜の／〜から）\nviaje = 旅行［男性名詞・el viaje］",
+    "explanationJa": "decidimos = 決める（decidir・私たち）\nla = その（女性名詞の定冠詞）\nfecha = 日付［女性名詞・la fecha］\ndel = 〜の／〜から（de）\nviaje = 旅行［男性名詞・el viaje］",
     "targetItemIds": [
       "verb_decidir",
       "noun_viaje",
-      "noun_fecha"
+      "noun_fecha",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_decidir": [
@@ -53795,6 +54216,9 @@
       ],
       "noun_fecha": [
         "fecha"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -54328,11 +54752,12 @@
     "promptJa": "わかりやすい例を1つあげますね（教えます）。",
     "answerEs": "Te doy un buen ejemplo.",
     "acceptedAnswers": [],
-    "explanationJa": "te = あなたを／あなたに（親しい相手）\ndoy = あげる／与える（dar・私）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nejemplo = 例［男性名詞・el ejemplo］",
+    "explanationJa": "te = あなたを／あなたに（親しい相手）\ndoy = あげる／与える（dar・私）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nejemplo = 例［男性名詞・el ejemplo］",
     "targetItemIds": [
       "pron_te",
       "verb_dar",
-      "noun_ejemplo"
+      "noun_ejemplo",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "pron_te": [
@@ -54343,6 +54768,9 @@
       ],
       "noun_ejemplo": [
         "ejemplo"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -54440,13 +54868,14 @@
     "promptJa": "彼女は学生たちにとっての良いお手本（例）です。",
     "answerEs": "Ella es un buen ejemplo para los estudiantes.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nes = 〜である（ser・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nejemplo = 例［男性名詞・el ejemplo］\npara = 〜のために／〜用の\nlos = それらの（男性・複数の定冠詞）\nestudiantes = 学生（estudiante）［男性名詞・el estudiante］",
+    "explanationJa": "ella = 彼女は\nes = 〜である（ser・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nejemplo = 例［男性名詞・el ejemplo］\npara = 〜のために／〜用の\nlos = それらの（男性・複数の定冠詞）\nestudiantes = 学生（estudiante）［男性名詞・el estudiante］",
     "targetItemIds": [
       "intro_ser",
       "pron_ella",
       "prep_para",
       "noun_estudiante",
-      "noun_ejemplo"
+      "noun_ejemplo",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -54463,6 +54892,9 @@
       ],
       "noun_ejemplo": [
         "ejemplo"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -54697,12 +55129,13 @@
     "acceptedAnswers": [
       "Nosotros aprendemos sobre culturas del mundo."
     ],
-    "explanationJa": "aprendemos = 学ぶ（aprender・私たち）\nsobre = 〜について／〜の上に\nculturas = 文化（cultura）［女性名詞・la cultura］\ndel = de + el（〜の／〜から）\nmundo = 世界［男性名詞・el mundo］",
+    "explanationJa": "aprendemos = 学ぶ（aprender・私たち）\nsobre = 〜について／〜の上に\nculturas = 文化（cultura）［女性名詞・la cultura］\ndel = 〜の／〜から（de）\nmundo = 世界［男性名詞・el mundo］",
     "targetItemIds": [
       "prep_sobre",
       "verb_aprender",
       "noun_mundo",
-      "noun_cultura"
+      "noun_cultura",
+      "prep_de"
     ],
     "targetWordForms": {
       "prep_sobre": [
@@ -54716,6 +55149,9 @@
       ],
       "noun_cultura": [
         "culturas"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -54825,12 +55261,14 @@
     "acceptedAnswers": [
       "Yo termino una gran parte del trabajo hoy."
     ],
-    "explanationJa": "termino = 終える／終わる（terminar・私）\nuna = 1つの（女性名詞）\ngran = 大きな／偉大な（名詞の前）\nparte = 部分／一部［女性名詞・la parte］\ndel = de + el（〜の／〜から）\ntrabajo = 仕事［男性名詞・el trabajo］\nhoy = 今日",
+    "explanationJa": "termino = 終える／終わる（terminar・私）\nuna = 1つの（女性名詞）\ngran = 大きい（grande）\nparte = 部分／一部［女性名詞・la parte］\ndel = 〜の／〜から（de）\ntrabajo = 仕事［男性名詞・el trabajo］\nhoy = 今日",
     "targetItemIds": [
       "daily_hoy",
       "verb_terminar",
       "noun_trabajo",
-      "noun_parte"
+      "noun_parte",
+      "adj_grande",
+      "prep_de"
     ],
     "targetWordForms": {
       "daily_hoy": [
@@ -54844,6 +55282,12 @@
       ],
       "noun_parte": [
         "parte"
+      ],
+      "adj_grande": [
+        "gran"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -54893,12 +55337,13 @@
     "acceptedAnswers": [
       "Nosotros somos parte del mismo grupo."
     ],
-    "explanationJa": "somos = 〜である（ser・私たち）\nparte = 部分／一部［女性名詞・la parte］\ndel = de + el（〜の／〜から）\nmismo = 同じ\ngrupo = グループ［男性名詞・el grupo］",
+    "explanationJa": "somos = 〜である（ser・私たち）\nparte = 部分／一部［女性名詞・la parte］\ndel = 〜の／〜から（de）\nmismo = 同じ\ngrupo = グループ［男性名詞・el grupo］",
     "targetItemIds": [
       "intro_ser",
       "det_mismo",
       "noun_parte",
-      "noun_grupo"
+      "noun_grupo",
+      "prep_de"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -54912,6 +55357,9 @@
       ],
       "noun_grupo": [
         "grupo"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -54922,12 +55370,13 @@
     "promptJa": "これらの部分は同じシステムの一部です。",
     "answerEs": "Estas partes son del sistema.",
     "acceptedAnswers": [],
-    "explanationJa": "estas = この／これ（este）\npartes = 部分／一部（parte）［女性名詞・la parte］\nson = 〜である（ser・彼ら／あなたたち）\ndel = de + el（〜の／〜から）\nsistema = 仕組み／システム［男性名詞・el sistema］",
+    "explanationJa": "estas = この／これ（este）\npartes = 部分／一部（parte）［女性名詞・la parte］\nson = 〜である（ser・彼ら／あなたたち）\ndel = 〜の／〜から（de）\nsistema = 仕組み／システム［男性名詞・el sistema］",
     "targetItemIds": [
       "intro_ser",
       "det_este",
       "noun_parte",
-      "noun_sistema"
+      "noun_sistema",
+      "prep_de"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -54941,6 +55390,9 @@
       ],
       "noun_sistema": [
         "sistema"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -55458,13 +55910,14 @@
     "promptJa": "特別な（別の）場合は上司に聞きます。",
     "answerEs": "En otro caso pregunto al jefe.",
     "acceptedAnswers": [],
-    "explanationJa": "en = 〜に／〜で\notro = 別の／もう1つの\ncaso = 場合／ケース［男性名詞・el caso］\npregunto = 質問する／聞く（preguntar・私）\nal = a + el（〜へ）\njefe = 上司［男性名詞・el jefe］",
+    "explanationJa": "en = 〜に／〜で\notro = 別の／もう1つの\ncaso = 場合／ケース［男性名詞・el caso］\npregunto = 質問する／聞く（preguntar・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\njefe = 上司［男性名詞・el jefe］",
     "targetItemIds": [
       "prep_en",
       "det_otro",
       "verb_preguntar",
       "noun_jefe",
-      "noun_caso"
+      "noun_caso",
+      "prep_a"
     ],
     "targetWordForms": {
       "prep_en": [
@@ -55481,6 +55934,9 @@
       ],
       "noun_caso": [
         "caso"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -55567,13 +56023,15 @@
     "promptJa": "今月の終わりにお金を受け取ります。",
     "answerEs": "Al fin del mes recibo mi dinero.",
     "acceptedAnswers": [],
-    "explanationJa": "al = a + el（〜へ）\nfin = 終わり／目的［男性名詞・el fin］\ndel = de + el（〜の／〜から）\nmes = 月（期間）［男性名詞・el mes］\nrecibo = 受け取る（recibir・私）\nmi = 私の\ndinero = お金［男性名詞・el dinero］",
+    "explanationJa": "al = 〜へ／〜に（人が目的語のときも a）（a）\nfin = 終わり／目的［男性名詞・el fin］\ndel = 〜の／〜から（de）\nmes = 月（期間）［男性名詞・el mes］\nrecibo = 受け取る（recibir・私）\nmi = 私の\ndinero = お金［男性名詞・el dinero］",
     "targetItemIds": [
       "det_mi",
       "noun_dinero",
       "verb_recibir",
       "noun_mes",
-      "noun_fin"
+      "noun_fin",
+      "prep_a",
+      "prep_de"
     ],
     "targetWordForms": {
       "det_mi": [
@@ -55590,6 +56048,12 @@
       ],
       "noun_fin": [
         "fin"
+      ],
+      "prep_a": [
+        "al"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -55666,13 +56130,14 @@
     "promptJa": "最初はスペイン語が難しいです。",
     "answerEs": "Al principio este idioma es difícil.",
     "acceptedAnswers": [],
-    "explanationJa": "al = a + el（〜へ）\nprincipio = 始まり／最初［男性名詞・el principio］\neste = この／これ\nidioma = 言語［男性名詞・el idioma］\nes = 〜である（ser・彼・彼女）\ndifícil = 難しい\nal principio ＝ 最初は／はじめに",
+    "explanationJa": "al = 〜へ／〜に（人が目的語のときも a）（a）\nprincipio = 始まり／最初［男性名詞・el principio］\neste = この／これ\nidioma = 言語［男性名詞・el idioma］\nes = 〜である（ser・彼・彼女）\ndifícil = 難しい\nal principio ＝ 最初は／はじめに",
     "targetItemIds": [
       "intro_ser",
       "det_este",
       "adj_dificil",
       "noun_idioma",
-      "noun_principio"
+      "noun_principio",
+      "prep_a"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -55689,6 +56154,9 @@
       ],
       "noun_principio": [
         "principio"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -55732,12 +56200,14 @@
     "promptJa": "年の初めに仕事を始めます。",
     "answerEs": "Al principio del año empiezo el trabajo.",
     "acceptedAnswers": [],
-    "explanationJa": "al = a + el（〜へ）\nprincipio = 始まり／最初［男性名詞・el principio］\ndel = de + el（〜の／〜から）\naño = 年［男性名詞・el año］\nempiezo = 始める／始まる（empezar・私）\nel = その（男性名詞の定冠詞）\ntrabajo = 仕事［男性名詞・el trabajo］",
+    "explanationJa": "al = 〜へ／〜に（人が目的語のときも a）（a）\nprincipio = 始まり／最初［男性名詞・el principio］\ndel = 〜の／〜から（de）\naño = 年［男性名詞・el año］\nempiezo = 始める／始まる（empezar・私）\nel = その（男性名詞の定冠詞）\ntrabajo = 仕事［男性名詞・el trabajo］",
     "targetItemIds": [
       "verb_empezar",
       "noun_trabajo",
       "noun_ano",
-      "noun_principio"
+      "noun_principio",
+      "prep_a",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_empezar": [
@@ -55751,6 +56221,12 @@
       ],
       "noun_principio": [
         "principio"
+      ],
+      "prep_a": [
+        "al"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -55790,12 +56266,14 @@
     "acceptedAnswers": [
       "Al principio del trabajo estoy nerviosa."
     ],
-    "explanationJa": "al = a + el（〜へ）\nprincipio = 始まり／最初［男性名詞・el principio］\ndel = de + el（〜の／〜から）\ntrabajo = 仕事［男性名詞・el trabajo］\nestoy = （状態・場所）〜である／〜にいる（estar・私）\nnervioso = 緊張した",
+    "explanationJa": "al = 〜へ／〜に（人が目的語のときも a）（a）\nprincipio = 始まり／最初［男性名詞・el principio］\ndel = 〜の／〜から（de）\ntrabajo = 仕事［男性名詞・el trabajo］\nestoy = （状態・場所）〜である／〜にいる（estar・私）\nnervioso = 緊張した",
     "targetItemIds": [
       "verb_estar",
       "noun_trabajo",
       "adj_nervioso",
-      "noun_principio"
+      "noun_principio",
+      "prep_a",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_estar": [
@@ -55809,6 +56287,12 @@
       ],
       "noun_principio": [
         "principio"
+      ],
+      "prep_a": [
+        "al"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -55953,12 +56437,13 @@
     "promptJa": "サービスのレベルは最高です。",
     "answerEs": "El nivel del servicio es genial.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\nnivel = 水準／レベル［男性名詞・el nivel］\ndel = de + el（〜の／〜から）\nservicio = サービス［男性名詞・el servicio］\nes = 〜である（ser・彼・彼女）\ngenial = すごい／最高な",
+    "explanationJa": "el = その（男性名詞の定冠詞）\nnivel = 水準／レベル［男性名詞・el nivel］\ndel = 〜の／〜から（de）\nservicio = サービス［男性名詞・el servicio］\nes = 〜である（ser・彼・彼女）\ngenial = すごい／最高な",
     "targetItemIds": [
       "intro_ser",
       "adj_genial",
       "noun_nivel",
-      "noun_servicio"
+      "noun_servicio",
+      "prep_de"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -55972,6 +56457,9 @@
       ],
       "noun_servicio": [
         "servicio"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -56081,10 +56569,11 @@
     "acceptedAnswers": [
       "Nosotros seguimos al próximo punto."
     ],
-    "explanationJa": "seguimos = 続ける／進む（seguir・私たち）\nal = a + el（〜へ）\npróximo = 次の／来〜\npunto = 点／要点［男性名詞・el punto］",
+    "explanationJa": "seguimos = 続ける／進む（seguir・私たち）\nal = 〜へ／〜に（人が目的語のときも a）（a）\npróximo = 次の／来〜\npunto = 点／要点［男性名詞・el punto］",
     "targetItemIds": [
       "verb_seguir",
-      "noun_punto"
+      "noun_punto",
+      "prep_a"
     ],
     "targetWordForms": {
       "verb_seguir": [
@@ -56092,6 +56581,9 @@
       ],
       "noun_punto": [
         "punto"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -56285,13 +56777,14 @@
     "acceptedAnswers": [
       "Yo llamo al mismo número otra vez."
     ],
-    "explanationJa": "llamo = 呼ぶ／電話する（llamar・私）\nal = a + el（〜へ）\nmismo = 同じ\nnúmero = 数字／番号［男性名詞・el número］\notra = 別の／もう1つの（otro）\nvez = 回／度［女性名詞・la vez］",
+    "explanationJa": "llamo = 呼ぶ／電話する（llamar・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nmismo = 同じ\nnúmero = 数字／番号［男性名詞・el número］\notra = 別の／もう1つの（otro）\nvez = 回／度［女性名詞・la vez］",
     "targetItemIds": [
       "det_otro",
       "det_mismo",
       "verb_llamar",
       "noun_vez",
-      "noun_numero"
+      "noun_numero",
+      "prep_a"
     ],
     "targetWordForms": {
       "det_otro": [
@@ -56308,6 +56801,9 @@
       ],
       "noun_numero": [
         "número"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -56318,12 +56814,13 @@
     "promptJa": "すごい量の仕事がテーブルにあります。",
     "answerEs": "Hay una gran cantidad de trabajo.",
     "acceptedAnswers": [],
-    "explanationJa": "hay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\ngran = 大きな／偉大な（名詞の前）\ncantidad = 量／数［女性名詞・la cantidad］\nde = 〜の／〜から\ntrabajo = 仕事［男性名詞・el trabajo］",
+    "explanationJa": "hay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\ngran = 大きい（grande）\ncantidad = 量／数［女性名詞・la cantidad］\nde = 〜の／〜から\ntrabajo = 仕事［男性名詞・el trabajo］",
     "targetItemIds": [
       "prep_de",
       "verb_haber",
       "noun_trabajo",
-      "noun_cantidad"
+      "noun_cantidad",
+      "adj_grande"
     ],
     "targetWordForms": {
       "prep_de": [
@@ -56337,6 +56834,9 @@
       ],
       "noun_cantidad": [
         "cantidad"
+      ],
+      "adj_grande": [
+        "gran"
       ]
     }
   },
@@ -56481,13 +56981,14 @@
     "acceptedAnswers": [
       "Yo como la mitad, la otra mitad es para ti."
     ],
-    "explanationJa": "como = 食べる（comer・私）\nla = その（女性名詞の定冠詞）\nmitad = 半分［女性名詞・la mitad］\notra = 別の／もう1つの（otro）\nes = 〜である（ser・彼・彼女）\npara = 〜のために／〜用の\nti = あなた（前置詞の後）",
+    "explanationJa": "como = 食べる（comer・私）\nla = その（女性名詞の定冠詞）\nmitad = 半分［女性名詞・la mitad］\notra = 別の／もう1つの（otro）\nes = 〜である（ser・彼・彼女）\npara = 〜のために／〜用の\nti = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "verb_comer",
       "intro_ser",
       "prep_para",
       "det_otro",
-      "noun_mitad"
+      "noun_mitad",
+      "pron_tu"
     ],
     "targetWordForms": {
       "verb_comer": [
@@ -56504,6 +57005,9 @@
       ],
       "noun_mitad": [
         "mitad"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -56514,12 +57018,13 @@
     "promptJa": "仕事の半分をもう終えました。",
     "answerEs": "Ya termino la mitad del trabajo.",
     "acceptedAnswers": [],
-    "explanationJa": "ya = もう／すでに\ntermino = 終える／終わる（terminar・私）\nla = その（女性名詞の定冠詞）\nmitad = 半分［女性名詞・la mitad］\ndel = de + el（〜の／〜から）\ntrabajo = 仕事［男性名詞・el trabajo］",
+    "explanationJa": "ya = もう／すでに\ntermino = 終える／終わる（terminar・私）\nla = その（女性名詞の定冠詞）\nmitad = 半分［女性名詞・la mitad］\ndel = 〜の／〜から（de）\ntrabajo = 仕事［男性名詞・el trabajo］",
     "targetItemIds": [
       "adv_ya",
       "verb_terminar",
       "noun_trabajo",
-      "noun_mitad"
+      "noun_mitad",
+      "prep_de"
     ],
     "targetWordForms": {
       "adv_ya": [
@@ -56533,6 +57038,9 @@
       ],
       "noun_mitad": [
         "mitad"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -56559,7 +57067,8 @@
         "es de"
       ],
       "prep_de": [
-        "de"
+        "de",
+        "del"
       ],
       "noun_mitad": [
         "mitad"
@@ -57278,13 +57787,14 @@
     "promptJa": "この街の地下鉄の仕組み（システム）はとても便利です。",
     "answerEs": "El sistema del metro es muy fácil.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\nsistema = 仕組み／システム［男性名詞・el sistema］\ndel = de + el（〜の／〜から）\nmetro = 地下鉄［男性名詞・el metro］\nes = 〜である（ser・彼・彼女）\nmuy = とても\nfácil = 簡単な",
+    "explanationJa": "el = その（男性名詞の定冠詞）\nsistema = 仕組み／システム［男性名詞・el sistema］\ndel = 〜の／〜から（de）\nmetro = 地下鉄［男性名詞・el metro］\nes = 〜である（ser・彼・彼女）\nmuy = とても\nfácil = 簡単な",
     "targetItemIds": [
       "intro_ser",
       "adv_muy",
       "adj_facil",
       "noun_metro",
-      "noun_sistema"
+      "noun_sistema",
+      "prep_de"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -57301,6 +57811,9 @@
       ],
       "noun_sistema": [
         "sistema"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -57451,12 +57964,13 @@
     "promptJa": "レストランではとても良いサービスを受けました（あります）。",
     "answerEs": "Este restaurante tiene buen servicio.",
     "acceptedAnswers": [],
-    "explanationJa": "este = この／これ\nrestaurante = レストラン［男性名詞・el restaurante］\ntiene = 持っている（tener・彼・彼女）\nbuen = 良い（男性単数名詞の前）\nservicio = サービス［男性名詞・el servicio］",
+    "explanationJa": "este = この／これ\nrestaurante = レストラン［男性名詞・el restaurante］\ntiene = 持っている（tener・彼・彼女）\nbuen = 良い／おいしい／優しい（bueno）\nservicio = サービス［男性名詞・el servicio］",
     "targetItemIds": [
       "verb_tener",
       "det_este",
       "noun_restaurante",
-      "noun_servicio"
+      "noun_servicio",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -57470,6 +57984,9 @@
       ],
       "noun_servicio": [
         "servicio"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -57509,13 +58026,14 @@
     "promptJa": "お客様へのサービスが何より重要です。",
     "answerEs": "El servicio al cliente es muy importante.",
     "acceptedAnswers": [],
-    "explanationJa": "el = その（男性名詞の定冠詞）\nservicio = サービス［男性名詞・el servicio］\nal = a + el（〜へ）\ncliente = 客［男性名詞・el cliente］\nes = 〜である（ser・彼・彼女）\nmuy = とても\nimportante = 重要な／大切な",
+    "explanationJa": "el = その（男性名詞の定冠詞）\nservicio = サービス［男性名詞・el servicio］\nal = 〜へ／〜に（人が目的語のときも a）（a）\ncliente = 客［男性名詞・el cliente］\nes = 〜である（ser・彼・彼女）\nmuy = とても\nimportante = 重要な／大切な",
     "targetItemIds": [
       "intro_ser",
       "adv_muy",
       "adj_importante",
       "noun_cliente",
-      "noun_servicio"
+      "noun_servicio",
+      "prep_a"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -57532,6 +58050,9 @@
       ],
       "noun_servicio": [
         "servicio"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -57544,13 +58065,14 @@
     "acceptedAnswers": [
       "Yo pido permiso al profesor para salir."
     ],
-    "explanationJa": "pido = 頼む／注文する（pedir・私）\npermiso = 許可［男性名詞・el permiso］\nal = a + el（〜へ）\nprofesor = 先生／教授［男性名詞・el profesor］\npara = 〜のために／〜用の\nsalir = 出る／出かける（salirの原形）",
+    "explanationJa": "pido = 頼む／注文する（pedir・私）\npermiso = 許可［男性名詞・el permiso］\nal = 〜へ／〜に（人が目的語のときも a）（a）\nprofesor = 先生／教授［男性名詞・el profesor］\npara = 〜のために／〜用の\nsalir = 出る／出かける（salirの原形）",
     "targetItemIds": [
       "prep_para",
       "verb_salir",
       "verb_pedir",
       "noun_profesor",
-      "noun_permiso"
+      "noun_permiso",
+      "prep_a"
     ],
     "targetWordForms": {
       "prep_para": [
@@ -57567,6 +58089,9 @@
       ],
       "noun_permiso": [
         "permiso"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   },
@@ -57678,12 +58203,15 @@
     "promptJa": "あなたと働く素晴らしい機会です。",
     "answerEs": "Es una gran oportunidad para trabajar contigo.",
     "acceptedAnswers": [],
-    "explanationJa": "es = 〜である（ser・彼・彼女）\nuna = 1つの（女性名詞）\ngran = 大きな／偉大な（名詞の前）\noportunidad = 機会／チャンス［女性名詞・la oportunidad］\npara = 〜のために／〜用の\ntrabajar = 働く（trabajarの原形）\ncontigo = あなたと一緒に",
+    "explanationJa": "es = 〜である（ser・彼・彼女）\nuna = 1つの（女性名詞）\ngran = 大きい（grande）\noportunidad = 機会／チャンス［女性名詞・la oportunidad］\npara = 〜のために／〜用の\ntrabajar = 働く（trabajarの原形）\ncontigo = 〜と一緒に／〜入りの（con）\ncontigo = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "intro_ser",
       "intro_trabajar",
       "prep_para",
-      "noun_oportunidad"
+      "noun_oportunidad",
+      "adj_grande",
+      "prep_con",
+      "pron_tu"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -57697,6 +58225,15 @@
       ],
       "noun_oportunidad": [
         "oportunidad"
+      ],
+      "adj_grande": [
+        "gran"
+      ],
+      "prep_con": [
+        "contigo"
+      ],
+      "pron_tu": [
+        "contigo"
       ]
     }
   },
@@ -57938,12 +58475,13 @@
     "promptJa": "その家族旅行はとても良い思い出です。",
     "answerEs": "Ese viaje es un buen recuerdo.",
     "acceptedAnswers": [],
-    "explanationJa": "ese = その／それ\nviaje = 旅行［男性名詞・el viaje］\nes = 〜である（ser・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nrecuerdo = 思い出／記憶［男性名詞・el recuerdo］",
+    "explanationJa": "ese = その／それ\nviaje = 旅行［男性名詞・el viaje］\nes = 〜である（ser・彼・彼女）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nrecuerdo = 思い出／記憶［男性名詞・el recuerdo］",
     "targetItemIds": [
       "intro_ser",
       "det_ese",
       "noun_viaje",
-      "noun_recuerdo"
+      "noun_recuerdo",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "intro_ser": [
@@ -57957,6 +58495,9 @@
       ],
       "noun_recuerdo": [
         "recuerdo"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -58070,13 +58611,14 @@
     "promptJa": "写真のおかげで思い出がよみがえります（思い出があります）。",
     "answerEs": "Con estas fotos tengo un buen recuerdo.",
     "acceptedAnswers": [],
-    "explanationJa": "con = 〜と一緒に／〜入りの\nestas = この／これ（este）\nfotos = 写真（foto）［女性名詞・la foto］\ntengo = 持っている（tener・私）\nun = 1つの（男性名詞）\nbuen = 良い（男性単数名詞の前）\nrecuerdo = 思い出／記憶［男性名詞・el recuerdo］",
+    "explanationJa": "con = 〜と一緒に／〜入りの\nestas = この／これ（este）\nfotos = 写真（foto）［女性名詞・la foto］\ntengo = 持っている（tener・私）\nun = 1つの（男性名詞）\nbuen = 良い／おいしい／優しい（bueno）\nrecuerdo = 思い出／記憶［男性名詞・el recuerdo］",
     "targetItemIds": [
       "verb_tener",
       "prep_con",
       "det_este",
       "noun_foto",
-      "noun_recuerdo"
+      "noun_recuerdo",
+      "adj_bueno"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -58093,6 +58635,9 @@
       ],
       "noun_recuerdo": [
         "recuerdo"
+      ],
+      "adj_bueno": [
+        "buen"
       ]
     }
   },
@@ -58626,12 +59171,13 @@
     "promptJa": "子どもたちは大きな犬に恐怖を感じています。",
     "answerEs": "Los niños tienen miedo del perro.",
     "acceptedAnswers": [],
-    "explanationJa": "los = それらの（男性・複数の定冠詞）\nniños = 子ども／男の子（niño）［男性名詞・el niño］\ntienen = 持っている（tener・彼ら／あなたたち）\nmiedo = 恐れ／怖さ［男性名詞・el miedo］\ndel = de + el（〜の／〜から）\nperro = 犬［男性名詞・el perro］",
+    "explanationJa": "los = それらの（男性・複数の定冠詞）\nniños = 子ども／男の子（niño）［男性名詞・el niño］\ntienen = 持っている（tener・彼ら／あなたたち）\nmiedo = 恐れ／怖さ［男性名詞・el miedo］\ndel = 〜の／〜から（de）\nperro = 犬［男性名詞・el perro］",
     "targetItemIds": [
       "verb_tener",
       "noun_perro",
       "noun_nino",
-      "noun_miedo"
+      "noun_miedo",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -58645,6 +59191,9 @@
       ],
       "noun_miedo": [
         "miedo"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -58682,13 +59231,14 @@
     "promptJa": "彼女は未来に対する恐れがありません。",
     "answerEs": "Ella no tiene miedo del futuro.",
     "acceptedAnswers": [],
-    "explanationJa": "ella = 彼女は\nno = いいえ／〜ない（否定）\ntiene = 持っている（tener・彼・彼女）\nmiedo = 恐れ／怖さ［男性名詞・el miedo］\ndel = de + el（〜の／〜から）\nfuturo = 未来［男性名詞・el futuro］",
+    "explanationJa": "ella = 彼女は\nno = いいえ／〜ない（否定）\ntiene = 持っている（tener・彼・彼女）\nmiedo = 恐れ／怖さ［男性名詞・el miedo］\ndel = 〜の／〜から（de）\nfuturo = 未来［男性名詞・el futuro］",
     "targetItemIds": [
       "verb_tener",
       "adv_no",
       "pron_ella",
       "noun_miedo",
-      "noun_futuro"
+      "noun_futuro",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -58705,6 +59255,9 @@
       ],
       "noun_futuro": [
         "futuro"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -59136,11 +59689,12 @@
     "acceptedAnswers": [
       "Yo tengo mucha confianza en ti."
     ],
-    "explanationJa": "tengo = 持っている（tener・私）\nmucha = たくさんの（女性名詞）\nconfianza = 信頼／自信［女性名詞・la confianza］\nen = 〜に／〜で\nti = あなた（前置詞の後）",
+    "explanationJa": "tengo = 持っている（tener・私）\nmucha = たくさんの（女性名詞）\nconfianza = 信頼／自信［女性名詞・la confianza］\nen = 〜に／〜で\nti = あなたは（親しい相手）（tú）",
     "targetItemIds": [
       "verb_tener",
       "prep_en",
-      "noun_confianza"
+      "noun_confianza",
+      "pron_tu"
     ],
     "targetWordForms": {
       "verb_tener": [
@@ -59151,6 +59705,9 @@
       ],
       "noun_confianza": [
         "confianza"
+      ],
+      "pron_tu": [
+        "ti"
       ]
     }
   },
@@ -60364,12 +60921,13 @@
     "promptJa": "大きな意見の違いがあります。",
     "answerEs": "Hay una gran diferencia de opinión.",
     "acceptedAnswers": [],
-    "explanationJa": "hay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\ngran = 大きな／偉大な（名詞の前）\ndiferencia = 違い［女性名詞・la diferencia］\nde = 〜の／〜から\nopinión = 意見［女性名詞・la opinión］",
+    "explanationJa": "hay = （〜が）ある／助動詞（ある（haber））\nuna = 1つの（女性名詞）\ngran = 大きい（grande）\ndiferencia = 違い［女性名詞・la diferencia］\nde = 〜の／〜から\nopinión = 意見［女性名詞・la opinión］",
     "targetItemIds": [
       "prep_de",
       "verb_haber",
       "noun_opinion",
-      "noun_diferencia"
+      "noun_diferencia",
+      "adj_grande"
     ],
     "targetWordForms": {
       "prep_de": [
@@ -60383,6 +60941,9 @@
       ],
       "noun_diferencia": [
         "diferencia"
+      ],
+      "adj_grande": [
+        "gran"
       ]
     }
   },
@@ -60907,10 +61468,11 @@
     "acceptedAnswers": [
       "Yo aprendo mucho del pasado."
     ],
-    "explanationJa": "aprendo = 学ぶ（aprender・私）\nmucho = とても\ndel = de + el（〜の／〜から）\npasado = 過去［男性名詞・el pasado］",
+    "explanationJa": "aprendo = 学ぶ（aprender・私）\nmucho = とても\ndel = 〜の／〜から（de）\npasado = 過去［男性名詞・el pasado］",
     "targetItemIds": [
       "verb_aprender",
-      "noun_pasado"
+      "noun_pasado",
+      "prep_de"
     ],
     "targetWordForms": {
       "verb_aprender": [
@@ -60918,6 +61480,9 @@
       ],
       "noun_pasado": [
         "pasado"
+      ],
+      "prep_de": [
+        "del"
       ]
     }
   },
@@ -60930,12 +61495,13 @@
     "acceptedAnswers": [
       "Yo miro al futuro, no al pasado."
     ],
-    "explanationJa": "miro = 見る／眺める（mirar・私）\nal = a + el（〜へ）\nfuturo = 未来［男性名詞・el futuro］\nno = いいえ／〜ない（否定）\npasado = 過去［男性名詞・el pasado］",
+    "explanationJa": "miro = 見る／眺める（mirar・私）\nal = 〜へ／〜に（人が目的語のときも a）（a）\nfuturo = 未来［男性名詞・el futuro］\nno = いいえ／〜ない（否定）\npasado = 過去［男性名詞・el pasado］",
     "targetItemIds": [
       "adv_no",
       "verb_mirar",
       "noun_futuro",
-      "noun_pasado"
+      "noun_pasado",
+      "prep_a"
     ],
     "targetWordForms": {
       "adv_no": [
@@ -60949,6 +61515,9 @@
       ],
       "noun_pasado": [
         "pasado"
+      ],
+      "prep_a": [
+        "al"
       ]
     }
   }

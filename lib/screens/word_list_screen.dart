@@ -6,9 +6,76 @@ import '../logic/review_level.dart';
 import '../logic/srs_rules.dart';
 import '../models/learning_item.dart';
 import '../models/memory_state.dart';
+import '../models/progress.dart';
 import '../speech/speech_services.dart';
 import '../widgets/gender_text.dart';
 import '../widgets/speech_widgets.dart';
+
+/// 単語一覧画面で絞り込みに使用するカテゴリ。
+enum WordListCategory {
+  all('すべて', 'すべて'),
+  unlearned('未学習', '未学習'),
+  inProgress('学習途中', '学習途中'),
+  readyForReview('初回復習待ち', '初回復習待ち'),
+  shortTerm('短期(1〜4)', '短期定着（段階1〜4）'),
+  midTerm('中期(5〜8)', '中期定着（段階5〜8）'),
+  longTerm('長期(9〜15)', '長期定着（段階9〜15）'),
+  known('覚えてる', '覚えてる'),
+  excluded('出題しない', '出題しない');
+
+  const WordListCategory(this.chipLabel, this.description);
+
+  /// チップ上に表示する短縮ラベル。
+  final String chipLabel;
+
+  /// 絞り込み表示・空表示に使う説明用ラベル。
+  final String description;
+}
+
+/// 単語 [itemId] がカテゴリ [category] に該当するかを判定する（学習状態・SRSデータは変更しない）。
+bool matchesWordListCategory(
+  WordListCategory category,
+  String itemId,
+  Progress progress,
+) {
+  if (category == WordListCategory.all) {
+    return true;
+  }
+  final isExcluded = progress.isExcluded(itemId);
+  if (category == WordListCategory.excluded) {
+    return isExcluded;
+  }
+  if (isExcluded) {
+    return false;
+  }
+  final state = progress.stateFor(itemId);
+  final status = progress.learningStatusOf(itemId);
+  switch (category) {
+    case WordListCategory.all:
+    case WordListCategory.excluded:
+      return true;
+    case WordListCategory.unlearned:
+      return status == WordLearningStatus.unlearned;
+    case WordListCategory.inProgress:
+      return status == WordLearningStatus.inProgress;
+    case WordListCategory.readyForReview:
+      return status == WordLearningStatus.readyForReview;
+    case WordListCategory.shortTerm:
+      return status == WordLearningStatus.inSrs &&
+          SrsRules.tierForStage(state.reviewStage < 0 ? 0 : state.reviewStage) ==
+              RetentionTier.shortTerm;
+    case WordListCategory.midTerm:
+      return status == WordLearningStatus.inSrs &&
+          SrsRules.tierForStage(state.reviewStage < 0 ? 0 : state.reviewStage) ==
+              RetentionTier.midTerm;
+    case WordListCategory.longTerm:
+      return status == WordLearningStatus.inSrs &&
+          SrsRules.tierForStage(state.reviewStage < 0 ? 0 : state.reviewStage) ==
+              RetentionTier.longTerm;
+    case WordListCategory.known:
+      return SrsRules.isMaxed(state);
+  }
+}
 
 /// 単語一覧：各単語の学習状態・定着段階（1〜15）・復習間隔・次回復習目安を表示する。
 /// 従来の習熟度％表示は行わず、単語難易度 Lv.1〜Lv.5 と SRS 定着段階を明確に区別する。
@@ -33,6 +100,17 @@ class _WordListScreenState extends State<WordListScreen> {
 
   bool _saving = false;
   SpeechServices? _speech;
+  WordListCategory _selectedCategory = WordListCategory.all;
+
+  void _selectCategory(WordListCategory category) {
+    setState(() {
+      if (category != WordListCategory.all && _selectedCategory == category) {
+        _selectedCategory = WordListCategory.all;
+      } else {
+        _selectedCategory = category;
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -141,6 +219,7 @@ class _WordListScreenState extends State<WordListScreen> {
     var shortCount = 0;
     var midCount = 0;
     var longCount = 0;
+    var knownCount = 0;
     var excludedCount = 0;
 
     for (final item in content.items) {
@@ -149,6 +228,9 @@ class _WordListScreenState extends State<WordListScreen> {
         continue;
       }
       final state = progress.stateFor(item.itemId);
+      if (SrsRules.isMaxed(state)) {
+        knownCount++;
+      }
       final status = progress.learningStatusOf(item.itemId);
       switch (status) {
         case WordLearningStatus.unlearned:
@@ -172,6 +254,21 @@ class _WordListScreenState extends State<WordListScreen> {
       }
     }
 
+    final totalCount = content.items.length;
+    final filteredByDifficulty = <int, List<LearningItem>>{};
+    var visibleWordCount = 0;
+    for (final difficulty in difficulties) {
+      final matched = [
+        for (final item in byDifficulty[difficulty]!)
+          if (matchesWordListCategory(_selectedCategory, item.itemId, progress))
+            item,
+      ];
+      if (matched.isNotEmpty) {
+        filteredByDifficulty[difficulty] = matched;
+        visibleWordCount += matched.length;
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('単語一覧')),
       body: ListView(
@@ -188,7 +285,7 @@ class _WordListScreenState extends State<WordListScreen> {
                   Text(
                     '学習モードを完了すると「初回復習待ち」になり、定着モードで初めて回答すると段階1（15秒）からSRSが始まります。'
                     '段階5〜8では文章問題、段階9〜15では入力式が必須になります（最高段階15は90日間隔）。'
-                    'もう覚えている単語は「覚えてる」で段階15（90日間隔）にできます。',
+                    'もう覚えている単語は「覚えてる」で段階15（90日間隔）にできます。各マークをタップすると絞り込めます。',
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),
@@ -197,84 +294,153 @@ class _WordListScreenState extends State<WordListScreen> {
                     runSpacing: 8,
                     children: [
                       _StatusChip(
+                        key: const Key('allCount'),
+                        color: theme.colorScheme.primary,
+                        label: 'すべて $totalCount',
+                        selected: _selectedCategory == WordListCategory.all,
+                        onTap: () => _selectCategory(WordListCategory.all),
+                      ),
+                      _StatusChip(
                         key: const Key('unlearnedCount'),
                         color: theme.colorScheme.outline,
                         label: '未学習 $unlearnedCount',
+                        selected:
+                            _selectedCategory == WordListCategory.unlearned,
+                        onTap: () => _selectCategory(WordListCategory.unlearned),
                       ),
-                      if (inProgressCount > 0)
-                        _StatusChip(
-                          key: const Key('inProgressCount'),
-                          color: Colors.blue.shade700,
-                          label: '学習途中 $inProgressCount',
-                        ),
+                      _StatusChip(
+                        key: const Key('inProgressCount'),
+                        color: Colors.blue.shade700,
+                        label: '学習途中 $inProgressCount',
+                        selected:
+                            _selectedCategory == WordListCategory.inProgress,
+                        onTap: () =>
+                            _selectCategory(WordListCategory.inProgress),
+                      ),
                       _StatusChip(
                         key: const Key('readyCount'),
                         color: Colors.teal.shade700,
                         label: '初回復習待ち $readyCount',
+                        selected: _selectedCategory ==
+                            WordListCategory.readyForReview,
+                        onTap: () =>
+                            _selectCategory(WordListCategory.readyForReview),
                       ),
                       _StatusChip(
                         key: const Key('shortTermCount'),
                         color: Colors.orange.shade800,
                         label: '短期(1〜4) $shortCount',
+                        selected:
+                            _selectedCategory == WordListCategory.shortTerm,
+                        onTap: () => _selectCategory(WordListCategory.shortTerm),
                       ),
                       _StatusChip(
                         key: const Key('midTermCount'),
                         color: Colors.amber.shade900,
                         label: '中期(5〜8) $midCount',
+                        selected: _selectedCategory == WordListCategory.midTerm,
+                        onTap: () => _selectCategory(WordListCategory.midTerm),
                       ),
                       _StatusChip(
                         key: const Key('longTermCount'),
                         color: Colors.green.shade700,
                         label: '長期(9〜15) $longCount',
+                        selected:
+                            _selectedCategory == WordListCategory.longTerm,
+                        onTap: () => _selectCategory(WordListCategory.longTerm),
+                      ),
+                      _StatusChip(
+                        key: const Key('knownCount'),
+                        color: Colors.indigo.shade700,
+                        label: '覚えてる $knownCount',
+                        selected: _selectedCategory == WordListCategory.known,
+                        onTap: () => _selectCategory(WordListCategory.known),
                       ),
                       _StatusChip(
                         key: const Key('excludedCount'),
                         color: theme.colorScheme.outline,
                         label: '出題しない $excludedCount',
+                        selected:
+                            _selectedCategory == WordListCategory.excluded,
+                        onTap: () => _selectCategory(WordListCategory.excluded),
                       ),
                     ],
                   ),
+                  if (_selectedCategory != WordListCategory.all) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '絞り込み中：${_selectedCategory.description}（再タップで解除）',
+                      key: const Key('activeCategoryFilterLabel'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
-          for (final difficulty in difficulties) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 20, 4, 4),
-              child: Text(
-                difficulty <= playerLevel
-                    ? '単語難易度 Lv.$difficulty'
-                    : '単語難易度 Lv.$difficulty（プレイヤーLv.$difficultyで解放）',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: difficulty <= playerLevel
-                      ? null
-                      : theme.colorScheme.outline,
+          if (visibleWordCount == 0)
+            Card(
+              key: const Key('emptyFilteredWords'),
+              margin: const EdgeInsets.only(top: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Text(
+                      '「${_selectedCategory.description}」に該当する単語はありません',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      key: const Key('clearCategoryFilterButton'),
+                      onPressed: () => _selectCategory(WordListCategory.all),
+                      child: const Text('絞り込みを解除'),
+                    ),
+                  ],
                 ),
               ),
             ),
-            for (final item in byDifficulty[difficulty]!)
-              _WordTile(
-                key: Key('word_${item.itemId}'),
-                item: item,
-                state: progress.stateFor(item.itemId),
-                status: progress.learningStatusOf(item.itemId),
-                now: now,
-                genderErrors: progress.genderErrorCounts[item.itemId] ?? 0,
-                genderPending:
-                    progress.genderReviewPending.contains(item.itemId),
-                locked: difficulty > playerLevel,
-                excluded: progress.isExcluded(item.itemId),
-                onKnown: _saving ||
-                        progress.isExcluded(item.itemId) ||
-                        SrsRules.isMaxed(progress.stateFor(item.itemId))
-                    ? null
-                    : () => _markKnown(item),
-                onToggleExcluded: _saving
-                    ? null
-                    : () =>
-                        _setExcluded(item, !progress.isExcluded(item.itemId)),
+          for (final difficulty in difficulties)
+            if (filteredByDifficulty.containsKey(difficulty)) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 20, 4, 4),
+                child: Text(
+                  difficulty <= playerLevel
+                      ? '単語難易度 Lv.$difficulty'
+                      : '単語難易度 Lv.$difficulty（プレイヤーLv.$difficultyで解放）',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: difficulty <= playerLevel
+                        ? null
+                        : theme.colorScheme.outline,
+                  ),
+                ),
               ),
-          ],
+              for (final item in filteredByDifficulty[difficulty]!)
+                _WordTile(
+                  key: Key('word_${item.itemId}'),
+                  item: item,
+                  state: progress.stateFor(item.itemId),
+                  status: progress.learningStatusOf(item.itemId),
+                  now: now,
+                  genderErrors: progress.genderErrorCounts[item.itemId] ?? 0,
+                  genderPending:
+                      progress.genderReviewPending.contains(item.itemId),
+                  locked: difficulty > playerLevel,
+                  excluded: progress.isExcluded(item.itemId),
+                  onKnown: _saving ||
+                          progress.isExcluded(item.itemId) ||
+                          SrsRules.isMaxed(progress.stateFor(item.itemId))
+                      ? null
+                      : () => _markKnown(item),
+                  onToggleExcluded: _saving
+                      ? null
+                      : () =>
+                          _setExcluded(item, !progress.isExcluded(item.itemId)),
+                ),
+            ],
         ],
       ),
     );
@@ -313,20 +479,52 @@ class _StatusChip extends StatelessWidget {
     super.key,
     required this.color,
     required this.label,
+    required this.selected,
+    required this.onTap,
   });
 
   final Color color;
   final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(16),
+    final borderRadius = BorderRadius.circular(16);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? color : Colors.transparent,
+        borderRadius: borderRadius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: borderRadius,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              border: Border.all(color: color, width: selected ? 1.5 : 1.0),
+              borderRadius: borderRadius,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  const Icon(Icons.check, size: 14, color: Colors.white),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: selected ? Colors.white : color,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      child: Text(label, style: TextStyle(color: color)),
     );
   }
 }

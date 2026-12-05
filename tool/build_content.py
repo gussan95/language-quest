@@ -676,6 +676,19 @@ VOSOTROS_TOKENS = {
 
 SPANISH_CONSONANT_PLURALS = set()
 
+ARTICLES = {"el", "la", "los", "las", "un", "una", "unos", "unas"}
+
+EXTRA_TARGET_FORMS = {
+    "al": ["prep_a"],
+    "del": ["prep_de"],
+    "buen": ["adj_bueno"],
+    "gran": ["adj_grande"],
+    "ti": ["pron_tu"],
+    "mí": ["pron_yo"],
+    "contigo": ["prep_con", "pron_tu"],
+    "conmigo": ["prep_con", "pron_yo"],
+}
+
 
 def _build_token_indexes():
     noun_toks = set()
@@ -814,6 +827,18 @@ def detect_targets(answer, overrides=None):
                 break
         if found:
             result[item_id] = found
+
+    for i, tok in enumerate(toks):
+        if i in protected_spans:
+            continue
+        mapped_ids = EXTRA_TARGET_FORMS.get(tok)
+        if not mapped_ids:
+            continue
+        for mapped_id in mapped_ids:
+            if mapped_id in {row[0] for row in ITEMS}:
+                forms_list = result.setdefault(mapped_id, [])
+                if tok not in forms_list:
+                    forms_list.append(tok)
 
     if overrides:
         for rid in overrides.get("remove_targets", []):
@@ -1245,9 +1270,25 @@ def main():
         if unknown:
             errors.append(f"説明のない語 {unknown}: {es}")
         errors.extend(check_article_gender(es, targets))
+        es_toks = tokens(es)
+        covered_idx = set()
+        for forms in targets.values():
+            for f in forms:
+                seq = tokens(f)
+                for pos in find_positions(es_toks, seq):
+                    covered_idx.update(range(pos, pos + len(seq)))
+        proper_lower = {p.lower() for p in PROPER_NOUNS}
+        all_tokens_accounted = all(
+            idx in covered_idx or tok in ARTICLES or tok in proper_lower
+            for idx, tok in enumerate(es_toks)
+        )
         questions.append({
             "questionId": qid,
-            "questionType": "word" if len(tokens(es)) <= 2 and len(targets) == 1 else "sentence",
+            "questionType": (
+                "word"
+                if len(es_toks) <= 2 and len(targets) == 1 and all_tokens_accounted
+                else "sentence"
+            ),
             "sentenceLevel": level,
             "promptJa": ja,
             "answerEs": es,
@@ -1293,7 +1334,7 @@ def main():
     unknown = [i for i in NOUNS if i not in nouns]
     bad_articles = [
         (i, NOUNS[i]) for i in NOUNS
-        if NOUNS[i][0] not in ("masculine", "feminine") or NOUNS[i][1] not in ("el", "la")
+        if NOUNS[i][0] not in ("masculine", "feminine") or NOUNS[i][1] not in ("el", "la", "los", "las")
     ]
     if missing or unknown or bad_articles:
         print(f"名詞登録の不備 missing={missing} / unknown={unknown} / bad_articles={bad_articles}")

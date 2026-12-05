@@ -279,7 +279,11 @@ class SessionBuilder {
         ? candidates
             .where((q) =>
                 q.questionType == QuestionType.sentence &&
-                SentenceSelector.isSentenceUnlocked(q, progress))
+                SentenceSelector.isEligibleForRetention(
+                  q,
+                  content: content,
+                  progress: progress,
+                ))
             .toList()
         : const <Question>[];
 
@@ -322,7 +326,12 @@ class SessionBuilder {
         .wordQuestionsFor(anchor)
         .where((q) =>
             !usedQuestions.contains(q.questionId) &&
-            LevelRules.isEligible(content, progress, q, playerLevel))
+            LevelRules.isEligible(content, progress, q, playerLevel) &&
+            SentenceSelector.isEligibleForRetention(
+              q,
+              content: content,
+              progress: progress,
+            ))
         .toList();
 
     final item = content.itemById(anchor);
@@ -534,10 +543,22 @@ class SessionBuilder {
     String itemId,
     int playerLevel,
   ) {
-    return content.questionsFor(itemId).any(
-            (q) => LevelRules.isEligible(content, progress, q, playerLevel)) ||
-        content.wordQuestionsFor(itemId).any(
-            (q) => LevelRules.isEligible(content, progress, q, playerLevel));
+    return content.questionsFor(itemId).any((q) =>
+            LevelRules.isEligible(content, progress, q, playerLevel) &&
+            (q.questionType == QuestionType.sentence
+                ? SentenceSelector.analyzeQuestion(q, content).isComplete
+                : SentenceSelector.isEligibleForRetention(
+                    q,
+                    content: content,
+                    progress: progress,
+                  ))) ||
+        content.wordQuestionsFor(itemId).any((q) =>
+            LevelRules.isEligible(content, progress, q, playerLevel) &&
+            SentenceSelector.isEligibleForRetention(
+              q,
+              content: content,
+              progress: progress,
+            ));
   }
 
   static bool _reviewable(

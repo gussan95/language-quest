@@ -64,16 +64,24 @@ void main() {
       gender: NounGender.feminine,
       article: 'la',
     );
+    const prepEn = LearningItem(
+      itemId: 'prep_en',
+      type: 'preposition',
+      word: 'en',
+      meaningJa: '〜に／〜で',
+      forms: ['en'],
+    );
 
     const sMaria = Question(
       questionId: 's_maria',
       promptJa: 'マリアは家で水を飲みます。',
       answerEs: 'María bebe agua en la casa.',
       explanationJa: 'María は固有名詞（学習対象外）',
-      targetItemIds: ['verb_beber', 'noun_agua', 'noun_casa'],
+      targetItemIds: ['verb_beber', 'noun_agua', 'prep_en', 'noun_casa'],
       targetWordForms: {
         'verb_beber': ['bebe'],
         'noun_agua': ['agua'],
+        'prep_en': ['en'],
         'noun_casa': ['casa'],
       },
       sentenceLevel: 1,
@@ -94,7 +102,7 @@ void main() {
     );
 
     return ContentRepository(
-      items: const [querer, beber, comer, agua, casa],
+      items: const [querer, beber, comer, agua, casa, prepEn],
       questions: const [sMaria, sQuieroAgua],
     );
   }
@@ -193,6 +201,8 @@ void main() {
     final partialStates = {
       'verb_beber': learnedState('verb_beber', stage: 4, nextReviewAt: now),
       'noun_agua': learnedState('noun_agua', stage: 5, nextReviewAt: now),
+      'prep_en': learnedState('prep_en',
+          stage: 5, nextReviewAt: now.add(const Duration(days: 1))),
       'noun_casa': learnedState('noun_casa',
           stage: 3, nextReviewAt: now.add(const Duration(days: 1))),
       'verb_querer': learnedState('verb_querer',
@@ -211,7 +221,8 @@ void main() {
     expect(beberEntry.question.questionType, QuestionType.word);
     expect(
         SentenceSelector.isSentenceUnlocked(
-            content.questions.first, Progress(states: partialStates)),
+            content.questions.first, Progress(states: partialStates),
+            content: content),
         isFalse);
 
     // 5. 全対象単語（verb_beber, noun_agua, noun_casa）が段階5以上なら、固有名詞 María 等を含んでいても出題される
@@ -240,6 +251,8 @@ void main() {
       'verb_beber': learnedState('verb_beber',
           stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
       'verb_comer': learnedState('verb_comer',
+          stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+      'prep_en': learnedState('prep_en',
           stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
       'noun_casa': learnedState('noun_casa',
           stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
@@ -381,6 +394,8 @@ void main() {
       InMemoryProgressStore(Progress(states: {
         'verb_beber': learnedState('verb_beber', stage: 4, nextReviewAt: now),
         'noun_agua': learnedState('noun_agua', stage: 4, nextReviewAt: now),
+        'prep_en': learnedState('prep_en',
+            stage: 4, nextReviewAt: now.add(const Duration(days: 5))),
         'noun_casa': learnedState('noun_casa', stage: 4, nextReviewAt: now),
         'verb_querer': learnedState('verb_querer',
             stage: 6, nextReviewAt: now.add(const Duration(days: 5))),

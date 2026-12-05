@@ -184,15 +184,20 @@ void main() {
   group('冠詞の誤りの判定', () {
     test('冠詞の誤りも、ほかの誤答と同じく復習レベルを1段階だけ下げる', () async {
       final content = ContentRepository(
-        items: [item('gustar'), nounItem('leche', leche)],
+        items: [
+          item('me'),
+          item('gustar', forms: ['gusta']),
+          nounItem('leche', leche),
+        ],
         questions: [
           const Question(
             questionId: 'q',
             promptJa: 'p',
             answerEs: 'Me gusta la leche.',
             explanationJa: '',
-            targetItemIds: ['gustar', 'leche'],
+            targetItemIds: ['me', 'gustar', 'leche'],
             targetWordForms: {
+              'me': ['me'],
               'gustar': ['gusta'],
               'leche': ['leche'],
             },
@@ -203,6 +208,8 @@ void main() {
       final service = await ProgressService.load(
         InMemoryProgressStore(Progress(states: {
           // どちらも 1日 の段階で、復習期限が来ている
+          'me': learnedState('me',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 1))),
           'gustar': learnedState('gustar', stage: 5, nextReviewAt: now),
           'leche': learnedState('leche', stage: 5, nextReviewAt: now),
         })),
@@ -284,7 +291,8 @@ void main() {
     test('冠詞の誤りは記録され、その名詞が即復習の先頭になる', () async {
       final content = ContentRepository(
         items: [
-          item('gustar'),
+          item('me'),
+          item('gustar', forms: ['gusta']),
           nounItem('leche', leche),
           item('x'),
         ],
@@ -294,8 +302,9 @@ void main() {
             promptJa: 'p',
             answerEs: 'Me gusta la leche.',
             explanationJa: '',
-            targetItemIds: ['gustar', 'leche'],
+            targetItemIds: ['me', 'gustar', 'leche'],
             targetWordForms: {
+              'me': ['me'],
               'gustar': ['gusta'],
               'leche': ['leche'],
             },
@@ -306,9 +315,11 @@ void main() {
       final now = DateTime.utc(2026, 1, 1, 12);
       final clock = FakeClock(now);
       final store = InMemoryProgressStore(Progress(states: {
-        // x は先に復習期限が来ている。gustar と leche は文章解放済み（stage 4）。
+        // x は先に復習期限が来ている。me / gustar と leche は文章解放済み（stage 4）。
         'x': learnedState('x',
             stage: 2, nextReviewAt: now.subtract(const Duration(hours: 1))),
+        'me': learnedState('me',
+            stage: 4, nextReviewAt: now.add(const Duration(days: 1))),
         'gustar': learnedState('gustar', stage: 4, nextReviewAt: now),
         'leche': learnedState('leche', stage: 4, nextReviewAt: now),
       }));
@@ -366,15 +377,20 @@ void main() {
 
     test('判定を正解に修正した場合は冠詞の誤りとして記録しない', () async {
       final content = ContentRepository(
-        items: [item('gustar'), nounItem('leche', leche)],
+        items: [
+          item('me'),
+          item('gustar', forms: ['gusta']),
+          nounItem('leche', leche),
+        ],
         questions: [
           const Question(
             questionId: 'q',
             promptJa: 'p',
             answerEs: 'Me gusta la leche.',
             explanationJa: '',
-            targetItemIds: ['gustar', 'leche'],
+            targetItemIds: ['me', 'gustar', 'leche'],
             targetWordForms: {
+              'me': ['me'],
               'gustar': ['gusta'],
               'leche': ['leche'],
             },
@@ -384,6 +400,8 @@ void main() {
       final now = DateTime.utc(2026, 1, 1, 12);
       final service = await ProgressService.load(
         InMemoryProgressStore(Progress(states: {
+          'me': learnedState('me',
+              stage: 4, nextReviewAt: now.add(const Duration(days: 1))),
           'gustar': learnedState('gustar', stage: 3, nextReviewAt: now),
           'leche': learnedState('leche', stage: 3, nextReviewAt: now),
         })),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../logic/sentence_selector.dart';
 import '../models/learning_item.dart';
 import '../models/noun_gender.dart';
 import '../models/question.dart';
@@ -69,7 +70,8 @@ class ContentRepository {
       final registered = questionsFor(item.itemId)
           .where((q) =>
               q.questionType == QuestionType.word &&
-              q.targetItemIds.length == 1)
+              q.targetItemIds.length == 1 &&
+              SentenceSelector.analyzeQuestion(q, this).isComplete)
           .toList();
       final hasEligibleAtOwnLevel =
           registered.any((q) => q.sentenceLevel <= item.difficultyLevel);

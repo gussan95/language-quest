@@ -336,7 +336,7 @@ NOUNS_LV2 = {
     "noun_momento": ("masculine", "el"),
     "noun_noche": ("feminine", "la"),
     "noun_cumpleanos": ("masculine", "el"),
-    "noun_vacaciones": ("feminine", "la"),
+    "noun_vacaciones": ("feminine", "las"),
     "noun_plan": ("masculine", "el"),
     "noun_cita": ("feminine", "la"),
     "noun_cosa": ("feminine", "la"),
