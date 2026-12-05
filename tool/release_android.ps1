@@ -358,23 +358,50 @@ try {
     # 5. GitHub Release 作成 & 6. APK アップロード
     $tag = "v$semVer+$buildNum"
     $title = "Language Quest v$semVer+$buildNum"
-    if ([string]::IsNullOrWhiteSpace($Notes)) {
+    $hasCustomNotes = -not [string]::IsNullOrWhiteSpace($Notes)
+    if (-not $hasCustomNotes) {
         $Notes = "Language Quest Android リリース版（v$semVer+$buildNum）"
     }
 
     $ghPath = Resolve-GhPath
     if ($ghPath) {
-        Write-Host "=== [5/7] GitHub CLI 認証確認 & Release 作成 ($tag) ===" -ForegroundColor Cyan
+        Write-Host "=== [5/7] GitHub CLI 認証確認 & Release 作成・更新 ($tag) ===" -ForegroundColor Cyan
         Invoke-External -FilePath $ghPath -Arguments @("auth", "status") -FailureMessage "gh CLI で GitHub にログインされていません。'gh auth login' を実行してください"
 
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        try {
+            $null = & $ghPath release view $tag --repo $Repo --json tagName 2>$null
+            $releaseExists = ($LASTEXITCODE -eq 0)
+        } finally {
+            $ErrorActionPreference = $prevPref
+        }
+
         Write-Host "=== [6/7] APK アセットアップロード ($destApk) ===" -ForegroundColor Cyan
-        Invoke-External -FilePath $ghPath -Arguments @(
-            "release", "create", $tag, $destApk,
-            "--repo", $Repo,
-            "--title", $title,
-            "--notes", $Notes,
-            "--target", "main"
-        ) -FailureMessage "gh release create に失敗しました"
+        if ($releaseExists) {
+            Write-Host "既存リリース ($tag) が見つかりました。最新 APK でアセットを更新します。"
+            if ($hasCustomNotes) {
+                Invoke-External -FilePath $ghPath -Arguments @(
+                    "release", "edit", $tag,
+                    "--repo", $Repo,
+                    "--title", $title,
+                    "--notes", $Notes
+                ) -FailureMessage "gh release edit に失敗しました"
+            }
+            Invoke-External -FilePath $ghPath -Arguments @(
+                "release", "upload", $tag, $destApk,
+                "--repo", $Repo,
+                "--clobber"
+            ) -FailureMessage "gh release upload に失敗しました"
+        } else {
+            Invoke-External -FilePath $ghPath -Arguments @(
+                "release", "create", $tag, $destApk,
+                "--repo", $Repo,
+                "--title", $title,
+                "--notes", $Notes,
+                "--target", "main"
+            ) -FailureMessage "gh release create に失敗しました"
+        }
     } else {
         if ([string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
             throw @"
