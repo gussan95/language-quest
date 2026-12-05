@@ -1,30 +1,33 @@
 ﻿<#
 .SYNOPSIS
-Language Quest のバージョン更新・検証・ビルド・Git Push・GitHub Release 公開を自動実行します。
+Language Quest のバージョン更新・検証・ビルド・Git Push・GitHub Release 公開・整合性検証を一貫自動実行します。
 
 .DESCRIPTION
 以下の順序でリリース作業を自動化します：
-1. pubspec.yaml のバージョン番号とビルド番号を更新（-NoBump で抑止可）
+1. pubspec.yaml（および app_update_service.dart の既定バージョン）を更新（-NoBump で抑止可）
 2. 静的解析（flutter analyze）・自動テスト（flutter test）（-SkipChecks で抑止可）
-3. 最新バージョン番号で Release APK をビルドし、aapt2 で APK 内部のバージョン一致を検証
+3. Web・Android リリースビルドを実施し、aapt2 で APK 内部の applicationId / バージョン一致を検証
 4. GitHub（main ブランチ）へコミット・Push（-SkipGit で抑止可）
-5. アプリ内部バージョンと一致するタグ（vX.Y.Z+N）で GitHub Release を作成
-6. 最新 APK（LanguageQuest.apk）を Release アセットへ登録（-SkipUpload で抑止可）
+5. GitHub CLI（gh）認証確認後、アプリ内部バージョンと一致するタグ（vX.Y.Z+N）で GitHub Release を作成
+6. 最新 APK（LanguageQuest.apk）を Release アセットへアップロード（-SkipUpload で抑止可）
+7. 公開された GitHub Release とローカル APK のタグ・サイズ・SHA-256 ダイジェスト一致を検証
 
 .EXAMPLE
-.\tool\release_android.ps1 -Repo "gussan95/language-quest"
+.\tool\release_android.ps1 -Repo "gussan95/language-quest" -Notes "新機能と不具合修正"
 .EXAMPLE
-.\tool\release_android.ps1 -Repo "gussan95/language-quest" -Version "1.0.2" -Notes "不具合修正"
+.\tool\release_android.ps1 -Version "1.0.3" -BuildNumber 5 -Notes "機能改善"
 #>
 param(
     [string]$Repo = "",
     [string]$Notes = "",
+    [string]$CommitMessage = "",
     [ValidateSet("patch", "minor", "major", "build")]
     [string]$Bump = "patch",
     [string]$Version = "",
     [int]$BuildNumber = 0,
     [switch]$NoBump,
     [switch]$SkipChecks,
+    [switch]$SkipWebBuild,
     [switch]$SkipBuild,
     [switch]$SkipGit,
     [switch]$SkipUpload
@@ -56,6 +59,26 @@ function Invoke-External {
         }
         throw "$FailureMessage（終了コード: $code）"
     }
+}
+
+function Resolve-GhPath {
+    $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+    if ($ghCmd) {
+        return $ghCmd.Source
+    }
+    $candidates = @("C:\Program Files\GitHub CLI\gh.exe")
+    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        $candidates += (Join-Path $env:LOCALAPPDATA "Programs\GitHub CLI\gh.exe")
+    }
+    if (-not [string]::IsNullOrWhiteSpace(${env:ProgramFiles(x86)})) {
+        $candidates += (Join-Path ${env:ProgramFiles(x86)} "GitHub CLI\gh.exe")
+    }
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) {
+            return $candidate
+        }
+    }
+    return $null
 }
 
 function Resolve-GitHubRepo {
@@ -131,32 +154,35 @@ function Resolve-Aapt2Path {
     return $null
 }
 
-function Get-GitHubTokenFromCredentialManager {
-    if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
-        return $env:GITHUB_TOKEN.Trim()
-    }
-    $gitCmd = Get-Command git -ErrorAction SilentlyContinue
-    if (-not $gitCmd) {
-        return $null
-    }
+function Update-AppUpdateServiceDefaultVersion {
+    param(
+        [Parameter(Mandatory = $true)][string]$RootDir,
+        [Parameter(Mandatory = $true)][int]$Major,
+        [Parameter(Mandatory = $true)][int]$Minor,
+        [Parameter(Mandatory = $true)][int]$Patch,
+        [Parameter(Mandatory = $true)][int]$BuildNum
+    )
 
-    $prevPref = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try {
-        $lines = "protocol=https`nhost=github.com`n`n" | & $gitCmd.Source -c credential.interactive=never credential fill 2>$null
-        $code = $LASTEXITCODE
-    } finally {
-        $ErrorActionPreference = $prevPref
+    $servicePath = Join-Path $RootDir "lib\update\app_update_service.dart"
+    if (-not (Test-Path $servicePath)) {
+        return
     }
-    if ($code -ne 0 -or -not $lines) {
-        return $null
+    $content = [System.IO.File]::ReadAllText($servicePath, [System.Text.Encoding]::UTF8)
+    $verStr = "$Major.$Minor.$Patch+$BuildNum"
+    $updated = [regex]::Replace(
+        $content,
+        "(defaultAppVersion\s*=\s*String\.fromEnvironment\(\s*'APP_VERSION',\s*defaultValue:\s*')[^']+(')",
+        "`${1}$verStr`${2}"
+    )
+    $updated = [regex]::Replace(
+        $updated,
+        "const AppVersion\(major:\s*\d+,\s*minor:\s*\d+,\s*patch:\s*\d+,\s*buildNumber:\s*\d+\)",
+        "const AppVersion(major: $Major, minor: $Minor, patch: $Patch, buildNumber: $BuildNum)"
+    )
+    if ($updated -ne $content) {
+        [System.IO.File]::WriteAllText($servicePath, $updated, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "app_update_service.dart の既定バージョンを同期しました: $verStr"
     }
-    foreach ($line in $lines) {
-        if ($line -match "^password=(.+)$") {
-            return $Matches[1].Trim()
-        }
-    }
-    return $null
 }
 
 try {
@@ -170,8 +196,8 @@ try {
         Set-Content -Path (Join-Path $ProjectRoot ".update_repo") -Value $Repo -Encoding UTF8
     }
 
-    # 1. pubspec.yaml のバージョン番号とビルド番号を更新
-    Write-Host "=== [1/6] バージョン番号の確認・更新 ===" -ForegroundColor Cyan
+    # 1. pubspec.yaml（および app_update_service.dart）のバージョン番号とビルド番号を更新
+    Write-Host "=== [1/7] バージョン番号・ビルド番号の確認・更新 ===" -ForegroundColor Cyan
     $pubspecRaw = Get-Content -Path $PubspecPath -Raw -Encoding UTF8
     if ($pubspecRaw -notmatch "(?m)^version:\s*(\d+)\.(\d+)\.(\d+)\+(\d+)\s*$") {
         throw "pubspec.yaml の version 行（X.Y.Z+N）を解析できませんでした。"
@@ -206,6 +232,7 @@ try {
         $newVersionLine = "version: $semVer+$buildNum"
         $pubspecRaw = [regex]::Replace($pubspecRaw, "(?m)^version:\s*\d+\.\d+\.\d+\+\d+\s*$", $newVersionLine)
         [System.IO.File]::WriteAllText($PubspecPath, $pubspecRaw, (New-Object System.Text.UTF8Encoding($false)))
+        Update-AppUpdateServiceDefaultVersion -RootDir $ProjectRoot -Major $major -Minor $minor -Patch $patch -BuildNum $buildNum
         Write-Host "pubspec.yaml を更新しました: v$semVer+$buildNum"
     } else {
         $semVer = "$major.$minor.$patch"
@@ -219,7 +246,7 @@ try {
     }
 
     # 2. 静的解析・自動テスト
-    Write-Host "=== [2/6] 静的解析・自動テスト ===" -ForegroundColor Cyan
+    Write-Host "=== [2/7] 静的解析・自動テスト ===" -ForegroundColor Cyan
     if (-not $SkipChecks) {
         Invoke-External -FilePath $flutterBat -Arguments @("pub", "get") -FailureMessage "flutter pub get が失敗しました"
         Invoke-External -FilePath $flutterBat -Arguments @("analyze") -FailureMessage "flutter analyze が失敗しました"
@@ -228,8 +255,19 @@ try {
         Write-Host "SkipChecks 指定のため静的解析・テストをスキップしました。"
     }
 
-    # 3. 最新バージョン番号で APK をビルド＆内部バージョン検証
-    Write-Host "=== [3/6] Release APK ビルド・バージョン検証 ===" -ForegroundColor Cyan
+    # 3. Web・Android リリースビルド＆APK 内部バージョン検証
+    Write-Host "=== [3/7] Web・Android リリースビルド・APK 検証 ===" -ForegroundColor Cyan
+    if (-not $SkipWebBuild) {
+        $webArgs = @(
+            "build", "web", "--release",
+            "--dart-define=APP_VERSION=$semVer+$buildNum"
+        )
+        Invoke-External -FilePath $flutterBat -Arguments $webArgs -FailureMessage "flutter build web --release が失敗しました"
+        Write-Host "Web リリースビルドが完了しました (build\web)。"
+    } else {
+        Write-Host "SkipWebBuild 指定のため Web ビルドをスキップしました。"
+    }
+
     $builtApk = Join-Path $ProjectRoot "build\app\outputs\flutter-apk\app-release.apk"
     $destApk = Join-Path $ProjectRoot "LanguageQuest.apk"
     if (-not $SkipBuild) {
@@ -254,6 +292,7 @@ try {
         }
     }
     $apkInfo = Get-Item $destApk
+    $localSha256 = (Get-FileHash -Path $destApk -Algorithm SHA256).Hash.ToLower()
 
     $aapt2Path = Resolve-Aapt2Path -RootDir $ProjectRoot
     if (-not $aapt2Path) {
@@ -277,10 +316,10 @@ try {
     if ($apkVersionName -ne $semVer -or $apkVersionCode -ne $buildNum) {
         throw "APK 内部バージョン (${apkVersionName}+${apkVersionCode}) が pubspec.yaml (${semVer}+${buildNum}) と一致しません。"
     }
-    Write-Host "LanguageQuest.apk を更新・検証しました: $apkAppId v$apkVersionName+$apkVersionCode ($($apkInfo.Length) bytes)"
+    Write-Host "LanguageQuest.apk 検証 OK: $apkAppId v$apkVersionName+$apkVersionCode ($($apkInfo.Length) bytes / sha256:$localSha256)"
 
     # 4. GitHub へコミット・Push
-    Write-Host "=== [4/6] Git コミット・Push ===" -ForegroundColor Cyan
+    Write-Host "=== [4/7] Git コミット・Push ===" -ForegroundColor Cyan
     if (-not $SkipGit) {
         $gitCmd = Get-Command git -ErrorAction SilentlyContinue
         if (-not $gitCmd) {
@@ -296,7 +335,8 @@ try {
         }
         & $gitCmd.Source diff --cached --quiet
         if ($LASTEXITCODE -ne 0) {
-            Invoke-External -FilePath $gitCmd.Source -Arguments @("commit", "-m", "Release v$semVer+$buildNum") -FailureMessage "git commit に失敗しました"
+            $msg = if ([string]::IsNullOrWhiteSpace($CommitMessage)) { "Release v$semVer+$buildNum" } else { $CommitMessage.Trim() }
+            Invoke-External -FilePath $gitCmd.Source -Arguments @("commit", "-m", $msg) -FailureMessage "git commit に失敗しました"
         } else {
             Write-Host "コミット対象の変更はありませんでした。"
         }
@@ -307,7 +347,7 @@ try {
     }
 
     if ($SkipUpload) {
-        Write-Host "SkipUpload 指定のため GitHub Release 作成をスキップしました。"
+        Write-Host "SkipUpload 指定のため GitHub Release 作成・整合性確認をスキップしました。"
         exit 0
     }
 
@@ -315,67 +355,114 @@ try {
         throw "GitHub リポジトリが未指定のため Release を作成できません。-Repo `"ユーザー名/リポジトリ名`" を指定してください。"
     }
 
-    # 5. アプリ内部のバージョンと一致するタグで GitHub Release を作成
-    # 6. 最新 APK を Release へ登録
+    # 5. GitHub Release 作成 & 6. APK アップロード
     $tag = "v$semVer+$buildNum"
     $title = "Language Quest v$semVer+$buildNum"
     if ([string]::IsNullOrWhiteSpace($Notes)) {
         $Notes = "Language Quest Android リリース版（v$semVer+$buildNum）"
     }
 
-    Write-Host "=== [5/6] GitHub Release 作成 ($tag) ===" -ForegroundColor Cyan
-    $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
-    if ($ghCmd) {
-        & $ghCmd.Source release create $tag $destApk --repo $Repo --title $title --notes $Notes --target main
-        if ($LASTEXITCODE -ne 0) {
-            throw "gh release create に失敗しました。"
-        }
-        Write-Host "=== [6/6] APK 登録完了 ===" -ForegroundColor Green
-        Write-Host "リリースを公開しました: https://github.com/$Repo/releases/tag/$tag" -ForegroundColor Green
-        exit 0
-    }
+    $ghPath = Resolve-GhPath
+    if ($ghPath) {
+        Write-Host "=== [5/7] GitHub CLI 認証確認 & Release 作成 ($tag) ===" -ForegroundColor Cyan
+        Invoke-External -FilePath $ghPath -Arguments @("auth", "status") -FailureMessage "gh CLI で GitHub にログインされていません。'gh auth login' を実行してください"
 
-    $token = Get-GitHubTokenFromCredentialManager
-    if ([string]::IsNullOrWhiteSpace($token)) {
-        throw @"
-GitHub 認証情報が見つかりませんでした（gh CLI・GITHUB_TOKEN・Git Credential Manager のいずれも未設定です）。
-'gh auth login' を実行するか環境変数 GITHUB_TOKEN を設定したうえで再実行してください。
+        Write-Host "=== [6/7] APK アセットアップロード ($destApk) ===" -ForegroundColor Cyan
+        Invoke-External -FilePath $ghPath -Arguments @(
+            "release", "create", $tag, $destApk,
+            "--repo", $Repo,
+            "--title", $title,
+            "--notes", $Notes,
+            "--target", "main"
+        ) -FailureMessage "gh release create に失敗しました"
+    } else {
+        if ([string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
+            throw @"
+GitHub CLI (gh) が見つからず、環境変数 GITHUB_TOKEN も未設定です。
+GitHub CLI をインストールして 'gh auth login' を実行したうえで再実行してください。
 "@
+        }
+        Write-Host "=== [5/7] GITHUB_TOKEN を使用して GitHub Release 作成 ($tag) ===" -ForegroundColor Cyan
+        $headers = @{
+            "Authorization"        = "Bearer $($env:GITHUB_TOKEN.Trim())"
+            "Accept"               = "application/vnd.github+json"
+            "User-Agent"           = "LanguageQuest-ReleaseScript"
+            "X-GitHub-Api-Version" = "2022-11-28"
+        }
+        $payload = @{
+            tag_name         = $tag
+            target_commitish = "main"
+            name             = $title
+            body             = $Notes
+            draft            = $false
+            prerelease       = $false
+        } | ConvertTo-Json
+
+        $releaseRes = Invoke-RestMethod -Method Post `
+            -Uri "https://api.github.com/repos/$Repo/releases" `
+            -Headers $headers `
+            -ContentType "application/json; charset=utf-8" `
+            -Body ([System.Text.Encoding]::UTF8.GetBytes($payload))
+
+        Write-Host "=== [6/7] 最新 APK を Release へアップロード ===" -ForegroundColor Cyan
+        $uploadBase = ($releaseRes.upload_url -replace "\{\?name,label\}$", "")
+        $uploadUri = "${uploadBase}?name=LanguageQuest.apk"
+        $apkBytes = [System.IO.File]::ReadAllBytes($destApk)
+        $null = Invoke-RestMethod -Method Post `
+            -Uri $uploadUri `
+            -Headers $headers `
+            -ContentType "application/vnd.android.package-archive" `
+            -Body $apkBytes
     }
 
-    $headers = @{
-        "Authorization"        = "Bearer $token"
-        "Accept"               = "application/vnd.github+json"
-        "User-Agent"           = "LanguageQuest-ReleaseScript"
-        "X-GitHub-Api-Version" = "2022-11-28"
+    # 7. 公開されたバージョンと APK の整合性確認
+    Write-Host "=== [7/7] 公開済みリリースと APK の整合性確認 ===" -ForegroundColor Cyan
+    if ($ghPath) {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        try {
+            $latestJson = & $ghPath api "repos/$Repo/releases/latest"
+            $apiCode = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $prevPref
+        }
+        if ($apiCode -ne 0 -or -not $latestJson) {
+            throw "公開後の最新リリース取得（gh api repos/$Repo/releases/latest）に失敗しました。"
+        }
+        $latestRelease = ($latestJson -join "`n") | ConvertFrom-Json
+    } else {
+        $latestRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" `
+            -Headers @{
+                "Accept"               = "application/vnd.github+json"
+                "User-Agent"           = "LanguageQuest-ReleaseScript"
+                "Cache-Control"        = "no-cache"
+                "X-GitHub-Api-Version" = "2022-11-28"
+            }
     }
-    $payload = @{
-        tag_name         = $tag
-        target_commitish = "main"
-        name             = $title
-        body             = $Notes
-        draft            = $false
-        prerelease       = $false
-    } | ConvertTo-Json
 
-    $releaseRes = Invoke-RestMethod -Method Post `
-        -Uri "https://api.github.com/repos/$Repo/releases" `
-        -Headers $headers `
-        -ContentType "application/json; charset=utf-8" `
-        -Body ([System.Text.Encoding]::UTF8.GetBytes($payload))
+    if ($latestRelease.tag_name -ne $tag) {
+        throw "公開済み最新タグ（$($latestRelease.tag_name)）が期待値（$tag）と一致しません。"
+    }
+    $apkAsset = $latestRelease.assets | Where-Object { $_.name -eq "LanguageQuest.apk" } | Select-Object -First 1
+    if (-not $apkAsset) {
+        throw "公開済みリリース（$tag）に LanguageQuest.apk アセットが見つかりません。"
+    }
+    if ([int64]$apkAsset.size -ne [int64]$apkInfo.Length) {
+        throw "APK サイズ不一致: GitHub=$($apkAsset.size) bytes / ローカル=$($apkInfo.Length) bytes"
+    }
+    if ($apkAsset.browser_download_url -notmatch "^https://.*\.apk$") {
+        throw "不正な APK ダウンロード URL: $($apkAsset.browser_download_url)"
+    }
+    if (-not [string]::IsNullOrWhiteSpace($apkAsset.digest)) {
+        $expectedDigest = "sha256:$localSha256"
+        if ($apkAsset.digest.ToLower() -ne $expectedDigest) {
+            throw "APK SHA-256 不一致: GitHub=$($apkAsset.digest) / ローカル=$expectedDigest"
+        }
+    }
 
-    Write-Host "=== [6/6] 最新 APK を Release へ登録 ===" -ForegroundColor Cyan
-    $uploadBase = ($releaseRes.upload_url -replace "\{\?name,label\}$", "")
-    $uploadUri = "${uploadBase}?name=LanguageQuest.apk"
-    $apkBytes = [System.IO.File]::ReadAllBytes($destApk)
-    $assetRes = Invoke-RestMethod -Method Post `
-        -Uri $uploadUri `
-        -Headers $headers `
-        -ContentType "application/vnd.android.package-archive" `
-        -Body $apkBytes
-
-    Write-Host "リリースを公開しました: $($releaseRes.html_url)" -ForegroundColor Green
-    Write-Host "APK URL: $($assetRes.browser_download_url)"
+    Write-Host "整合性検証 OK: tag=$($latestRelease.tag_name), size=$($apkAsset.size) bytes, digest=sha256:$localSha256" -ForegroundColor Green
+    Write-Host "リリース URL: $($latestRelease.html_url)" -ForegroundColor Green
+    Write-Host "APK URL: $($apkAsset.browser_download_url)"
 }
 finally {
     Pop-Location
