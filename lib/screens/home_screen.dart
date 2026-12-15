@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../backup/backup_file_service.dart';
 import '../data/content_repository.dart';
+import '../data/reminder_settings_store.dart';
 import '../data/study_settings_store.dart';
 import '../logic/choice_question_builder.dart';
 import '../logic/level_rules.dart';
@@ -15,9 +16,12 @@ import '../logic/session_builder.dart';
 import '../logic/study_session.dart';
 import '../models/progress_backup.dart';
 import '../models/study_settings.dart';
+import '../reminder/reminder_bridge.dart';
+import '../reminder/reminder_coordinator.dart';
 import '../update/app_update_models.dart';
 import '../update/app_update_service.dart';
 import 'learn_screen.dart';
+import 'settings_screen.dart';
 import 'study_screen.dart';
 import 'word_list_screen.dart';
 
@@ -28,6 +32,7 @@ class HomeScreen extends StatefulWidget {
     required this.progressService,
     required this.random,
     this.settingsService,
+    this.reminderSettingsService,
     this.choicePositionHistory,
   });
 
@@ -35,6 +40,7 @@ class HomeScreen extends StatefulWidget {
   final ProgressService progressService;
   final Random random;
   final StudySettingsService? settingsService;
+  final ReminderSettingsService? reminderSettingsService;
   final ChoicePositionHistory? choicePositionHistory;
 
   @override
@@ -45,9 +51,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? _refreshTimer;
   late final StudySettingsService _settingsService =
       widget.settingsService ?? StudySettingsService.inMemory();
+  late final ReminderSettingsService _reminderSettingsService =
+      widget.reminderSettingsService ?? ReminderSettingsService.inMemory();
   late final ChoicePositionHistory _choicePositionHistory =
       widget.choicePositionHistory ?? ChoicePositionHistory();
   AppUpdateService? _updateService;
+  ReminderCoordinator? _reminderCoordinator;
   bool _didAutoCheckUpdate = false;
   bool _isCheckingAutoUpdate = false;
   UpdateCheckResult? _latestUpdateCheck;
@@ -55,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _reminderCoordinator = ReminderScope.maybeOf(context);
     final service = AppUpdateScope.maybeOf(context);
     if (!identical(_updateService, service)) {
       _updateService = service;
@@ -69,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _runAutoUpdateCheck();
+      _reminderCoordinator?.onAppResumed();
     }
   }
 
@@ -153,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.progressService.addListener(_onProgressServiceChanged);
     _scheduleRefresh();
     if (widget.progressService.recoveredFromCorruptedData) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -175,14 +187,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.progressService, widget.progressService)) {
+      oldWidget.progressService.removeListener(_onProgressServiceChanged);
+      widget.progressService.addListener(_onProgressServiceChanged);
+    }
     _scheduleRefresh();
   }
 
   @override
   void dispose() {
+    widget.progressService.removeListener(_onProgressServiceChanged);
     WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
     super.dispose();
+  }
+
+  void _onProgressServiceChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    _scheduleRefresh();
   }
 
   void _scheduleRefresh() {
@@ -301,22 +326,67 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         '${ReviewLevel.formatDuration(wait, roundUp: true)}）';
   }
 
-  Future<void> _startLearn() async {
+  Future<void> _openSettings() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LearnScreen(
-          content: widget.content,
+        builder: (_) => SettingsScreen(
+          reminderSettingsService: _reminderSettingsService,
           progressService: widget.progressService,
-          random: widget.random,
-          onProgressChanged: () {
-            if (mounted) {
-              setState(() {});
-              _scheduleRefresh();
-            }
-          },
+          bridge: _reminderCoordinator?.bridge,
         ),
       ),
     );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _addWidgetFromPrompt() async {
+    final coordinator = _reminderCoordinator;
+    if (coordinator != null && coordinator.isSupported) {
+      final status = await coordinator.bridge.getPermissionStatus();
+      if (status.canPinWidget) {
+        final ok = await coordinator.bridge.requestPinWidget();
+        if (ok) {
+          await _reminderSettingsService.dismissWidgetPrompt();
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('ウィジェット追加の確認画面を開きました')),
+            );
+          }
+          return;
+        }
+      }
+    }
+    if (mounted) {
+      await showWidgetSetupGuideDialog(context);
+    }
+  }
+
+  Future<void> _startLearn() async {
+    await _reminderCoordinator?.setInAppStudyActive(true);
+    try {
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => LearnScreen(
+            content: widget.content,
+            progressService: widget.progressService,
+            random: widget.random,
+            onProgressChanged: () {
+              if (mounted) {
+                setState(() {});
+                _scheduleRefresh();
+              }
+            },
+          ),
+        ),
+      );
+    } finally {
+      await _reminderCoordinator?.setInAppStudyActive(false);
+    }
     if (mounted) {
       setState(() {});
       _scheduleRefresh();
@@ -343,23 +413,31 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
       return;
     }
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => StudyScreen(
-          session: session,
-          content: widget.content,
-          settingsService: _settingsService,
-          random: widget.random,
-          choicePositionHistory: _choicePositionHistory,
-          onProgressChanged: () {
-            if (mounted) {
-              setState(() {});
-              _scheduleRefresh();
-            }
-          },
+    await _reminderCoordinator?.setInAppStudyActive(true);
+    try {
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => StudyScreen(
+            session: session,
+            content: widget.content,
+            settingsService: _settingsService,
+            random: widget.random,
+            choicePositionHistory: _choicePositionHistory,
+            onProgressChanged: () {
+              if (mounted) {
+                setState(() {});
+                _scheduleRefresh();
+              }
+            },
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      await _reminderCoordinator?.setInAppStudyActive(false);
+    }
     if (mounted) {
       setState(() {});
       _scheduleRefresh();
@@ -417,12 +495,52 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Language Quest',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
+              Row(
+                children: [
+                  const SizedBox(width: 48),
+                  Expanded(
+                    child: Text(
+                      'Language Quest',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('settingsButton'),
+                    tooltip: '学習スタイルと通知設定',
+                    icon: const Icon(Icons.settings_outlined),
+                    onPressed: _openSettings,
+                  ),
+                ],
               ),
+              if ((_reminderCoordinator?.isSupported ?? false))
+                ListenableBuilder(
+                  listenable: _reminderSettingsService,
+                  builder: (context, _) {
+                    final rs = _reminderSettingsService.settings;
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          ActionChip(
+                            key: const Key('courseStatusChip'),
+                            avatar: Text(rs.course.emoji),
+                            label: Text(
+                              rs.courseSelected
+                                  ? '${rs.course.title}${rs.isPausedAt(now) ? '（停止中）' : ''}'
+                                  : '学習スタイル未選択（おすすめ：通常コース）',
+                            ),
+                            onPressed: _openSettings,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               if ((_updateService?.isSupported ?? false) &&
                   _latestUpdateCheck?.status ==
                       UpdateCheckStatus.updateAvailable &&
@@ -683,6 +801,66 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 icon: const Icon(Icons.list_alt),
                 label: const Text('単語一覧（定着段階）'),
               ),
+              if ((_reminderCoordinator?.isSupported ?? false) &&
+                  learnedCount > 0)
+                ListenableBuilder(
+                  listenable: _reminderSettingsService,
+                  builder: (context, _) {
+                    if (_reminderSettingsService.widgetPromptDismissed) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Card(
+                        key: const Key('homeWidgetPromptCard'),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'もっと気軽に復習しませんか？',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'ウィジェットをホーム画面に追加しておくと、毎回アプリを開く手間なく、気軽に復習できます。'
+                                '通勤中や休憩時間など、ちょっとした隙間時間を活用しましょう。',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  FilledButton.tonal(
+                                    key: const Key('homeAddWidgetButton'),
+                                    onPressed: _addWidgetFromPrompt,
+                                    child: const Text('ウィジェットを追加する'),
+                                  ),
+                                  OutlinedButton(
+                                    key: const Key('homeWidgetGuideButton'),
+                                    onPressed: () =>
+                                        showWidgetSetupGuideDialog(context),
+                                    child: const Text('設定方法を見る'),
+                                  ),
+                                  TextButton(
+                                    key: const Key('homeDismissWidgetButton'),
+                                    onPressed: () => _reminderSettingsService
+                                        .dismissWidgetPrompt(),
+                                    child: const Text('後で設定する'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               const SizedBox(height: 8),
               Wrap(
                 alignment: WrapAlignment.end,

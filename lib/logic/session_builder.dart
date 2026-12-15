@@ -561,6 +561,14 @@ class SessionBuilder {
             ));
   }
 
+  /// 単語 [itemId] が現在のプレイヤーレベル・除外設定のもとで出題可能か（共通判定）。
+  static bool isItemReviewable({
+    required ContentRepository content,
+    required Progress progress,
+    required String itemId,
+  }) =>
+      _reviewable(content, progress, itemId);
+
   static bool _reviewable(
     ContentRepository content,
     Progress progress,

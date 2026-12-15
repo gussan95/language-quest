@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">復習待ちの単語数を確認し、タップで直接クイック復習を開けます</string>
+</resources>

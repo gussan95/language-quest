@@ -318,6 +318,35 @@ try {
     }
     Write-Host "LanguageQuest.apk 検証 OK: $apkAppId v$apkVersionName+$apkVersionCode ($($apkInfo.Length) bytes / sha256:$localSha256)"
 
+    $apksignerBat = Join-Path (Split-Path -Parent $aapt2Path) "apksigner.bat"
+    if (Test-Path $apksignerBat) {
+        if ([string]::IsNullOrWhiteSpace($env:JAVA_HOME) -or -not (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe"))) {
+            $javaCmd = Get-Command java -ErrorAction SilentlyContinue
+            if ($javaCmd) {
+                $env:JAVA_HOME = Split-Path -Parent (Split-Path -Parent $javaCmd.Source)
+            } else {
+                $jbrJava = Get-ChildItem "C:\Program Files\Android" -Filter "java.exe" -Recurse -ErrorAction SilentlyContinue |
+                    Select-Object -First 1
+                if ($jbrJava) {
+                    $env:JAVA_HOME = Split-Path -Parent (Split-Path -Parent $jbrJava.FullName)
+                }
+            }
+        }
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        try {
+            $sigOut = & $apksignerBat verify --print-certs $destApk 2>&1
+            $sigCode = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $prevPref
+        }
+        if ($sigCode -ne 0) {
+            throw "APK 署名検証に失敗しました: $sigOut"
+        }
+        Write-Host "APK 署名検証 OK:" -ForegroundColor Green
+        $sigOut | Where-Object { $_ -match "Signer #1 certificate (DN|SHA-256 digest)" } | ForEach-Object { Write-Host "  $_" }
+    }
+
     # 4. GitHub へコミット・Push
     Write-Host "=== [4/7] Git コミット・Push ===" -ForegroundColor Cyan
     if (-not $SkipGit) {
@@ -353,6 +382,16 @@ try {
 
     if ([string]::IsNullOrWhiteSpace($Repo)) {
         throw "GitHub リポジトリが未指定のため Release を作成できません。-Repo `"ユーザー名/リポジトリ名`" を指定してください。"
+    }
+
+    $fullCommitSha = ""
+    $gitExe = Get-Command git -ErrorAction SilentlyContinue
+    if ($gitExe) {
+        $shaOut = & $gitExe.Source rev-parse HEAD 2>$null
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($shaOut)) {
+            $fullCommitSha = ($shaOut | Select-Object -First 1).Trim()
+            Write-Host "Release 対象コミット (main HEAD): $fullCommitSha"
+        }
     }
 
     # 5. GitHub Release 作成 & 6. APK アップロード

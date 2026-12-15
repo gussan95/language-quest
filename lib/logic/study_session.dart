@@ -16,6 +16,9 @@ enum ConfirmStatus {
 
   /// 解答確認前・処理中・終了後などのため無視した
   ignored,
+
+  /// 他の操作やデータ復元により状態が古くなっていたため保存せず再取得した
+  stale,
 }
 
 class SessionResult {
@@ -66,7 +69,8 @@ class StudySession {
     this.nouns = const {},
   })  : entries = List.unmodifiable(entries),
         _progressService = progressService,
-        _nextEntryProvider = null;
+        _nextEntryProvider = null,
+        _entryRevision = progressService.revision;
 
   /// 定着モード用の動的セッション：毎回 [nextEntryProvider] で次の 1 問を決定する。
   StudySession.dynamic({
@@ -75,7 +79,8 @@ class StudySession {
     this.nouns = const {},
   })  : entries = const [],
         _progressService = progressService,
-        _nextEntryProvider = nextEntryProvider {
+        _nextEntryProvider = nextEntryProvider,
+        _entryRevision = progressService.revision {
     _currentDynamicEntry = _nextEntryProvider!(_progressService.now(), null);
   }
 
@@ -88,6 +93,7 @@ class StudySession {
 
   SessionEntry? _currentDynamicEntry;
   String? _lastDynamicQuestionId;
+  int _entryRevision;
   int _index = 0;
   AnswerCheckResult? _check;
   Map<String, bool> _judgments = {};
@@ -106,6 +112,8 @@ class StudySession {
   final List<LevelChange> _levelChanges = [];
 
   bool get isDynamic => _nextEntryProvider != null;
+
+  bool get isStale => _entryRevision != _progressService.revision;
 
   int get currentIndex => _index;
 
@@ -163,6 +171,31 @@ class StudySession {
 
   /// 単語の現在の記憶状態
   MemoryState stateFor(String itemId) => _progressService.stateFor(itemId);
+
+  /// 外部で学習データが変更されていた場合、未確定の現在問題を破棄して最新状態から再取得する。
+  /// 再取得が発生した場合は true を返す。
+  bool refreshCurrentIfStale() {
+    if (_busy || !isStale) {
+      return false;
+    }
+    _resetPendingState();
+    _entryRevision = _progressService.revision;
+    if (isDynamic) {
+      _currentDynamicEntry = _nextEntryProvider!(
+        _progressService.now(),
+        _lastDynamicQuestionId,
+      );
+    }
+    return true;
+  }
+
+  void _resetPendingState() {
+    _check = null;
+    _judgments = {};
+    _known.clear();
+    _excluded.clear();
+    _sentenceAccepted = false;
+  }
 
   /// 現在の判定で確定した場合の、単語の定着段階の変化（解答確認後のみ）
   LevelChange? previewChange(
@@ -275,6 +308,18 @@ class StudySession {
     }
     _busy = true;
     try {
+      // 他経路での回答やバックアップ復元によってデータが既に進んでいた場合は二重更新を防ぐ
+      if (_entryRevision != _progressService.revision) {
+        _resetPendingState();
+        _entryRevision = _progressService.revision;
+        if (isDynamic) {
+          _currentDynamicEntry = _nextEntryProvider!(
+            _progressService.now(),
+            _lastDynamicQuestionId,
+          );
+        }
+        return ConfirmStatus.stale;
+      }
       final entry = current;
       final correct = questionCorrect;
       final judgments = Map<String, bool>.of(_judgments);
@@ -295,6 +340,7 @@ class StudySession {
       if (!saved) {
         return ConfirmStatus.saveFailed;
       }
+      _entryRevision = _progressService.revision;
       if (correct) {
         _correctCount++;
       } else {
@@ -321,11 +367,7 @@ class StudySession {
         ));
       }
       _index++;
-      _check = null;
-      _judgments = {};
-      _known.clear();
-      _excluded.clear();
-      _sentenceAccepted = false;
+      _resetPendingState();
 
       if (isDynamic) {
         _lastDynamicQuestionId = entry.question.questionId;
