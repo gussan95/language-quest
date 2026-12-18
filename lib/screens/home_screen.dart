@@ -80,6 +80,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _runAutoUpdateCheck();
       _reminderCoordinator?.onAppResumed();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _reminderCoordinator?.syncAll();
     }
   }
 
@@ -232,6 +235,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       }
       setState(() {});
+      _reminderCoordinator?.syncAll();
       _scheduleRefresh();
     });
   }

@@ -22,6 +22,8 @@ abstract class ReminderBridge {
 
   Future<bool> openOverlayPermissionSettings();
 
+  Future<bool> openExactAlarmSettings();
+
   Future<bool> requestPinWidget();
 
   Future<void> syncState(ReminderSyncPayload payload);

@@ -128,6 +128,21 @@ data class ReminderSnapshot(
             return String.format(Locale.US, "%02d:%02d", h, m)
         }
 
+        fun formatNextReviewLabel(nowMs: Long, targetMs: Long): String {
+            val nowCal = Calendar.getInstance().apply { timeInMillis = nowMs }
+            val targetCal = Calendar.getInstance().apply { timeInMillis = targetMs }
+            val sameDay = nowCal.get(Calendar.YEAR) == targetCal.get(Calendar.YEAR) &&
+                nowCal.get(Calendar.DAY_OF_YEAR) == targetCal.get(Calendar.DAY_OF_YEAR)
+            val within24h = (targetMs - nowMs) < 24L * 60L * 60L * 1000L
+            return if (sameDay || within24h) {
+                "${formatTimeHHmm(targetMs)}頃"
+            } else {
+                val month = targetCal.get(Calendar.MONTH) + 1
+                val day = targetCal.get(Calendar.DAY_OF_MONTH)
+                "${month}/${day} ${formatTimeHHmm(targetMs)}頃"
+            }
+        }
+
         private fun normalizeMinutes(m: Int): Int {
             val day = 24 * 60
             val mod = m % day
@@ -253,10 +268,18 @@ object ReminderStateStore {
 
     private fun encodeLongList(raw: Any?): String {
         val array = JSONArray()
-        if (raw is List<*>) {
-            for (item in raw) {
-                val n = (item as? Number)?.toLong()
-                if (n != null) array.put(n)
+        when (raw) {
+            is List<*> -> {
+                for (item in raw) {
+                    val n = (item as? Number)?.toLong()
+                    if (n != null) array.put(n)
+                }
+            }
+            is LongArray -> {
+                for (n in raw) array.put(n)
+            }
+            is IntArray -> {
+                for (n in raw) array.put(n.toLong())
             }
         }
         return array.toString()

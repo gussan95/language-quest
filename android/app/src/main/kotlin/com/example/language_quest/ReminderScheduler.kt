@@ -9,9 +9,8 @@ import android.os.Build
 object ReminderScheduler {
     private const val REQUEST_CODE_REMINDER = 5101
     private const val REQUEST_CODE_WIDGET = 5102
-
-    /** 短期15秒・30秒単位の常時バックグラウンド起動を避ける最小ウィジェットアラーム間隔（2分）。 */
-    private const val MIN_WIDGET_ALARM_DELAY_MS = 2L * 60L * 1000L
+    private const val FALLBACK_WINDOW_MS = 10_000L
+    private const val WIDGET_TRIGGER_BUFFER_MS = 150L
 
     fun rescheduleAll(context: Context) {
         val nowMs = System.currentTimeMillis()
@@ -35,7 +34,8 @@ object ReminderScheduler {
                 context = context,
                 requestCode = REQUEST_CODE_REMINDER,
                 action = ReminderReceiver.ACTION_REMINDER_TRIGGER,
-                triggerAtMs = maxOf(nextPromptMs, nowMs + 1000L)
+                triggerAtMs = maxOf(nextPromptMs, nowMs + 1000L),
+                useExact = true
             )
         } else {
             cancelAlarm(
@@ -49,30 +49,43 @@ object ReminderScheduler {
     }
 
     fun scheduleWidgetRefresh(context: Context) {
+        if (!LanguageQuestWidgetProvider.hasWidgets(context)) {
+            cancelWidgetRefresh(context)
+            WidgetRealtimeUpdater.stop(context)
+            return
+        }
         val nowMs = System.currentTimeMillis()
         val snapshot = ReminderStateStore.load(context)
         val nextWidgetMs = snapshot.nextWidgetReviewAt(nowMs)
-        if (nextWidgetMs != null && (nextWidgetMs - nowMs) >= MIN_WIDGET_ALARM_DELAY_MS) {
+        if (nextWidgetMs != null) {
+            // 15秒・30秒・1分後の短期復習を含め、次回期限に必ずアラームを設定する
             setAlarm(
                 context = context,
                 requestCode = REQUEST_CODE_WIDGET,
                 action = ReminderReceiver.ACTION_WIDGET_REFRESH,
-                triggerAtMs = nextWidgetMs + 1000L
+                triggerAtMs = maxOf(nextWidgetMs + WIDGET_TRIGGER_BUFFER_MS, nowMs + 1000L),
+                useExact = true
             )
         } else {
-            cancelAlarm(
-                context = context,
-                requestCode = REQUEST_CODE_WIDGET,
-                action = ReminderReceiver.ACTION_WIDGET_REFRESH
-            )
+            cancelWidgetRefresh(context)
         }
+        WidgetRealtimeUpdater.ensureStarted(context)
+    }
+
+    fun cancelWidgetRefresh(context: Context) {
+        cancelAlarm(
+            context = context,
+            requestCode = REQUEST_CODE_WIDGET,
+            action = ReminderReceiver.ACTION_WIDGET_REFRESH
+        )
     }
 
     private fun setAlarm(
         context: Context,
         requestCode: Int,
         action: String,
-        triggerAtMs: Long
+        triggerAtMs: Long,
+        useExact: Boolean
     ) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             ?: return
@@ -85,10 +98,55 @@ object ReminderScheduler {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
-        } else {
-            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
+        try {
+            when {
+                useExact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                    if (alarmManager.canScheduleExactAlarms()) {
+                        alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerAtMs,
+                            pending
+                        )
+                    } else {
+                        alarmManager.setWindow(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerAtMs,
+                            FALLBACK_WINDOW_MS,
+                            pending
+                        )
+                    }
+                }
+                useExact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M -> {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMs,
+                        pending
+                    )
+                }
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M -> {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMs,
+                        pending
+                    )
+                }
+                useExact -> {
+                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
+                }
+                else -> {
+                    alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
+                }
+            }
+        } catch (_: SecurityException) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMs,
+                    pending
+                )
+            } else {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
+            }
         }
     }
 

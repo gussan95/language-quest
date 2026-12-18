@@ -56,6 +56,9 @@ class FakeReminderBridge implements ReminderBridge {
   Future<bool> openOverlayPermissionSettings() async => true;
 
   @override
+  Future<bool> openExactAlarmSettings() async => true;
+
+  @override
   Future<bool> requestPinWidget() async => canPinWidget;
 
   @override

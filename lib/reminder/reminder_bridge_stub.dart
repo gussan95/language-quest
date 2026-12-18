@@ -32,6 +32,9 @@ class NoOpReminderBridge implements ReminderBridge {
   Future<bool> openOverlayPermissionSettings() async => false;
 
   @override
+  Future<bool> openExactAlarmSettings() async => false;
+
+  @override
   Future<bool> requestPinWidget() async => false;
 
   @override

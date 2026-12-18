@@ -61,6 +61,9 @@ class _LaunchableReminderBridge implements ReminderBridge {
   Future<bool> openOverlayPermissionSettings() async => true;
 
   @override
+  Future<bool> openExactAlarmSettings() async => true;
+
+  @override
   Future<bool> requestPinWidget() async => true;
 
   @override

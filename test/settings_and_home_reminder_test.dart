@@ -22,13 +22,16 @@ class _TestSettingsBridge implements ReminderBridge {
     this.notificationsGranted = false,
     this.overlayGranted = false,
     this.canPinWidget = true,
+    this.exactAlarmAllowed = false,
   });
 
   bool notificationsGranted;
   bool overlayGranted;
   bool canPinWidget;
+  bool exactAlarmAllowed;
   int requestPermissionCalls = 0;
   int openOverlaySettingsCalls = 0;
+  int openExactAlarmSettingsCalls = 0;
   int pinWidgetCalls = 0;
   final List<ReminderSyncPayload> syncPayloads = [];
   final StreamController<PendingLaunchAction> _controller =
@@ -50,6 +53,7 @@ class _TestSettingsBridge implements ReminderBridge {
         notificationsGranted: notificationsGranted,
         overlayGranted: overlayGranted,
         canPinWidget: canPinWidget,
+        exactAlarmAllowed: exactAlarmAllowed,
       );
 
   @override
@@ -64,6 +68,12 @@ class _TestSettingsBridge implements ReminderBridge {
   @override
   Future<bool> openOverlayPermissionSettings() async {
     openOverlaySettingsCalls++;
+    return true;
+  }
+
+  @override
+  Future<bool> openExactAlarmSettings() async {
+    openExactAlarmSettingsCalls++;
     return true;
   }
 
@@ -128,6 +138,7 @@ void main() {
       notificationsGranted: false,
       overlayGranted: false,
       canPinWidget: true,
+      exactAlarmAllowed: false,
     );
     addTearDown(bridge.dispose);
 
@@ -202,6 +213,13 @@ void main() {
     await tester.tap(find.byKey(const Key('resumePauseTile')));
     await tester.pumpAndSettle();
     expect(reminderSettings.settings.isPausedAt(clock.now), isFalse);
+
+    // 正確な時刻での自動更新（アラームとリマインダー）設定を開ける
+    await tester.ensureVisible(find.byKey(const Key('exactAlarmPermissionTile')));
+    expect(find.byKey(const Key('exactAlarmPermissionTile')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('exactAlarmPermissionTile')));
+    await tester.pumpAndSettle();
+    expect(bridge.openExactAlarmSettingsCalls, 1);
 
     // 戻る（通知権限拒否でもホーム画面から通常学習が問題なく開始できる）
     await tester.pageBack();

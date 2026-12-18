@@ -124,6 +124,21 @@ class _NativeReminderBridge implements ReminderBridge {
   }
 
   @override
+  Future<bool> openExactAlarmSettings() async {
+    if (!isSupported) {
+      return false;
+    }
+    try {
+      return (await _channel.invokeMethod<bool>(
+            'openExactAlarmSettings',
+          )) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
   Future<bool> requestPinWidget() async {
     if (!isSupported) {
       return false;

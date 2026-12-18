@@ -563,6 +563,36 @@ class _SettingsScreenState extends State<SettingsScreen>
                           ),
                         ],
                       ),
+                      if (isAndroidSupported) ...[
+                        const Divider(height: 24),
+                        ListTile(
+                          key: const Key('exactAlarmPermissionTile'),
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            _permissionStatus.exactAlarmAllowed
+                                ? Icons.alarm_on_outlined
+                                : Icons.alarm_off_outlined,
+                            color: _permissionStatus.exactAlarmAllowed
+                                ? Colors.green.shade700
+                                : theme.colorScheme.error,
+                          ),
+                          title: const Text('正確な時刻での自動更新'),
+                          subtitle: Text(
+                            _permissionStatus.exactAlarmAllowed
+                                ? '許可されています（復習期限ちょうどに語数を更新）'
+                                : '未許可（タップして「アラームとリマインダー」を許可すると遅延なく更新）',
+                          ),
+                          trailing: _permissionStatus.exactAlarmAllowed
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: _permissionStatus.exactAlarmAllowed
+                              ? null
+                              : () async {
+                                  await _bridge?.openExactAlarmSettings();
+                                  await _refreshPermissions();
+                                },
+                        ),
+                      ],
                     ],
                   ),
                 ),
