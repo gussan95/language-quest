@@ -9,6 +9,9 @@ class ReminderReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_REMINDER_TRIGGER -> handleReminderTrigger(context)
             ACTION_DEFER_NOTIFICATION -> handleDeferNotification(context)
+            ACTION_NOTIFICATION_DISMISSED -> {
+                ReminderStateStore.setNotificationActive(context, false)
+            }
             ACTION_WIDGET_REFRESH -> {
                 LanguageQuestWidgetProvider.updateAllWidgets(context)
                 ReminderScheduler.scheduleWidgetRefresh(context)
@@ -68,12 +71,13 @@ class ReminderReceiver : BroadcastReceiver() {
         }
 
         if (device.hasNotificationPermission) {
-            ReminderNotificationHelper.showOrUpdate(
+            val sent = ReminderNotificationHelper.showIfNotDisplayed(
                 context = context,
-                dueCount = dueCount,
-                silent = false
+                dueCount = dueCount
             )
-            ReminderStateStore.recordLastActivePrompt(context, nowMs)
+            if (sent) {
+                ReminderStateStore.recordLastActivePrompt(context, nowMs)
+            }
         }
         ReminderScheduler.rescheduleAll(context)
     }
@@ -88,6 +92,7 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_REMINDER_TRIGGER = "com.example.language_quest.ACTION_REMINDER_TRIGGER"
         const val ACTION_DEFER_NOTIFICATION = "com.example.language_quest.ACTION_DEFER_NOTIFICATION"
+        const val ACTION_NOTIFICATION_DISMISSED = "com.example.language_quest.ACTION_NOTIFICATION_DISMISSED"
         const val ACTION_WIDGET_REFRESH = "com.example.language_quest.ACTION_WIDGET_REFRESH"
     }
 }

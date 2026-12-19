@@ -16,6 +16,7 @@ object ReminderNotificationHelper {
     private const val REQUEST_ACTION_NOW = 5202
     private const val REQUEST_ACTION_LATER = 5203
     private const val REQUEST_ACTION_PAUSE = 5204
+    private const val REQUEST_ACTION_DISMISSED = 5205
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -35,14 +36,39 @@ object ReminderNotificationHelper {
         }
     }
 
-    fun showOrUpdate(context: Context, dueCount: Int, silent: Boolean) {
+    /** すでにスマホの通知欄に復習通知が表示されているか（スワイプ消去も反映）。 */
+    fun isCurrentlyDisplayed(context: Context): Boolean {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                val active = nm.activeNotifications.any { it.id == NOTIFICATION_ID }
+                ReminderStateStore.setNotificationActive(context, active)
+                active
+            } catch (_: Exception) {
+                ReminderStateStore.isNotificationActive(context)
+            }
+        } else {
+            ReminderStateStore.isNotificationActive(context)
+        }
+    }
+
+    /**
+     * 通知が表示されていない場合のみ新規通知を送信する。
+     * すでに通知がスマホ上に表示されている場合は新たな通知を送らない。
+     * 実際に送信した場合のみ true を返す。
+     */
+    fun showIfNotDisplayed(context: Context, dueCount: Int): Boolean {
         if (dueCount <= 0 || !DeviceConditionChecker.hasNotificationPermission(context)) {
             cancel(context)
-            return
+            return false
+        }
+        if (isCurrentlyDisplayed(context)) {
+            return false
         }
         ensureChannel(context)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            ?: return
+            ?: return false
 
         val quickReviewIntent = MainActivity.createLaunchIntent(
             context = context,
@@ -83,6 +109,14 @@ object ReminderNotificationHelper {
             ),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val dismissedPending = PendingIntent.getBroadcast(
+            context,
+            REQUEST_ACTION_DISMISSED,
+            Intent(context, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_NOTIFICATION_DISMISSED
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val body = "復習待ちの単語が${dueCount}語あります！"
         val detail = "隙間時間に復習して、記憶を定着させましょう。"
@@ -97,9 +131,8 @@ object ReminderNotificationHelper {
                     .bigText("$body\n$detail")
             )
             .setContentIntent(contentPending)
+            .setDeleteIntent(dismissedPending)
             .setAutoCancel(true)
-            .setOnlyAlertOnce(silent)
-            .setSilent(silent)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .addAction(0, "今すぐ復習", nowPending)
             .addAction(0, "後で復習", laterPending)
@@ -108,6 +141,7 @@ object ReminderNotificationHelper {
 
         nm.notify(NOTIFICATION_ID, notification)
         ReminderStateStore.setNotificationActive(context, true)
+        return true
     }
 
     fun cancel(context: Context) {

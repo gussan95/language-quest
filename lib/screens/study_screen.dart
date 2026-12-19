@@ -470,7 +470,7 @@ class _StudyScreenState extends State<StudyScreen> {
             Container(
               key: const Key('typingForcedBanner'),
               color: theme.colorScheme.tertiaryContainer,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
                 '長期定着段階（段階9以上）のため、自力想起の入力式で回答します',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -483,7 +483,7 @@ class _StudyScreenState extends State<StudyScreen> {
             Container(
               key: const Key('pendingModeBanner'),
               color: theme.colorScheme.secondaryContainer,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
                 '次の問題から${_pendingMode!.label}モードに切り替わります',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -522,23 +522,31 @@ class _StudyScreenState extends State<StudyScreen> {
                           children: [
                             Expanded(
                               child: ListView(
-                                padding: const EdgeInsets.all(24),
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 12, 16, 12),
                                 children: [
                                   Text(
                                     _instructionFor(question),
-                                    style: theme.textTheme.bodyLarge,
+                                    style: theme.textTheme.bodyMedium,
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 8),
                                   Card(
                                     child: Padding(
-                                      padding: const EdgeInsets.all(20),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
                                       child: Text(
                                         question.promptJa,
-                                        style: theme.textTheme.headlineSmall,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                          fontSize: 18,
+                                          height: 1.35,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 10),
                                   Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
@@ -557,9 +565,15 @@ class _StudyScreenState extends State<StudyScreen> {
                                             enableSuggestions: false,
                                             textInputAction:
                                                 TextInputAction.done,
-                                            style: theme.textTheme.titleLarge,
+                                            style: theme.textTheme.titleMedium,
                                             decoration: const InputDecoration(
                                               border: OutlineInputBorder(),
+                                              isDense: true,
+                                              contentPadding:
+                                                  EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 12,
+                                              ),
                                               hintText: 'スペイン語で入力',
                                             ),
                                             onSubmitted: (_) => _onSubmitted(),
@@ -578,9 +592,9 @@ class _StudyScreenState extends State<StudyScreen> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                               child: SizedBox(
-                                height: 64,
+                                height: 44,
                                 child: checked
                                     ? FilledButton(
                                         onPressed:
@@ -592,14 +606,14 @@ class _StudyScreenState extends State<StudyScreen> {
                                                       _session.totalCount
                                                   ? '確定して結果へ'
                                                   : '確定して次の問題へ'),
-                                          style: const TextStyle(fontSize: 20),
+                                          style: const TextStyle(fontSize: 16),
                                         ),
                                       )
                                     : FilledButton(
                                         onPressed: _check,
                                         child: const Text(
                                           '解答を確認',
-                                          style: TextStyle(fontSize: 20),
+                                          style: TextStyle(fontSize: 16),
                                         ),
                                       ),
                               ),

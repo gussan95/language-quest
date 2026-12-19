@@ -50,6 +50,7 @@ class DevicePromptState {
     this.quickReviewOpen = false,
     this.hasNotificationPermission = true,
     this.hasOverlayPermission = false,
+    this.notificationAlreadyDisplayed = false,
   });
 
   final bool screenInteractive;
@@ -60,6 +61,7 @@ class DevicePromptState {
   final bool quickReviewOpen;
   final bool hasNotificationPermission;
   final bool hasOverlayPermission;
+  final bool notificationAlreadyDisplayed;
 }
 
 /// 能動的な復習案内の判定結果。
@@ -298,12 +300,15 @@ class ReminderRules {
         return ActivePromptAction.autoPopup;
       }
       // 権限不足または画面消灯・ロック・通話・DND 時は通常通知へフォールバック
-      return device.hasNotificationPermission
+      // 既に通知が表示されている場合は新たな通知を送らない
+      return (device.hasNotificationPermission &&
+              !device.notificationAlreadyDisplayed)
           ? ActivePromptAction.notify
           : ActivePromptAction.none;
     }
 
-    return device.hasNotificationPermission
+    return (device.hasNotificationPermission &&
+            !device.notificationAlreadyDisplayed)
         ? ActivePromptAction.notify
         : ActivePromptAction.none;
   }

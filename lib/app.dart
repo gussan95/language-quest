@@ -9,6 +9,9 @@ import 'data/reminder_settings_store.dart';
 import 'data/study_settings_store.dart';
 import 'logic/choice_question_builder.dart';
 import 'logic/progress_service.dart';
+import 'logic/session_builder.dart';
+import 'logic/study_session.dart';
+import 'models/study_settings.dart';
 import 'reminder/reminder_bridge.dart';
 import 'reminder/reminder_coordinator.dart';
 import 'reminder/reminder_models.dart';
@@ -16,6 +19,7 @@ import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/quick_review_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/study_screen.dart';
 import 'speech/speech_services.dart';
 import 'update/app_update_service.dart';
 
@@ -127,6 +131,52 @@ class _LanguageQuestAppState extends State<LanguageQuestApp> {
         case PendingLaunchActionType.none:
           break;
         case PendingLaunchActionType.quickReview:
+          if (action.source == QuickReviewLaunchSource.widget) {
+            if (_reminderCoordinator.inAppStudyActive) {
+              return;
+            }
+            final session = StudySession.dynamic(
+              nextEntryProvider: (now, lastQuestionId) =>
+                  SessionBuilder.pickNextRetentionEntry(
+                content: widget.content,
+                progress: widget.progressService.progress,
+                now: now,
+                random: _random,
+                userPrefersTyping: _settingsService.mode == StudyMode.typing,
+                lastQuestionId: lastQuestionId,
+              ),
+              progressService: widget.progressService,
+              nouns: widget.content.nouns,
+            );
+            if (session.isFinished) {
+              final ctx = _navigatorKey.currentContext;
+              if (ctx != null && ctx.mounted) {
+                ScaffoldMessenger.of(ctx)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(content: Text('現在、復習対象の単語はありません')),
+                  );
+              }
+              return;
+            }
+            await _reminderCoordinator.setInAppStudyActive(true);
+            try {
+              await nav.push(
+                MaterialPageRoute<void>(
+                  builder: (_) => StudyScreen(
+                    session: session,
+                    content: widget.content,
+                    settingsService: _settingsService,
+                    random: _random,
+                    choicePositionHistory: _choicePositionHistory,
+                  ),
+                ),
+              );
+            } finally {
+              await _reminderCoordinator.setInAppStudyActive(false);
+            }
+            break;
+          }
           if (_reminderCoordinator.quickReviewOpen) {
             return;
           }

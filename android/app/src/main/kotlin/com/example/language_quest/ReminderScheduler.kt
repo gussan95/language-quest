@@ -19,13 +19,6 @@ object ReminderScheduler {
         val dueNotifCount = snapshot.computeNotificationDueCount(nowMs)
         if (!snapshot.notificationsEnabled() || dueNotifCount <= 0) {
             ReminderNotificationHelper.cancel(context)
-        } else if (ReminderStateStore.isNotificationActive(context)) {
-            // 既に表示中の通知がある場合は、音や振動なしで語数を更新する
-            ReminderNotificationHelper.showOrUpdate(
-                context = context,
-                dueCount = dueNotifCount,
-                silent = true
-            )
         }
 
         val nextPromptMs = snapshot.nextAllowedPromptAt(nowMs)

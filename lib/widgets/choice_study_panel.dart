@@ -353,7 +353,7 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -361,7 +361,10 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
               child: Text(
                 promptText,
                 key: const Key('choicePromptText'),
-                style: theme.textTheme.headlineSmall,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 18,
+                  height: 1.35,
+                ),
               ),
             ),
             if (isEsToJa)
@@ -619,7 +622,7 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
                       ),
                     ),
                   SizedBox(
-                    height: 54,
+                    height: 46,
                     child: FilledButton(
                       key: const Key('choiceConfirmButton'),
                       onPressed: widget.session.isBusy
@@ -635,7 +638,7 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
                                     widget.session.totalCount
                                 ? '確定して結果へ'
                                 : '確定して次の問題へ'),
-                        style: const TextStyle(fontSize: 18),
+                        style: const TextStyle(fontSize: 16),
                       ),
                     ),
                   ),
@@ -665,7 +668,7 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
                     Row(
                       children: [
                         SizedBox(
-                          height: 48,
+                          height: 46,
                           child: OutlinedButton.icon(
                             key: const Key('choiceBackButton'),
                             onPressed: canGoBack ? _goBackOneStep : null,
@@ -676,7 +679,7 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: SizedBox(
-                            height: 52,
+                            height: 46,
                             child: FilledButton(
                               key: const Key('choiceSubmitButton'),
                               onPressed: _allInteractiveFilled &&
@@ -685,7 +688,7 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
                                   : null,
                               child: const Text(
                                 '回答する',
-                                style: TextStyle(fontSize: 18),
+                                style: TextStyle(fontSize: 16),
                               ),
                             ),
                           ),

@@ -314,6 +314,29 @@ void main() {
       ),
       ActivePromptAction.none,
     );
+
+    // 既に通知が表示されている場合は通常コース・努力コース（フォールバック）とも新規通知を送らない
+    expect(
+      ReminderRules.evaluateActivePrompt(
+        settings: const ReminderSettings(course: LearningCourse.standard),
+        eligibleDueCount: 3,
+        now: now,
+        device: const DevicePromptState(notificationAlreadyDisplayed: true),
+      ),
+      ActivePromptAction.none,
+    );
+    expect(
+      ReminderRules.evaluateActivePrompt(
+        settings: const ReminderSettings(course: LearningCourse.effort),
+        eligibleDueCount: 3,
+        now: now,
+        device: const DevicePromptState(
+          hasOverlayPermission: false,
+          notificationAlreadyDisplayed: true,
+        ),
+      ),
+      ActivePromptAction.none,
+    );
   });
 
   test('おやすみ時間・一時停止を考慮した次回案内予定時刻と集約・消去同期を検証する', () async {
