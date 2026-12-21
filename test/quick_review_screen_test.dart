@@ -193,10 +193,10 @@ void main() {
     );
   }
 
-  testWidgets('ウィジェットからは通常復習画面、通知・自動ポップアップからはクイック復習を直接開ける', (tester) async {
+  testWidgets('ウィジェットからは通常ホーム画面、通知・自動ポップアップからはクイック復習を直接開ける', (tester) async {
     final clock = FakeClock(DateTime.utc(2026, 6, 1, 12));
 
-    // ウィジェットタップ -> 通常の StudyScreen へ直接遷移
+    // ウィジェットタップ -> 旧 PendingIntent が届いても小さい画面を出さず通常のホーム画面を開く
     final widgetEnv = await pumpWithLaunch(
       tester,
       initial: Progress(states: {
@@ -209,26 +209,25 @@ void main() {
         source: QuickReviewLaunchSource.widget,
       ),
     );
-    expect(find.text('問題 1'), findsOneWidget);
-    expect(find.byKey(const Key('answerInput')), findsOneWidget);
+    expect(find.byKey(const Key('learnModeCard')), findsOneWidget);
+    expect(find.byKey(const Key('startRetentionButton')), findsOneWidget);
     expect(find.byKey(const Key('quickReviewCountBadge')), findsNothing);
-    // 戻っても未回答なら不正解扱いにされない
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('answerInput')), findsNothing);
     expect(widgetEnv.progressService.stateFor('pan').incorrectCount, 0);
 
-    // ウィジェットタップ（復習対象 0 語）-> 案内を表示しホーム画面のまま
+    // ウィジェットタップ（learn アクション）も通常のホーム画面を開く
     await pumpWithLaunch(
       tester,
       initial: Progress.empty,
       clock: clock,
       initialAction: const PendingLaunchAction(
-        type: PendingLaunchActionType.quickReview,
+        type: PendingLaunchActionType.learn,
         source: QuickReviewLaunchSource.widget,
       ),
     );
-    expect(find.text('現在、復習対象の単語はありません'), findsOneWidget);
+    expect(find.byKey(const Key('learnModeCard')), findsOneWidget);
     expect(find.byKey(const Key('startRetentionButton')), findsOneWidget);
+    expect(find.byKey(const Key('quickReviewCountBadge')), findsNothing);
 
     // 通知・自動ポップアップ -> 共通クイック復習画面へ直接遷移
     for (final source in [
@@ -255,24 +254,6 @@ void main() {
       // 未回答のまま閉じても不正解扱いにされない
       expect(env.progressService.stateFor('pan').incorrectCount, 0);
     }
-  });
-
-  testWidgets('ウィジェットタップ時の段階9以上でも通常復習画面で入力式が強制される', (tester) async {
-    final clock = FakeClock(DateTime.utc(2026, 6, 1, 12));
-    await pumpWithLaunch(
-      tester,
-      initial: Progress(states: {
-        'quiero': learnedState('quiero', stage: 8, nextReviewAt: clock.now),
-      }),
-      clock: clock,
-      studyMode: StudyMode.choice,
-      initialAction: const PendingLaunchAction(
-        type: PendingLaunchActionType.quickReview,
-        source: QuickReviewLaunchSource.widget,
-      ),
-    );
-    expect(find.byKey(const Key('typingForcedBanner')), findsOneWidget);
-    expect(find.byKey(const Key('answerInput')), findsOneWidget);
   });
 
   testWidgets('長期定着（段階9以上）では選択式設定でも入力式が強制され、未学習語を含む文章は出題されない', (

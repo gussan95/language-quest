@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -36,8 +37,7 @@ class LanguageQuestWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private const val REQUEST_WIDGET_CLICK_REVIEW = 5301
-        private const val REQUEST_WIDGET_CLICK_LEARN = 5302
+        private const val REQUEST_WIDGET_CLICK_OPEN_APP = 5301
         private const val ONE_DAY_MS = 24L * 60L * 60L * 1000L
 
         fun hasWidgets(context: Context): Boolean {
@@ -56,6 +56,27 @@ class LanguageQuestWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        private fun createOpenAppIntent(context: Context): Intent {
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            return if (launch != null) {
+                launch.apply {
+                    addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+                    )
+                }
+            } else {
+                Intent(context, MainActivity::class.java).apply {
+                    action = Intent.ACTION_MAIN
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+                    )
+                }
+            }
+        }
+
         private fun updateSingleWidget(
             context: Context,
             manager: AppWidgetManager,
@@ -69,31 +90,23 @@ class LanguageQuestWidgetProvider : AppWidgetProvider() {
 
             val primaryText: String
             val secondaryText: String
-            val action: String
-            val requestCode: Int
 
             when {
                 dueCount > 0 -> {
                     primaryText = "${dueCount}語の復習単語があります"
-                    secondaryText = "タップして復習を開始"
-                    action = "quick_review"
-                    requestCode = REQUEST_WIDGET_CLICK_REVIEW
+                    secondaryText = "タップしてアプリを開く"
                 }
                 learnedCount <= 0 -> {
                     primaryText = "新しい単語を学習しよう！"
-                    secondaryText = "タップして学習を開始"
-                    action = "learn"
-                    requestCode = REQUEST_WIDGET_CLICK_LEARN
+                    secondaryText = "タップしてアプリを開く"
                 }
                 else -> {
                     primaryText = "すべての復習が完了しました！"
                     secondaryText = if (nextReviewMs != null) {
                         "次の復習は${ReminderSnapshot.formatNextReviewLabel(nowMs, nextReviewMs)}"
                     } else {
-                        "タップして復習状況を確認"
+                        "タップしてアプリを開く"
                     }
-                    action = "quick_review"
-                    requestCode = REQUEST_WIDGET_CLICK_REVIEW
                 }
             }
 
@@ -118,14 +131,10 @@ class LanguageQuestWidgetProvider : AppWidgetProvider() {
                     setViewVisibility(R.id.widget_countdown_container, View.GONE)
                 }
 
-                val intent = MainActivity.createLaunchIntent(
-                    context = context,
-                    action = action,
-                    source = "widget"
-                )
+                val intent = createOpenAppIntent(context)
                 val pending = PendingIntent.getActivity(
                     context,
-                    requestCode,
+                    REQUEST_WIDGET_CLICK_OPEN_APP,
                     intent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
