@@ -253,25 +253,38 @@ class ChoiceQuestionBuilder {
       );
     }
 
-    // 冠詞誤りで復習待ちの名詞は、自動生成単語問題でも「冠詞 + 名詞」の2タップで練習できるようにする
-    if (WordQuestionGenerator.isGeneratedId(question.questionId) &&
-        question.targetItemIds.length == 1) {
+    // 名詞の単体単語問題（自動生成・登録済み問わず）および冠詞誤り復習待ちの名詞は定冠詞付きに統一
+    if (question.questionType == QuestionType.word &&
+        question.targetItemIds.length == 1 &&
+        !WordQuestionGenerator.isConjugationId(question.questionId) &&
+        !WordQuestionGenerator.isInflectionId(question.questionId)) {
       final itemId = question.targetItemIds.first;
       final item = content.itemById(itemId);
       final noun = item?.noun;
       if (item != null &&
           noun != null &&
-          progress.genderReviewPending.contains(itemId)) {
-        return _buildArticleNounWordQuestion(
+          MorphologyEngine.requiresDefiniteArticle(item)) {
+        if (progress.genderReviewPending.contains(itemId)) {
+          return _buildArticleNounWordQuestion(
+            question: question,
+            item: item,
+            noun: noun,
+            content: content,
+            progress: progress,
+            random: random,
+          );
+        }
+        return _buildSingleJaToEsWordQuestion(
           question: question,
           item: item,
-          noun: noun,
           content: content,
           progress: progress,
           random: random,
         );
       }
-      if (item != null && !item.word.contains(' ')) {
+      if (WordQuestionGenerator.isGeneratedId(question.questionId) &&
+          item != null &&
+          !item.word.contains(' ')) {
         return _buildSingleJaToEsWordQuestion(
           question: question,
           item: item,
@@ -459,7 +472,10 @@ class ChoiceQuestionBuilder {
   }) {
     final answer = question.answerEs;
     final trailingDot = answer.endsWith('.') ? '.' : '';
-    final correctWord = item.word.trim();
+    final needsDefinite = MorphologyEngine.requiresDefiniteArticle(item);
+    final correctWord = needsDefinite
+        ? MorphologyEngine.definiteNounDisplay(item)
+        : item.word.trim();
     final capWord = _matchCase(
       answer.replaceAll(RegExp(r'[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s].*'), ''),
       correctWord,
@@ -471,6 +487,7 @@ class ChoiceQuestionBuilder {
       content: content,
       progress: progress,
       random: random,
+      includeDefiniteArticleForNouns: needsDefinite,
     );
     return ChoiceQuestion(
       question: question,

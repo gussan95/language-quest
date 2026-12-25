@@ -32,7 +32,7 @@ String studyInstructionFor(ContentRepository content, Question question) {
     return '次の意味のスペイン語（動詞の原形）を入力してください。';
   }
   if (item?.noun != null) {
-    return '次の意味のスペイン語を入力してください（冠詞つきでも正解）。';
+    return '次の意味のスペイン語を定冠詞つきで入力してください。';
   }
   return '次の意味のスペイン語（基本形）を入力してください。';
 }

@@ -8,6 +8,7 @@ import 'package:language_quest/data/content_repository.dart';
 import 'package:language_quest/data/study_settings_store.dart';
 import 'package:language_quest/logic/answer_checker.dart';
 import 'package:language_quest/logic/learn_session.dart';
+import 'package:language_quest/logic/morphology_engine.dart';
 import 'package:language_quest/logic/progress_service.dart';
 import 'package:language_quest/logic/srs_rules.dart';
 import 'package:language_quest/models/learning_item.dart';
@@ -546,7 +547,10 @@ void main() {
             if (step.kind == LearnStepKind.finalTyping) {
               expect(okRes.exactMatch, isTrue,
                   reason: '${item.itemId} STEP6 should exactMatch');
-              expect(step.correctAnswer, item.word.trim(), reason: item.itemId);
+              final expectedWord = MorphologyEngine.requiresDefiniteArticle(item)
+                  ? MorphologyEngine.definiteNounDisplay(item)
+                  : item.word.trim();
+              expect(step.correctAnswer, expectedWord, reason: item.itemId);
             }
 
             final badRes = AnswerChecker.check(
@@ -653,18 +657,18 @@ void main() {
       );
       await verifyControllerFinalTyping(
         itemId: 'noun_viaje',
-        validInputs: const ['el viaje', 'viaje'],
-        invalidInputs: const ['la viaje'],
+        validInputs: const ['el viaje'],
+        invalidInputs: const ['viaje', 'la viaje'],
       );
       await verifyControllerFinalTyping(
         itemId: 'noun_agua',
-        validInputs: const ['el agua', 'agua'],
-        invalidInputs: const ['la agua'],
+        validInputs: const ['el agua'],
+        invalidInputs: const ['agua', 'la agua'],
       );
       await verifyControllerFinalTyping(
         itemId: 'noun_vacaciones',
-        validInputs: const ['las vacaciones', 'vacaciones'],
-        invalidInputs: const ['la vacaciones'],
+        validInputs: const ['las vacaciones'],
+        invalidInputs: const ['vacaciones', 'la vacaciones'],
       );
     });
   });

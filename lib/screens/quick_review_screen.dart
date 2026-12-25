@@ -7,11 +7,13 @@ import '../data/content_repository.dart';
 import '../data/reminder_settings_store.dart';
 import '../data/study_settings_store.dart';
 import '../logic/choice_question_builder.dart';
+import '../logic/form_catalog.dart';
 import '../logic/progress_service.dart';
 import '../logic/session_builder.dart';
 import '../logic/srs_rules.dart';
 import '../logic/study_session.dart';
 import '../models/choice_question.dart';
+import '../models/question.dart';
 import '../models/study_settings.dart';
 import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_models.dart';
@@ -490,10 +492,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                   session: _session,
                   content: widget.content,
                   compact: true,
-                  preferredSurface: entry.formOccurrences
-                      ?.where((o) => o.formId == entry.anchorFormId)
-                      .map((o) => o.surface)
-                      .firstOrNull,
+                  preferredSurface: _preferredLetterChoiceSurface(entry),
                   autoAdvanceOnCorrect:
                       widget.studySettingsService.autoAdvanceOnCorrect,
                   onSubmitted: (ev) {
@@ -732,6 +731,21 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
         ),
       ],
     );
+  }
+
+  String? _preferredLetterChoiceSurface(SessionEntry entry) {
+    if (entry.question.questionType == QuestionType.word &&
+        entry.anchorFormId != null) {
+      final catalog = FormCatalog.of(widget.content);
+      final form = catalog.formById(entry.anchorFormId!);
+      if (form != null) {
+        return catalog.displaySurfaceFor(form, widget.content);
+      }
+    }
+    return entry.formOccurrences
+        ?.where((o) => o.formId == entry.anchorFormId)
+        .map((o) => o.surface)
+        .firstOrNull;
   }
 
   Widget _buildQuickActionFooter(BuildContext context) {

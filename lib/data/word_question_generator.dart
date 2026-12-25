@@ -1,11 +1,12 @@
+import '../logic/morphology_engine.dart';
 import '../models/learning_item.dart';
 import '../models/question.dart';
 
 /// 単語単体の問題がない単語のために、単語データから単語問題を作る。
 ///
 /// - 問題：日本語訳（quizMeaningJa。答えを含む括弧の補足は回答前は出さず、解説で表示する）、
-///   正解：スペイン語の基本形（動詞は原形）
-/// - 名詞は定冠詞つき（la leche など）も正解。冠詞の性の確認は既存の採点のまま。
+///   正解：スペイン語の基本形（動詞は原形、通常名詞は定冠詞付き）
+/// - 名詞は性・数・例外規則に応じた定冠詞（el hermano / la hermana / el agua / las vacaciones 等）を必須回答とする。
 /// - 問題IDは itemId から決まる（[idFor]）。再起動しても同じID。
 /// - 活用形・品詞変化などの自動生成問題（[conjIdPrefix] / [inflIdPrefix]）も
 ///   [isGeneratedId] で識別し、問題データ（questions.json）の文章数には含めない。
@@ -47,9 +48,9 @@ class WordQuestionGenerator {
   static Question generate(LearningItem item) {
     final word = item.word.trim();
     final noun = item.noun;
-    final accepted = <String>[
-      if (noun != null) '${_capitalize('${noun.article} $word')}.',
-    ];
+    final needsDefinite = MorphologyEngine.requiresDefiniteArticle(item);
+    final answerForm =
+        needsDefinite ? MorphologyEngine.definiteNounDisplay(item) : word;
     final String explanation;
     if (noun == null) {
       explanation = '$word = ${item.meaningJa}';
@@ -63,12 +64,12 @@ class WordQuestionGenerator {
     return Question(
       questionId: idFor(item.itemId),
       promptJa: item.quizMeaningJa,
-      answerEs: '${_capitalize(word)}.',
-      acceptedAnswers: List.unmodifiable(accepted),
+      answerEs: '${_capitalize(answerForm)}.',
+      acceptedAnswers: const [],
       explanationJa: explanation,
       targetItemIds: List.unmodifiable([item.itemId]),
       targetWordForms: Map.unmodifiable({
-        item.itemId: List<String>.unmodifiable([word]),
+        item.itemId: List<String>.unmodifiable([answerForm]),
       }),
       sentenceLevel: item.difficultyLevel,
       questionType: QuestionType.word,

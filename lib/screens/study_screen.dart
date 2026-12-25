@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../data/content_repository.dart';
 import '../data/study_settings_store.dart';
 import '../logic/choice_question_builder.dart';
+import '../logic/form_catalog.dart';
 import '../logic/session_builder.dart';
 import '../logic/srs_rules.dart';
 import '../logic/study_session.dart';
@@ -540,10 +541,7 @@ class _StudyScreenState extends State<StudyScreen> {
                     question: question,
                     session: _session,
                     content: widget.content,
-                    preferredSurface: entry.formOccurrences
-                        ?.where((o) => o.formId == entry.anchorFormId)
-                        .map((o) => o.surface)
-                        .firstOrNull,
+                    preferredSurface: _preferredLetterChoiceSurface(entry),
                     autoAdvanceOnCorrect:
                         _settingsService.autoAdvanceOnCorrect,
                     onPendingChanged: (pending) {
@@ -762,6 +760,21 @@ class _StudyScreenState extends State<StudyScreen> {
         ],
       ),
     );
+  }
+
+  String? _preferredLetterChoiceSurface(SessionEntry entry) {
+    if (entry.question.questionType == QuestionType.word &&
+        entry.anchorFormId != null) {
+      final catalog = FormCatalog.of(widget.content);
+      final form = catalog.formById(entry.anchorFormId!);
+      if (form != null) {
+        return catalog.displaySurfaceFor(form, widget.content);
+      }
+    }
+    return entry.formOccurrences
+        ?.where((o) => o.formId == entry.anchorFormId)
+        .map((o) => o.surface)
+        .firstOrNull;
   }
 
   List<Widget> _buildFeedback(BuildContext context) {

@@ -201,6 +201,7 @@ class _WordListScreenState extends State<WordListScreen> {
       showDragHandle: true,
       builder: (ctx) => _WordDetailSheet(
         item: item,
+        content: content,
         forms: forms,
         progress: progress,
         summaryState: summaryState,
@@ -755,6 +756,7 @@ class _WordTile extends StatelessWidget {
 class _WordDetailSheet extends StatelessWidget {
   const _WordDetailSheet({
     required this.item,
+    required this.content,
     required this.forms,
     required this.progress,
     required this.summaryState,
@@ -763,6 +765,7 @@ class _WordDetailSheet extends StatelessWidget {
   });
 
   final LearningItem item;
+  final ContentRepository content;
   final List<WordFormEntry> forms;
   final Progress progress;
   final MemoryState summaryState;
@@ -797,12 +800,21 @@ class _WordDetailSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        item.word,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
+                      if (item.noun != null)
+                        NounWithArticle(
+                          item.noun!,
+                          colored: false,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      else
+                        Text(
+                          item.word,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
                       Text(item.meaningJa, style: theme.textTheme.titleMedium),
                     ],
                   ),
@@ -886,7 +898,7 @@ class _WordDetailSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  form.surface,
+                  FormCatalog.of(content).displaySurfaceFor(form, content),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

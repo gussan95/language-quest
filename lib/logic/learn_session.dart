@@ -171,19 +171,21 @@ class LearnSessionBuilder {
     final sampleSentences = _sampleSentencesFor(content, item);
 
     // STEP 1: 基本情報の確認カード
-    final cardSpeak = nounInf != null && !nounInf.isAlwaysPlural
-        ? '${nounInf.defArticleSg} $word'
+    final needsDefinite = MorphologyEngine.requiresDefiniteArticle(item);
+    final displayWord = needsDefinite
+        ? MorphologyEngine.definiteNounDisplay(item)
         : word;
+    final cardSpeak = displayWord;
     steps.add(LearnStep(
       stepId: 'intro',
       stageNumber: 1,
       kind: LearnStepKind.introCard,
       titleJa: 'STEP 1：基本情報',
       instructionJa: 'まずは意味・発音・つづりを覚えましょう。',
-      promptMain: word,
+      promptMain: displayWord,
       promptSub: item.meaningJa,
-      correctAnswer: word,
-      explanationJa: '${item.word} = ${item.meaningJa}',
+      correctAnswer: displayWord,
+      explanationJa: '$displayWord = ${item.meaningJa}',
       speakText: cardSpeak,
       nounInflection: nounInf,
       exampleSentences: sampleSentences,
@@ -204,11 +206,9 @@ class LearnSessionBuilder {
       kind: LearnStepKind.choiceEsToJa,
       titleJa: 'STEP 2：意味の確認',
       instructionJa: '次のスペイン語の意味として正しいものを選んでください。',
-      promptMain: nounInf != null && !nounInf.isAlwaysPlural
-          ? '${nounInf.defArticleSg} $word'
-          : word,
+      promptMain: displayWord,
       correctAnswer: item.quizMeaningJa,
-      explanationJa: '$word = ${item.meaningJa}',
+      explanationJa: '$displayWord = ${item.meaningJa}',
       options: esToJaOptions,
       speakText: cardSpeak,
     ));
@@ -216,21 +216,24 @@ class LearnSessionBuilder {
     // STEP 3: 日本語 → スペイン語（4択）
     final jaToEsOptions = DistractorGenerator.generateWordOptions(
       target: item,
-      correctText: word,
+      correctText: displayWord,
       esToJa: false,
       content: content,
       progress: progress,
       random: random,
+      includeDefiniteArticleForNouns: needsDefinite,
     );
     steps.add(LearnStep(
       stepId: 'ja_to_es',
       stageNumber: 3,
       kind: LearnStepKind.choiceJaToEs,
       titleJa: 'STEP 3：スペイン語の確認',
-      instructionJa: '次の日本語にあてはまるスペイン語を選んでください。',
+      instructionJa: needsDefinite
+          ? '次の日本語にあてはまるスペイン語（定冠詞つき）を選んでください。'
+          : '次の日本語にあてはまるスペイン語を選んでください。',
       promptMain: item.quizMeaningJa,
-      correctAnswer: word,
-      explanationJa: '${item.meaningJa} = $word',
+      correctAnswer: displayWord,
+      explanationJa: '${item.meaningJa} = $displayWord',
       options: jaToEsOptions,
       speakText: cardSpeak,
     ));
@@ -360,8 +363,8 @@ class LearnSessionBuilder {
         instructionJa: '名詞の性と冠詞、単数・複数の形を確認しましょう。',
         promptMain: cardSpeak,
         promptSub: nounInf.noteJa ?? '${nounInf.gender.label}です。冠詞とセットで覚えましょう。',
-        correctAnswer: word,
-        explanationJa: '${nounInf.defArticleSg} $word = ${item.meaningJa}',
+        correctAnswer: displayWord,
+        explanationJa: '$displayWord = ${item.meaningJa}',
         speakText: cardSpeak,
         nounInflection: nounInf,
         exampleSentences: sampleSentences,
@@ -503,11 +506,11 @@ class LearnSessionBuilder {
       titleJa: 'STEP 6：つづりの確認（入力必須）',
       instructionJa: item.type == 'verb'
           ? '次の意味の動詞の原形を入力してください。'
-          : (nounInf != null
-              ? '次の意味のスペイン語を入力してください（冠詞つきでも正解）。'
+          : (needsDefinite
+              ? '次の意味のスペイン語を定冠詞つきで入力してください。'
               : '次の意味のスペイン語を入力してください。'),
       promptMain: item.quizMeaningJa,
-      correctAnswer: word,
+      correctAnswer: displayWord,
       explanationJa: baseQuestion.explanationJa,
       speakText: cardSpeak,
       checkQuestion: baseQuestion,

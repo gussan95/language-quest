@@ -48,6 +48,25 @@ class FormCatalog {
   /// 形態IDからエントリを取得
   WordFormEntry? formById(String formId) => _byFormId[formId];
 
+  /// 単語表示・単語復習・文字選択式・詳細画面用の表層表記を返す。
+  /// 既存の形態データ（[WordFormEntry.formId] / [WordFormEntry.surface]）は変更せず、
+  /// 定冠詞が必要な名詞にのみ性・数・例外規則に基づいた定冠詞を付与する。
+  String displaySurfaceFor(WordFormEntry form, ContentRepository content) {
+    if (form.posType == 'noun') {
+      final item = content.itemById(form.itemId);
+      if (item != null && MorphologyEngine.requiresDefiniteArticle(item)) {
+        final inf = MorphologyEngine.nounInflectionFor(item);
+        if (inf != null) {
+          final article = (inf.isAlwaysPlural || form.formTag == 'plural')
+              ? inf.defArticlePl
+              : inf.defArticleSg;
+          return '$article ${form.surface}';
+        }
+      }
+    }
+    return form.surface;
+  }
+
   /// 親単語の必須学習形態一覧
   List<WordFormEntry> requiredFormsFor(String itemId) {
     final list = _byItem[itemId] ?? const [];

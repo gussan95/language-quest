@@ -27,9 +27,13 @@ class GenderError {
   final String wrongArticle;
   final String correctArticle;
 
-  /// 「el leche → la leche（女性名詞）」
-  String get message =>
-      '$wrongArticle $form → $correctArticle $form（${noun.gender.label}）';
+  /// 定冠詞が欠落していた場合か（例：`hermano` のように冠詞未入力）
+  bool get isMissingArticle => wrongArticle.isEmpty;
+
+  /// 「el leche → la leche（女性名詞）」または「hermano → el hermano（男性名詞・定冠詞必須）」
+  String get message => isMissingArticle
+      ? '$form → $correctArticle $form（${noun.gender.label}・定冠詞必須）'
+      : '$wrongArticle $form → $correctArticle $form（${noun.gender.label}）';
 }
 
 class AnswerCheckResult {
@@ -192,6 +196,7 @@ class AnswerChecker {
       }
       final forms = question.targetWordForms[itemId] ?? const [];
       var found = false;
+      final noun = nouns[itemId];
       for (final form in forms) {
         final strictForm = tokenize(form, foldAccents: false);
         final int at;
@@ -200,24 +205,54 @@ class AnswerChecker {
         } else {
           at = _indexOfSequence(strictInput, strictForm);
         }
-        if (at < 0) {
-          continue;
+        if (at >= 0) {
+          found = true;
+          if (noun != null && at > 0) {
+            final before = looseInput[at - 1];
+            if (NounInfo.isArticle(before) &&
+                !noun.articleMatches(before, form)) {
+              genderErrors[itemId] = GenderError(
+                noun: noun,
+                form: form,
+                wrongArticle: before,
+                correctArticle: noun.correctArticleFor(before, form),
+              );
+            }
+          }
+          break;
         }
-        found = true;
-        final noun = nouns[itemId];
-        if (noun != null && at > 0) {
-          final before = looseInput[at - 1];
-          if (NounInfo.isArticle(before) &&
-              !noun.articleMatches(before, form)) {
-            genderErrors[itemId] = GenderError(
-              noun: noun,
-              form: form,
-              wrongArticle: before,
-              correctArticle: noun.correctArticleFor(before, form),
-            );
+
+        // 単語問題で定冠詞付き名詞（el hermano / la agua / las vacaciones 等）が必須の場合、
+        // 名詞本体のみ合っていれば「冠詞欠落」または「冠詞誤り」として名詞本体の誤りと区別する。
+        if (question.questionType == QuestionType.word &&
+            noun != null &&
+            strictForm.length >= 2 &&
+            const {'el', 'la', 'los', 'las'}.contains(strictForm.first)) {
+          final expectedArticle = strictForm.first;
+          final bareTokens = strictForm.sublist(1);
+          final bareText = bareTokens.join(' ');
+          final int bareAt;
+          if (allowSpecialCharOmission) {
+            bareAt = _indexOfSequenceOmissionAware(strictInput, bareTokens);
+          } else {
+            bareAt = _indexOfSequence(strictInput, bareTokens);
+          }
+          if (bareAt >= 0) {
+            final before = bareAt > 0 ? looseInput[bareAt - 1] : '';
+            if (before != expectedArticle) {
+              found = true;
+              final wrongArticle =
+                  NounInfo.isArticle(before) ? before : '';
+              genderErrors[itemId] = GenderError(
+                noun: noun,
+                form: bareText,
+                wrongArticle: wrongArticle,
+                correctArticle: expectedArticle,
+              );
+              break;
+            }
           }
         }
-        break;
       }
       results[itemId] = found && !genderErrors.containsKey(itemId);
     }

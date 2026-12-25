@@ -113,20 +113,24 @@ class GrammarExplainer {
       return explanations;
     }
 
-    // 2. 冠詞（性）の誤り
+    // 2. 冠詞（性・数・欠落）の誤り
     for (final entry in result.genderErrors.entries) {
       final itemId = entry.key;
       final gErr = entry.value;
       final item = content.itemById(itemId);
+      final reason = gErr.isMissingArticle
+          ? '定冠詞が抜けています。${gErr.form} は${gErr.noun.gender.label}のため、定冠詞 ${gErr.correctArticle} を付けて「${gErr.correctArticle} ${gErr.form}」と回答します。'
+          : '${gErr.form} は${gErr.noun.gender.label}のため、冠詞は ${gErr.correctArticle} を使用します。';
       explanations.add(GrammarExplanation(
         itemId: itemId,
         lemma: item?.word ?? gErr.form,
         meaningJa: item?.meaningJa ?? '',
         mistakeKind: MistakeKind.article,
-        userForm: '${gErr.wrongArticle} ${gErr.form}',
+        userForm: gErr.isMissingArticle
+            ? gErr.form
+            : '${gErr.wrongArticle} ${gErr.form}',
         correctForm: '${gErr.correctArticle} ${gErr.form}',
-        reasonJa:
-            '${gErr.form} は${gErr.noun.gender.label}のため、冠詞は ${gErr.correctArticle} を使用します。',
+        reasonJa: reason,
       ));
     }
 
@@ -352,13 +356,18 @@ class GrammarExplainer {
       }
     }
 
-    // 名詞の単数・複数照合
+    // 名詞の単数・複数照合（定冠詞付き expectedSurface にも対応）
     final noun = MorphologyEngine.nounInflectionFor(item);
     if (noun != null && noun.plural != null && noun.plural != noun.singular) {
       final sg = noun.singular;
       final pl = noun.plural!;
-      final isExpectPl = expLower == pl.toLowerCase();
-      final isExpectSg = expLower == sg.toLowerCase();
+      final expTokens = AnswerChecker.tokenize(expectedSurface, foldAccents: false);
+      final bareExpLower = (expTokens.length >= 2 &&
+              const {'el', 'la', 'los', 'las'}.contains(expTokens.first))
+          ? expTokens.sublist(1).join(' ')
+          : expLower;
+      final isExpectPl = bareExpLower == pl.toLowerCase();
+      final isExpectSg = bareExpLower == sg.toLowerCase();
       final wrongForm = isExpectPl && userTokens.contains(sg.toLowerCase())
           ? sg
           : (isExpectSg && userTokens.contains(pl.toLowerCase()) ? pl : null);
@@ -373,7 +382,7 @@ class GrammarExplainer {
           correctForm: expectedSurface,
           correctLabelJa: isExpectPl ? '複数形' : '単数形',
           reasonJa:
-              '単数形は $sg、複数形は $pl です。ここでは${isExpectPl ? '複数形' : '単数形'}を使用します。',
+              '単数形は ${noun.defArticleSg} $sg、複数形は ${noun.defArticlePl} $pl です。ここでは${isExpectPl ? '複数形' : '単数形'}を使用します。',
           paradigmTitleJa: '${noun.singular} の単数・複数',
           paradigmRows: [
             GrammarParadigmRow(

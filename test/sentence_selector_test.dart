@@ -226,22 +226,27 @@ void main() {
       final q = WordQuestionGenerator.generate(leche);
       expect(q.questionId, 'auto_word_noun_leche');
       expect(q.promptJa, '牛乳');
-      expect(q.answerEs, 'Leche.');
-      expect(q.acceptedAnswers, ['La leche.']);
+      expect(q.answerEs, 'La leche.');
+      expect(q.acceptedAnswers, isEmpty);
       expect(q.questionType, QuestionType.word);
       expect(q.targetItemIds, ['noun_leche']);
+      expect(q.targetWordForms['noun_leche'], ['la leche']);
       expect(q.explanationJa, contains('女性名詞・la leche'));
     });
 
-    test('[10] 既存の採点で判定できる（名詞の性の確認もそのまま）', () {
+    test('[10] 既存の採点で判定できる（定冠詞必須・欠落/誤りを区別）', () {
       final q = WordQuestionGenerator.generate(leche);
       final nouns = {'noun_leche': leche.noun!};
-      expect(AnswerChecker.check(q, 'leche', nouns: nouns).exactMatch, isTrue);
+      final missing = AnswerChecker.check(q, 'leche', nouns: nouns);
+      expect(missing.exactMatch, isFalse);
+      expect(missing.itemResults['noun_leche'], isFalse);
+      expect(missing.genderErrors['noun_leche']?.isMissingArticle, isTrue);
       expect(
           AnswerChecker.check(q, 'la leche', nouns: nouns).exactMatch, isTrue);
       final wrong = AnswerChecker.check(q, 'el leche', nouns: nouns);
       expect(wrong.itemResults['noun_leche'], isFalse);
       expect(wrong.genderErrors.keys, ['noun_leche']);
+      expect(wrong.genderErrors['noun_leche']?.isMissingArticle, isFalse);
     });
 
     test('動詞は原形で答える', () {

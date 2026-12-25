@@ -6,6 +6,7 @@ import '../models/noun_gender.dart';
 import '../models/progress.dart';
 import '../models/question.dart';
 import 'answer_checker.dart';
+import 'morphology_engine.dart';
 import 'srs_rules.dart';
 
 /// 動詞の活用形（人称・原形）の分類。
@@ -332,6 +333,7 @@ class DistractorGenerator {
     required Progress progress,
     required Random random,
     Set<String> forbiddenTexts = const {},
+    bool includeDefiniteArticleForNouns = false,
     int maxOptions = defaultOptionCount,
   }) {
     final playerLevel = progress.unlockedLevel;
@@ -363,7 +365,10 @@ class DistractorGenerator {
       if (esToJa) {
         return item.quizMeaningJa;
       }
-      final w = item.word.trim();
+      final w = includeDefiniteArticleForNouns &&
+              MorphologyEngine.requiresDefiniteArticle(item)
+          ? MorphologyEngine.definiteNounDisplay(item)
+          : item.word.trim();
       return _matchInitialCase(correctText, w);
     }
 

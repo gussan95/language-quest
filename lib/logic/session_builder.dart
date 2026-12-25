@@ -1111,18 +1111,20 @@ class SessionBuilder {
 
     // それでも一致問題がなければ当該形態から安全な単体問題を生成（放置防止）
     if (matchedQuestions.isEmpty) {
+      final displaySurface = catalog.displaySurfaceFor(anchor, content);
       final prompt = anchor.isInfinitive || anchor.formTag == 'base'
           ? item.quizMeaningJa
           : '${item.quizMeaningJa}（${anchor.labelJa}）';
+      final explanationSurface = displaySurface;
       final fallbackQ = Question(
         questionId: 'auto_form_${anchor.itemId}_${anchor.formTag}',
         promptJa: prompt,
-        answerEs: anchor.surface,
+        answerEs: '$displaySurface.',
         explanationJa:
-            '${anchor.surface}（${anchor.labelJa}）= ${item.meaningJa}（原形：${item.word}）',
+            '$explanationSurface（${anchor.labelJa}）= ${item.meaningJa}（原形：${item.word}）',
         targetItemIds: List.unmodifiable([item.itemId]),
         targetWordForms: Map.unmodifiable({
-          item.itemId: List<String>.unmodifiable([anchor.surface]),
+          item.itemId: List<String>.unmodifiable([displaySurface]),
         }),
         sentenceLevel: item.difficultyLevel,
         questionType: QuestionType.word,

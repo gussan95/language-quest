@@ -693,6 +693,74 @@ class MorphologyEngine {
     );
   }
 
+  /// 通常定冠詞を付けない固有名詞トークン集合（`ChoiceQuestionBuilder.properNounTokens` 同期）。
+  static const Set<String> _properNounTokens = {
+    'maría',
+    'carlos',
+    'ryota',
+    'pochi',
+    'tokio',
+    'españa',
+    'colombia',
+    'japón',
+    'méxico',
+    'argentina',
+    'perú',
+    'chile',
+    'madrid',
+    'lima',
+    'bogotá',
+    'ana',
+    'luis',
+    'pedro',
+    'elena',
+    'sofía',
+    'juan',
+    'mateo',
+    'lucía',
+    'carmen',
+    'diego',
+  };
+
+  /// 名詞の学習・単語復習問題で定冠詞付き形式を必須とする対象か。
+  /// 固有名詞（辞書登録・大文字始まり）や名詞以外の品詞には一律適用しない。
+  static bool requiresDefiniteArticle(LearningItem item) {
+    if (item.type != 'noun' || item.noun == null) {
+      return false;
+    }
+    final word = item.word.trim();
+    if (word.isEmpty) {
+      return false;
+    }
+    final first = word[0];
+    if (first == first.toUpperCase() && first != first.toLowerCase()) {
+      return false;
+    }
+    if (_properNounTokens.contains(word.toLowerCase())) {
+      return false;
+    }
+    return true;
+  }
+
+  /// 名詞の性・数・例外規則に基づいた定冠詞付き表記（例：`el hermano` / `los hermanos` / `el agua` / `las vacaciones`）。
+  /// 複数形を持たない名詞に [plural] = true が指定されても無理に複数形は生成せず単数定冠詞付きを返す。
+  static String definiteNounDisplay(
+    LearningItem item, {
+    bool plural = false,
+  }) {
+    final inf = nounInflectionFor(item);
+    if (inf == null) {
+      return item.word.trim();
+    }
+    if (inf.isAlwaysPlural) {
+      return '${inf.defArticlePl} ${inf.singular}';
+    }
+    if (plural && inf.plural != null) {
+      return '${inf.defArticlePl} ${inf.plural}';
+    }
+    return '${inf.defArticleSg} ${inf.singular}';
+  }
+
   /// 名詞の性別・冠詞・単複変化データを返す。名詞以外は null。
   static NounInflection? nounInflectionFor(LearningItem item) {
     final noun = item.noun;

@@ -697,7 +697,7 @@
     "questionType": "word",
     "sentenceLevel": 1,
     "promptJa": "水。",
-    "answerEs": "Agua.",
+    "answerEs": "El agua.",
     "acceptedAnswers": [],
     "explanationJa": "agua = 水［女性名詞・el agua］",
     "targetItemIds": [
@@ -705,7 +705,7 @@
     ],
     "targetWordForms": {
       "noun_agua": [
-        "agua"
+        "el agua"
       ]
     }
   },
@@ -714,7 +714,7 @@
     "questionType": "word",
     "sentenceLevel": 1,
     "promptJa": "コーヒー。",
-    "answerEs": "Café.",
+    "answerEs": "El café.",
     "acceptedAnswers": [],
     "explanationJa": "café = コーヒー［男性名詞・el café］",
     "targetItemIds": [
@@ -722,7 +722,7 @@
     ],
     "targetWordForms": {
       "noun_cafe": [
-        "café"
+        "el café"
       ]
     }
   },
@@ -731,7 +731,7 @@
     "questionType": "word",
     "sentenceLevel": 1,
     "promptJa": "牛乳。",
-    "answerEs": "Leche.",
+    "answerEs": "La leche.",
     "acceptedAnswers": [],
     "explanationJa": "leche = 牛乳［女性名詞・la leche］",
     "targetItemIds": [
@@ -739,7 +739,7 @@
     ],
     "targetWordForms": {
       "noun_leche": [
-        "leche"
+        "la leche"
       ]
     }
   },
@@ -748,7 +748,7 @@
     "questionType": "word",
     "sentenceLevel": 1,
     "promptJa": "パン。",
-    "answerEs": "Pan.",
+    "answerEs": "El pan.",
     "acceptedAnswers": [],
     "explanationJa": "pan = パン［男性名詞・el pan］",
     "targetItemIds": [
@@ -756,7 +756,7 @@
     ],
     "targetWordForms": {
       "noun_pan": [
-        "pan"
+        "el pan"
       ]
     }
   },
@@ -764,18 +764,16 @@
     "questionId": "q035",
     "questionType": "word",
     "sentenceLevel": 1,
-    "promptJa": "りんご（1個）。",
-    "answerEs": "Una manzana.",
-    "acceptedAnswers": [
-      "Manzana."
-    ],
-    "explanationJa": "una = 1つの（女性名詞）\nmanzana = りんご［女性名詞・la manzana］",
+    "promptJa": "りんご。",
+    "answerEs": "La manzana.",
+    "acceptedAnswers": [],
+    "explanationJa": "manzana = りんご［女性名詞・la manzana］",
     "targetItemIds": [
       "noun_manzana"
     ],
     "targetWordForms": {
       "noun_manzana": [
-        "manzana"
+        "la manzana"
       ]
     }
   },
@@ -784,7 +782,7 @@
     "questionType": "word",
     "sentenceLevel": 1,
     "promptJa": "お茶。",
-    "answerEs": "Té.",
+    "answerEs": "El té.",
     "acceptedAnswers": [],
     "explanationJa": "té = お茶（紅茶）［男性名詞・el té］",
     "targetItemIds": [
@@ -792,7 +790,7 @@
     ],
     "targetWordForms": {
       "noun_te": [
-        "té"
+        "el té"
       ]
     }
   },
@@ -800,18 +798,16 @@
     "questionId": "q037",
     "questionType": "word",
     "sentenceLevel": 1,
-    "promptJa": "犬（1匹）。",
-    "answerEs": "Un perro.",
-    "acceptedAnswers": [
-      "Perro."
-    ],
-    "explanationJa": "un = 1つの（男性名詞）\nperro = 犬［男性名詞・el perro］",
+    "promptJa": "犬。",
+    "answerEs": "El perro.",
+    "acceptedAnswers": [],
+    "explanationJa": "perro = 犬［男性名詞・el perro］",
     "targetItemIds": [
       "noun_perro"
     ],
     "targetWordForms": {
       "noun_perro": [
-        "perro"
+        "el perro"
       ]
     }
   },
@@ -819,18 +815,16 @@
     "questionId": "q038",
     "questionType": "word",
     "sentenceLevel": 1,
-    "promptJa": "家（1軒）。",
-    "answerEs": "Una casa.",
-    "acceptedAnswers": [
-      "Casa."
-    ],
-    "explanationJa": "una = 1つの（女性名詞）\ncasa = 家［女性名詞・la casa］",
+    "promptJa": "家。",
+    "answerEs": "La casa.",
+    "acceptedAnswers": [],
+    "explanationJa": "casa = 家［女性名詞・la casa］",
     "targetItemIds": [
       "daily_casa"
     ],
     "targetWordForms": {
       "daily_casa": [
-        "casa"
+        "la casa"
       ]
     }
   },
@@ -838,18 +832,16 @@
     "questionId": "q039",
     "questionType": "word",
     "sentenceLevel": 1,
-    "promptJa": "本（1冊）。",
-    "answerEs": "Un libro.",
-    "acceptedAnswers": [
-      "Libro."
-    ],
-    "explanationJa": "un = 1つの（男性名詞）\nlibro = 本［男性名詞・el libro］",
+    "promptJa": "本。",
+    "answerEs": "El libro.",
+    "acceptedAnswers": [],
+    "explanationJa": "libro = 本［男性名詞・el libro］",
     "targetItemIds": [
       "noun_libro"
     ],
     "targetWordForms": {
       "noun_libro": [
-        "libro"
+        "el libro"
       ]
     }
   },
@@ -858,7 +850,7 @@
     "questionType": "word",
     "sentenceLevel": 1,
     "promptJa": "音楽。",
-    "answerEs": "Música.",
+    "answerEs": "La música.",
     "acceptedAnswers": [],
     "explanationJa": "música = 音楽［女性名詞・la música］",
     "targetItemIds": [
@@ -866,7 +858,7 @@
     ],
     "targetWordForms": {
       "noun_musica": [
-        "música"
+        "la música"
       ]
     }
   },
@@ -876,16 +868,14 @@
     "sentenceLevel": 1,
     "promptJa": "トイレ。",
     "answerEs": "El baño.",
-    "acceptedAnswers": [
-      "Baño."
-    ],
+    "acceptedAnswers": [],
     "explanationJa": "el = その（男性名詞の定冠詞）\nbaño = トイレ［男性名詞・el baño］",
     "targetItemIds": [
       "noun_bano"
     ],
     "targetWordForms": {
       "noun_bano": [
-        "baño"
+        "el baño"
       ]
     }
   },
@@ -893,16 +883,16 @@
     "questionId": "q042",
     "questionType": "word",
     "sentenceLevel": 1,
-    "promptJa": "助けて！",
-    "answerEs": "¡Ayuda!",
+    "promptJa": "助け。",
+    "answerEs": "La ayuda.",
     "acceptedAnswers": [],
-    "explanationJa": "ayuda = 助け［女性名詞・la ayuda］\n叫ぶときにもそのまま使えます。",
+    "explanationJa": "ayuda = 助け［女性名詞・la ayuda］\n叫ぶときは ¡Ayuda! とも言えます。",
     "targetItemIds": [
       "noun_ayuda"
     ],
     "targetWordForms": {
       "noun_ayuda": [
-        "ayuda"
+        "la ayuda"
       ]
     }
   },

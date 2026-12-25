@@ -433,7 +433,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('次の意味のスペイン語を入力してください（冠詞つきでも正解）。'), findsOneWidget);
+    expect(find.text('次の意味のスペイン語を定冠詞つきで入力してください。'), findsOneWidget);
   });
 
   testWidgets('ホーム画面のバックアップ／復元ダイアログでデータ検証と復元ができる', (tester) async {
