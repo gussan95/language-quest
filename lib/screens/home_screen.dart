@@ -20,6 +20,7 @@ import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_coordinator.dart';
 import '../update/app_update_models.dart';
 import '../update/app_update_service.dart';
+import '../widgets/compact_buttons.dart';
 import 'learn_screen.dart';
 import 'settings_screen.dart';
 import 'study_screen.dart';
@@ -591,7 +592,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           key: const Key('bannerUpdateButton'),
                           onPressed: () =>
                               _openUpdateDialog(autoStartDownload: true),
-                          child: const Text('今すぐ更新'),
+                          child: const SingleLineButtonText('今すぐ更新'),
                         ),
                       ],
                     ),
@@ -612,10 +613,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           Icon(Icons.menu_book_outlined,
                               color: theme.colorScheme.primary),
                           const SizedBox(width: 8),
-                          Text(
-                            '学習モード',
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold),
+                          Expanded(
+                            child: Text(
+                              '学習モード',
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
                           ),
                         ],
                       ),
@@ -633,7 +636,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: 54,
+                        height: 50,
                         child: FilledButton(
                           key: Key(hasResumeLearn
                               ? 'resumeLearnButton'
@@ -641,9 +644,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           onPressed: (hasResumeLearn || unlearnedCount > 0)
                               ? _startLearn
                               : null,
-                          child: Text(
+                          child: SingleLineButtonText(
                             learnLabel,
-                            style: const TextStyle(fontSize: 17),
+                            style: const TextStyle(fontSize: 16.5),
                           ),
                         ),
                       ),
@@ -665,10 +668,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           Icon(Icons.psychology_outlined,
                               color: theme.colorScheme.secondary),
                           const SizedBox(width: 8),
-                          Text(
-                            '定着モード',
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold),
+                          Expanded(
+                            child: Text(
+                              '定着モード',
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
                           ),
                         ],
                       ),
@@ -701,14 +706,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: 54,
+                        height: 50,
                         child: FilledButton.tonal(
                           key: const Key('startRetentionButton'),
                           onPressed: shortMidDueCount > 0
                               ? () => _startRetention(
                                   scope: RetentionScope.shortAndMid)
                               : null,
-                          child: Text(
+                          child: SingleLineButtonText(
                             '復習を開始する（${breakdown.shortAndMidWords}単語・$shortMidDueCount形態）',
                             style: const TextStyle(fontSize: 16),
                           ),
@@ -771,7 +776,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: 54,
+                        height: 50,
                         child: FilledButton(
                           key: const Key('startChallengeButton'),
                           style: FilledButton.styleFrom(
@@ -781,7 +786,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ? () => _startRetention(
                                   scope: RetentionScope.longTermChallenge)
                               : null,
-                          child: Text(
+                          child: SingleLineButtonText(
                             'チャレンジ開始（${breakdown.longTermDueWords}単語・$longTermDueCount形態）',
                             style: const TextStyle(fontSize: 16),
                           ),
@@ -841,16 +846,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const SizedBox(height: 8),
                           SegmentedButton<StudyMode>(
                             key: const Key('studyModeSelector'),
+                            style: const ButtonStyle(
+                              padding: WidgetStatePropertyAll(
+                                EdgeInsets.symmetric(horizontal: 6),
+                              ),
+                            ),
                             segments: const [
                               ButtonSegment<StudyMode>(
                                 value: StudyMode.choice,
-                                icon: Icon(Icons.touch_app),
-                                label: Text('選択式', key: Key('modeChoice')),
+                                icon: Icon(Icons.touch_app, size: 18),
+                                label: SingleLineButtonText(
+                                  '選択式',
+                                  key: Key('modeChoice'),
+                                ),
                               ),
                               ButtonSegment<StudyMode>(
                                 value: StudyMode.typing,
-                                icon: Icon(Icons.keyboard),
-                                label: Text('入力式', key: Key('modeTyping')),
+                                icon: Icon(Icons.keyboard, size: 18),
+                                label: SingleLineButtonText(
+                                  '入力式',
+                                  key: Key('modeTyping'),
+                                ),
                               ),
                             ],
                             selected: {mode},
@@ -884,9 +900,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 key: const Key('wordListButton'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                ),
                 onPressed: _openWordList,
                 icon: const Icon(Icons.list_alt),
-                label: const Text('単語一覧（定着段階）'),
+                label: const SingleLineButtonText('単語一覧（定着段階）'),
               ),
               if ((_reminderCoordinator?.isSupported ?? false) &&
                   learnedCount > 0)
@@ -925,19 +944,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   FilledButton.tonal(
                                     key: const Key('homeAddWidgetButton'),
                                     onPressed: _addWidgetFromPrompt,
-                                    child: const Text('ウィジェットを追加する'),
+                                    child: const SingleLineButtonText(
+                                      'ウィジェットを追加する',
+                                    ),
                                   ),
                                   OutlinedButton(
                                     key: const Key('homeWidgetGuideButton'),
                                     onPressed: () =>
                                         showWidgetSetupGuideDialog(context),
-                                    child: const Text('設定方法を見る'),
+                                    child: const SingleLineButtonText(
+                                      '設定方法を見る',
+                                    ),
                                   ),
                                   TextButton(
                                     key: const Key('homeDismissWidgetButton'),
                                     onPressed: () => _reminderSettingsService
                                         .dismissWidgetPrompt(),
-                                    child: const Text('後で設定する'),
+                                    child: const SingleLineButtonText(
+                                      '後で設定する',
+                                    ),
                                   ),
                                 ],
                               ),
@@ -957,17 +982,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     TextButton(
                       key: const Key('appUpdateButton'),
                       onPressed: () => _openUpdateDialog(),
-                      child: const Text('アップデート'),
+                      child: const SingleLineButtonText('アップデート'),
                     ),
                   TextButton(
                     key: const Key('backupButton'),
                     onPressed: _openBackupDialog,
-                    child: const Text('バックアップ / 復元'),
+                    child: const SingleLineButtonText('バックアップ / 復元'),
                   ),
                   TextButton(
                     key: const Key('resetButton'),
                     onPressed: _confirmReset,
-                    child: const Text('学習データをリセット'),
+                    child: const SingleLineButtonText('学習データをリセット'),
                   ),
                 ],
               ),
@@ -994,7 +1019,17 @@ class _StatRow extends StatelessWidget {
         children: [
           Expanded(child: Text(label, style: style)),
           const SizedBox(width: 8),
-          Text(value, style: style?.copyWith(fontWeight: FontWeight.bold)),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: style?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
         ],
       ),
     );

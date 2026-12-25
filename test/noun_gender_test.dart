@@ -714,8 +714,11 @@ void main() {
     }
 
     // 3. 学習モード STEP 1 でも無彩色かつ el agua 注記が表示される
+    // 並行学習のランダム出題に依存せず noun_agua を確実に表示するため noun_libro は既習とする
     final learnService = await ProgressService.load(
-      InMemoryProgressStore(),
+      InMemoryProgressStore(
+        Progress(states: {'noun_libro': readyForReviewState('noun_libro')}),
+      ),
       clock: FakeClock(now).call,
       content: content,
     );

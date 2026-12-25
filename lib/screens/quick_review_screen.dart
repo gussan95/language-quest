@@ -17,6 +17,7 @@ import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_models.dart';
 import '../speech/speech_services.dart';
 import '../widgets/choice_study_panel.dart';
+import '../widgets/compact_buttons.dart';
 import '../widgets/letter_choice_panel.dart';
 import '../widgets/spanish_char_bar.dart';
 import '../widgets/speech_widgets.dart';
@@ -205,7 +206,8 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
     }
     _speech?.recognition.cancel();
     setState(() => _session.check(_input.text));
-    _focusInput();
+    // 回答確定後は不要なソフトキーボードを閉じる
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   Future<void> _startVoice() async {
@@ -480,50 +482,23 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
           ),
         Expanded(
           child: _useLetterChoice
-              ? SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: LetterChoicePanel(
-                    key: ValueKey('quickLetterPanel_${_session.currentIndex}'),
-                    question: question,
-                    session: _session,
-                    content: widget.content,
-                    compact: true,
-                    preferredSurface: entry.formOccurrences
-                        ?.where((o) => o.formId == entry.anchorFormId)
-                        .map((o) => o.surface)
-                        .firstOrNull,
-                    autoAdvanceOnCorrect:
-                        widget.studySettingsService.autoAdvanceOnCorrect,
-                    onSubmitted: (ev) {
-                      setState(() => _session.checkWithResult(
-                            ev.result,
-                            allowSpecialCharOmission: false,
-                          ));
-                    },
-                    onConfirm: _confirm,
-                    feedbackBuilder: (ctx) => buildStudyFeedbackWidgets(
-                      ctx,
-                      content: widget.content,
-                      session: _session,
-                      answeredByChoice: true,
-                      onStateChanged: () => setState(() {}),
-                      onAfterAction: _focusInputIfTyping,
-                      compact: true,
-                    ),
-                  ),
-                )
-              : mode == StudyMode.choice
-                  ? ChoiceStudyPanel(
-                  key: ValueKey('quickChoicePanel_${_session.currentIndex}'),
-                  choiceQuestion: _choiceQuestionForCurrent(),
+              ? LetterChoicePanel(
+                  key: ValueKey('quickLetterPanel_${_session.currentIndex}'),
+                  question: question,
                   session: _session,
                   content: widget.content,
+                  compact: true,
+                  preferredSurface: entry.formOccurrences
+                      ?.where((o) => o.formId == entry.anchorFormId)
+                      .map((o) => o.surface)
+                      .firstOrNull,
                   autoAdvanceOnCorrect:
                       widget.studySettingsService.autoAdvanceOnCorrect,
-                  onSubmitted: (evaluation) {
-                    setState(
-                      () => _session.checkWithResult(evaluation.checkResult),
-                    );
+                  onSubmitted: (ev) {
+                    setState(() => _session.checkWithResult(
+                          ev.result,
+                          allowSpecialCharOmission: false,
+                        ));
                   },
                   onConfirm: _confirm,
                   feedbackBuilder: (ctx) => buildStudyFeedbackWidgets(
@@ -534,123 +509,224 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                     onStateChanged: () => setState(() {}),
                     onAfterAction: _focusInputIfTyping,
                     compact: true,
+                    hideSingleItemActions: true,
                   ),
                 )
-              : CallbackShortcuts(
-                  bindings: {
-                    if (checked)
-                      const SingleActivator(LogicalKeyboardKey.enter): () {
-                        if (!_session.isBusy) {
-                          _confirm();
-                        }
+              : mode == StudyMode.choice
+                  ? ChoiceStudyPanel(
+                      key: ValueKey('quickChoicePanel_${_session.currentIndex}'),
+                      choiceQuestion: _choiceQuestionForCurrent(),
+                      session: _session,
+                      content: widget.content,
+                      autoAdvanceOnCorrect:
+                          widget.studySettingsService.autoAdvanceOnCorrect,
+                      onSubmitted: (evaluation) {
+                        setState(
+                          () =>
+                              _session.checkWithResult(evaluation.checkResult),
+                        );
                       },
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.all(16),
-                          children: [
-                            Text(
-                              studyInstructionFor(widget.content, question),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Text(
-                                  question.promptJa,
-                                  key: const Key('quickReviewPrompt'),
-                                  style: theme.textTheme.titleLarge,
+                      onConfirm: _confirm,
+                      feedbackBuilder: (ctx) => buildStudyFeedbackWidgets(
+                        ctx,
+                        content: widget.content,
+                        session: _session,
+                        answeredByChoice: true,
+                        onStateChanged: () => setState(() {}),
+                        onAfterAction: _focusInputIfTyping,
+                        compact: true,
+                        hideSingleItemActions: true,
+                      ),
+                    )
+                  : CallbackShortcuts(
+                      bindings: {
+                        if (checked)
+                          const SingleActivator(LogicalKeyboardKey.enter): () {
+                            if (!_session.isBusy) {
+                              _confirm();
+                            }
+                          },
+                      },
+                      child: Builder(
+                        builder: (ctx) {
+                          final bottomActions = checked
+                              ? buildBottomKnownExcludeRow(
+                                  ctx,
+                                  session: _session,
+                                  onStateChanged: () => setState(() {}),
+                                )
+                              : null;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: ListView(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                                  children: [
+                                    Text(
+                                      studyInstructionFor(
+                                          widget.content, question),
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            theme.colorScheme.surfaceContainerLow,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: theme.colorScheme.outlineVariant,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        question.promptJa,
+                                        key: const Key('quickReviewPrompt'),
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.25,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: KeyedSubtree(
+                                            key: ValueKey(
+                                              'quickAnswerInput_${_session.currentIndex}',
+                                            ),
+                                            child: TextField(
+                                              key: const Key('quickAnswerInput'),
+                                              controller: _input,
+                                              focusNode: _inputFocus,
+                                              autofocus: true,
+                                              readOnly: checked,
+                                              autocorrect: false,
+                                              enableSuggestions: false,
+                                              textInputAction:
+                                                  TextInputAction.done,
+                                              style:
+                                                  theme.textTheme.titleMedium,
+                                              decoration: const InputDecoration(
+                                                border: OutlineInputBorder(),
+                                                isDense: true,
+                                                contentPadding:
+                                                    EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 10,
+                                                ),
+                                                hintText: 'スペイン語で入力',
+                                              ),
+                                              onSubmitted: (_) {
+                                                if (checked) {
+                                                  if (!_session.isBusy) {
+                                                    _confirm();
+                                                  }
+                                                } else {
+                                                  _check(fromKeyboard: true);
+                                                }
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        MicButton(
+                                          onStart: _startVoice,
+                                          enabled: !checked,
+                                        ),
+                                      ],
+                                    ),
+                                    const RecognitionStatusText(),
+                                    if (!checked) ...[
+                                      const SizedBox(height: 6),
+                                      SpanishCharBar(
+                                        controller: _input,
+                                        focusNode: _inputFocus,
+                                        compact: true,
+                                      ),
+                                    ],
+                                    if (checked)
+                                      ...buildStudyFeedbackWidgets(
+                                        context,
+                                        content: widget.content,
+                                        session: _session,
+                                        answeredByChoice: false,
+                                        onStateChanged: () => setState(() {}),
+                                        onAfterAction: _focusInputIfTyping,
+                                        compact: true,
+                                        hideSingleItemActions: true,
+                                      ),
+                                  ],
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: KeyedSubtree(
-                                    key: ValueKey(
-                                      'quickAnswerInput_${_session.currentIndex}',
-                                    ),
-                                    child: TextField(
-                                      key: const Key('quickAnswerInput'),
-                                      controller: _input,
-                                      focusNode: _inputFocus,
-                                      autofocus: true,
-                                      readOnly: checked,
-                                      autocorrect: false,
-                                      enableSuggestions: false,
-                                      textInputAction: TextInputAction.done,
-                                      style: theme.textTheme.titleMedium,
-                                      decoration: const InputDecoration(
-                                        border: OutlineInputBorder(),
-                                        hintText: 'スペイン語で入力',
-                                      ),
-                                      onSubmitted: (_) {
-                                        if (checked) {
-                                          if (!_session.isBusy) {
-                                            _confirm();
-                                          }
-                                        } else {
-                                          _check(fromKeyboard: true);
-                                        }
-                                      },
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.surface,
+                                  border: Border(
+                                    top: BorderSide(
+                                      color: theme.colorScheme.outlineVariant,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                MicButton(
-                                  onStart: _startVoice,
-                                  enabled: !checked,
+                                child: SafeArea(
+                                  top: false,
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      12,
+                                      6,
+                                      12,
+                                      6,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        if (bottomActions != null) ...[
+                                          bottomActions,
+                                          const SizedBox(height: 6),
+                                        ],
+                                        SizedBox(
+                                          height: 48,
+                                          child: checked
+                                              ? FilledButton(
+                                                  key: const Key(
+                                                      'quickConfirmButton'),
+                                                  onPressed: _session.isBusy
+                                                      ? null
+                                                      : _confirm,
+                                                  child:
+                                                      const SingleLineButtonText(
+                                                    '確定して次へ',
+                                                  ),
+                                                )
+                                              : FilledButton(
+                                                  key: const Key(
+                                                      'quickCheckButton'),
+                                                  onPressed: _check,
+                                                  child:
+                                                      const SingleLineButtonText(
+                                                    '解答を確認',
+                                                  ),
+                                                ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ],
-                            ),
-                            const RecognitionStatusText(),
-                            if (!checked) ...[
-                              const SizedBox(height: 6),
-                              SpanishCharBar(
-                                controller: _input,
-                                focusNode: _inputFocus,
-                                compact: true,
                               ),
                             ],
-                            if (checked)
-                              ...buildStudyFeedbackWidgets(
-                                context,
-                                content: widget.content,
-                                session: _session,
-                                answeredByChoice: false,
-                                onStateChanged: () => setState(() {}),
-                                onAfterAction: _focusInputIfTyping,
-                                compact: true,
-                              ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                        child: SizedBox(
-                          height: 48,
-                          child: checked
-                              ? FilledButton(
-                                  key: const Key('quickConfirmButton'),
-                                  onPressed:
-                                      _session.isBusy ? null : _confirm,
-                                  child: const Text('確定して次へ'),
-                                )
-                              : FilledButton(
-                                  key: const Key('quickCheckButton'),
-                                  onPressed: _check,
-                                  child: const Text('解答を確認'),
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
         ),
       ],
     );
@@ -658,26 +734,30 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
 
   Widget _buildQuickActionFooter(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: Theme.of(context).dividerColor),
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextButton.icon(
-            key: const Key('quickReviewLaterButton'),
-            onPressed: () => _close(recordDeferredPrompt: true),
-            icon: const Icon(Icons.schedule, size: 18),
-            label: const Text('後で復習する'),
+          Expanded(
+            child: TextButton.icon(
+              key: const Key('quickReviewLaterButton'),
+              onPressed: () => _close(recordDeferredPrompt: true),
+              icon: const Icon(Icons.schedule, size: 17),
+              label: const SingleLineButtonText('後で復習する'),
+            ),
           ),
-          TextButton.icon(
-            key: const Key('quickReviewPauseButton'),
-            onPressed: _openPauseMenu,
-            icon: const Icon(Icons.pause_circle_outline, size: 18),
-            label: const Text('一時停止'),
+          const SizedBox(width: 4),
+          Expanded(
+            child: TextButton.icon(
+              key: const Key('quickReviewPauseButton'),
+              onPressed: _openPauseMenu,
+              icon: const Icon(Icons.pause_circle_outline, size: 17),
+              label: const SingleLineButtonText('一時停止'),
+            ),
           ),
         ],
       ),
@@ -743,7 +823,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
             child: FilledButton(
               key: const Key('quickReviewFinishButton'),
               onPressed: _close,
-              child: const Text('閉じる'),
+              child: const SingleLineButtonText('閉じる'),
             ),
           ),
         ],

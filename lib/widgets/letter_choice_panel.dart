@@ -8,14 +8,16 @@ import '../logic/answer_checker.dart';
 import '../logic/letter_choice_builder.dart';
 import '../logic/study_session.dart';
 import '../models/question.dart';
+import 'compact_buttons.dart';
 import 'speech_widgets.dart';
+import 'study_feedback_section.dart';
 
 /// 1文字ずつ4択から選んでスペイン語を完成させる文字選択式パネル。
 ///
 /// - 回答確定前は正誤を表示しない。
 /// - 前の文字に戻って修正できる（戻るボタンまたは入力済みマスのタップ）。
 /// - 確定時は `AnswerChecker.check(..., allowSpecialCharOmission: false)` で厳密に判定する。
-/// - 1問につき1回だけ採点・SRS更新を行う。
+/// - 下部操作領域を固定し、解説が長い場合でも次へボタンを画面内に維持する。
 class LetterChoicePanel extends StatefulWidget {
   const LetterChoicePanel({
     super.key,
@@ -85,7 +87,6 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
 
   void _initPlan() {
     _cancelAutoAdvance(updateState: false);
-    // 同じ問題の回答途中で選択肢が変わらないよう1回だけ生成して保持する
     final seed = widget.question.questionId.hashCode ^
         (widget.preferredSurface?.hashCode ?? 0) ^
         DateTime.now().microsecondsSinceEpoch;
@@ -153,7 +154,6 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
     if (_submitted || !_allFilled || widget.session.isBusy) return;
     widget.onUserInteraction?.call();
     final answer = _plan.assemble(_chosen);
-    // 文字選択式では特殊文字（á/é/í/ó/ú/ü/ñ）を厳密に判定する
     final targetQuestion = Question(
       questionId: widget.question.questionId,
       promptJa: widget.question.promptJa,
@@ -219,59 +219,73 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
         (!_submitted && _activeSlot >= 0 && _activeSlot < _plan.slotCount)
             ? _plan.slots[_activeSlot].options
             : const <String>[];
-
     final chars = _plan.targetText.runes.toList(growable: false);
+    final bottomActions = _submitted
+        ? buildBottomKnownExcludeRow(
+            context,
+            session: widget.session,
+            onStateChanged: () => setState(() {}),
+          )
+        : null;
 
-    return Column(
+    final scrollContent = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Card(
-          child: Padding(
-            padding: EdgeInsets.all(compact ? 12 : 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '1文字ずつ選んでスペイン語を完成させてください',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 10 : 12,
+            vertical: compact ? 8 : 10,
+          ),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '1文字ずつ選んで完成させてください',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SpeakButton(
-                      text: _plan.targetText,
-                      label: '回答',
-                    ),
-                  ],
-                ),
-                SizedBox(height: compact ? 6 : 10),
-                Text(
-                  widget.question.promptJa,
-                  key: const Key('prompt'),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: compact ? 16 : 18,
-                    fontWeight: FontWeight.w600,
                   ),
+                  SpeakButton(
+                    text: _plan.targetText,
+                    label: '回答',
+                    iconSize: compact ? 20 : 22,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.question.promptJa,
+                key: const Key('prompt'),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: compact ? 16 : 17.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        SizedBox(height: compact ? 10 : 14),
-        // 入力済み文字スロット（タップで修正可能）
+        SizedBox(height: compact ? 8 : 12),
         Wrap(
-          spacing: 5,
-          runSpacing: 6,
+          spacing: 4,
+          runSpacing: 5,
           alignment: WrapAlignment.center,
           children: [
             for (var i = 0; i < chars.length; i++)
               if (_plan.charSlotIndices[i] == null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: Text(
                     String.fromCharCode(chars[i]),
                     style: theme.textTheme.titleLarge,
@@ -285,99 +299,236 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
                 ),
           ],
         ),
-        SizedBox(height: compact ? 10 : 16),
-        if (!_submitted) ...[
-          // 2×2 の大きな文字選択肢ボタン
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: compact ? 8 : 10,
-            crossAxisSpacing: compact ? 8 : 10,
-            childAspectRatio: compact ? 2.5 : 2.3,
-            children: [
-              for (var i = 0; i < activeOptions.length; i++)
-                FilledButton.tonal(
-                  key: Key('letterOption_$i'),
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: widget.session.isBusy
-                      ? null
-                      : () => _selectOption(activeOptions[i]),
-                  child: Text(
-                    activeOptions[i],
-                    style: TextStyle(
-                      fontSize: compact ? 22 : 26,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: compact ? 8 : 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('letterBackButton'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size.fromHeight(compact ? 42 : 46),
-                  ),
-                  onPressed:
-                      (_hasAnyFilled || _activeSlot > 0) && !widget.session.isBusy
-                          ? _goBack
-                          : null,
-                  icon: const Icon(Icons.backspace_outlined, size: 18),
-                  label: const Text('1文字戻す'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: FilledButton(
-                  key: const Key('letterSubmitButton'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: Size.fromHeight(compact ? 42 : 46),
-                  ),
-                  onPressed: _allFilled && !widget.session.isBusy ? _submit : null,
-                  child: const Text('回答を確定'),
-                ),
-              ),
-            ],
-          ),
-        ] else ...[
+        if (_submitted) ...[
           if (_result != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(top: 6),
               child: Text(
                 'あなたの回答：${_plan.assemble(_chosen)}',
                 key: const Key('letterSubmittedAnswer'),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ...widget.feedbackBuilder(context),
-          const SizedBox(height: 8),
-          FilledButton(
-            key: const Key('letterConfirmButton'),
-            style: FilledButton.styleFrom(
-              minimumSize: Size.fromHeight(compact ? 42 : 46),
-            ),
-            onPressed: widget.session.isBusy
-                ? null
-                : () {
-                    _cancelAutoAdvance();
-                    widget.onConfirm();
-                  },
-            child: Text(_autoAdvancePending ? '次へ進みます…（タップで進む）' : '次へ'),
-          ),
         ],
       ],
+    );
+
+    final bottomBar = Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            compact ? 10 : 14,
+            compact ? 6 : 8,
+            compact ? 10 : 14,
+            compact ? 6 : 8,
+          ),
+          child: !_submitted
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildLetterButton(
+                            context,
+                            index: 0,
+                            options: activeOptions,
+                            compact: compact,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildLetterButton(
+                            context,
+                            index: 1,
+                            options: activeOptions,
+                            compact: compact,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildLetterButton(
+                            context,
+                            index: 2,
+                            options: activeOptions,
+                            compact: compact,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildLetterButton(
+                            context,
+                            index: 3,
+                            options: activeOptions,
+                            compact: compact,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            key: const Key('letterBackButton'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                            ),
+                            onPressed: (_hasAnyFilled || _activeSlot > 0) &&
+                                    !widget.session.isBusy
+                                ? _goBack
+                                : null,
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.backspace_outlined, size: 17),
+                                SizedBox(width: 4),
+                                Flexible(
+                                  child: SingleLineButtonText('1文字戻す'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: FilledButton(
+                            key: const Key('letterSubmitButton'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                            ),
+                            onPressed: _allFilled && !widget.session.isBusy
+                                ? _submit
+                                : null,
+                            child: const SingleLineButtonText('回答を確定'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (bottomActions != null) ...[
+                      bottomActions,
+                      const SizedBox(height: 6),
+                    ],
+                    FilledButton(
+                      key: const Key('letterConfirmButton'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: widget.session.isBusy
+                          ? null
+                          : () {
+                              _cancelAutoAdvance();
+                              widget.onConfirm();
+                            },
+                      child: SingleLineButtonText(
+                        _autoAdvancePending
+                            ? '次へ進みます…（タップで進む）'
+                            : '次へ',
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedHeight) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 14,
+                  compact ? 8 : 10,
+                  compact ? 10 : 14,
+                  8,
+                ),
+                child: scrollContent,
+              ),
+              bottomBar,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 14,
+                  compact ? 8 : 10,
+                  compact ? 10 : 14,
+                  8,
+                ),
+                child: scrollContent,
+              ),
+            ),
+            // 下部固定操作領域（スクロール不要で常に押せる）
+            bottomBar,
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLetterButton(
+    BuildContext context, {
+    required int index,
+    required List<String> options,
+    required bool compact,
+  }) {
+    final text = index < options.length ? options[index] : '';
+    return FilledButton.tonal(
+      key: Key('letterOption_$index'),
+      style: FilledButton.styleFrom(
+        minimumSize: Size(0, compact ? 48 : 52),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      onPressed: widget.session.isBusy || text.isEmpty
+          ? null
+          : () => _selectOption(text),
+      child: SingleLineButtonText(
+        text,
+        style: TextStyle(
+          fontSize: compact ? 21 : 24,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 
@@ -396,7 +547,9 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
     if (_submitted && _result != null) {
       final expected = _plan.slots[slotIdx].targetChar;
       final ok = value == expected;
-      bg = ok ? Colors.green.withValues(alpha: 0.16) : Colors.red.withValues(alpha: 0.16);
+      bg = ok
+          ? Colors.green.withValues(alpha: 0.16)
+          : Colors.red.withValues(alpha: 0.16);
       border = ok ? Colors.green.shade700 : Colors.red.shade700;
       fg = ok ? Colors.green.shade900 : Colors.red.shade900;
     } else if (isActive) {
@@ -413,8 +566,8 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
       onTap: _submitted ? null : () => _editSlot(slotIdx),
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        width: compact ? 30 : 34,
-        height: compact ? 38 : 42,
+        width: compact ? 29 : 32,
+        height: compact ? 36 : 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: bg,
@@ -424,7 +577,7 @@ class _LetterChoicePanelState extends State<LetterChoicePanel> {
         child: Text(
           value ?? '',
           style: TextStyle(
-            fontSize: compact ? 18 : 20,
+            fontSize: compact ? 17 : 19,
             fontWeight: FontWeight.bold,
             color: fg,
           ),

@@ -5,6 +5,7 @@ import '../logic/progress_service.dart';
 import '../models/reminder_settings.dart';
 import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_models.dart';
+import '../widgets/compact_buttons.dart';
 
 /// 一時停止期間を選択する共通ボトムシート（設定・クイック復習・通知アクションから共用）。
 Future<bool> showPauseDurationSheet(
@@ -495,7 +496,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   onPressed: () =>
                                       _pickQuietTime(isStart: true),
                                   icon: const Icon(Icons.nights_stay_outlined),
-                                  label: Text(
+                                  label: SingleLineButtonText(
                                     '開始 ${QuietHours.formatMinutes(settings.quietHours.normalizedStart)}',
                                   ),
                                 ),
@@ -507,7 +508,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   onPressed: () =>
                                       _pickQuietTime(isStart: false),
                                   icon: const Icon(Icons.wb_sunny_outlined),
-                                  label: Text(
+                                  label: SingleLineButtonText(
                                     '終了 ${QuietHours.formatMinutes(settings.quietHours.normalizedEnd)}',
                                   ),
                                 ),
@@ -552,14 +553,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                             key: const Key('addWidgetButton'),
                             onPressed: _addWidget,
                             icon: const Icon(Icons.widgets_outlined),
-                            label: const Text('ウィジェットを追加する'),
+                            label: const SingleLineButtonText('ウィジェットを追加する'),
                           ),
                           OutlinedButton.icon(
                             key: const Key('widgetGuideButton'),
                             onPressed: () =>
                                 showWidgetSetupGuideDialog(context),
                             icon: const Icon(Icons.help_outline),
-                            label: const Text('設定方法を見る'),
+                            label: const SingleLineButtonText('設定方法を見る'),
                           ),
                         ],
                       ),

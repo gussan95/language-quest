@@ -10,6 +10,7 @@ import '../models/question.dart';
 import 'answer_checker.dart';
 import 'choice_question_builder.dart';
 import 'distractor_generator.dart';
+import 'learn_scheduler.dart';
 import 'morphology_engine.dart';
 import 'progress_service.dart';
 
@@ -47,6 +48,8 @@ class LearnStep {
     this.promptSub,
     required this.correctAnswer,
     required this.explanationJa,
+    this.stepId = '',
+    this.stageNumber = 1,
     this.options = const [],
     this.speakText,
     this.checkQuestion,
@@ -64,6 +67,12 @@ class LearnStep {
   final String? promptSub;
   final String correctAnswer;
   final String explanationJa;
+
+  /// 単語内で安定したステップ識別子（例：`intro`, `prac_conj_yo`, `final_typing`）
+  final String stepId;
+
+  /// 学習段階番号（1〜6）
+  final int stageNumber;
 
   /// 選択式ステップ用の選択肢一覧
   final List<String> options;
@@ -90,6 +99,8 @@ class LearnStep {
       promptSub: promptSub,
       correctAnswer: correctAnswer,
       explanationJa: explanationJa,
+      stepId: stepId,
+      stageNumber: stageNumber,
       options:
           options != null ? List<String>.unmodifiable(options) : this.options,
       speakText: speakText,
@@ -164,6 +175,8 @@ class LearnSessionBuilder {
         ? '${nounInf.defArticleSg} $word'
         : word;
     steps.add(LearnStep(
+      stepId: 'intro',
+      stageNumber: 1,
       kind: LearnStepKind.introCard,
       titleJa: 'STEP 1：基本情報',
       instructionJa: 'まずは意味・発音・つづりを覚えましょう。',
@@ -186,6 +199,8 @@ class LearnSessionBuilder {
       random: random,
     );
     steps.add(LearnStep(
+      stepId: 'es_to_ja',
+      stageNumber: 2,
       kind: LearnStepKind.choiceEsToJa,
       titleJa: 'STEP 2：意味の確認',
       instructionJa: '次のスペイン語の意味として正しいものを選んでください。',
@@ -208,6 +223,8 @@ class LearnSessionBuilder {
       random: random,
     );
     steps.add(LearnStep(
+      stepId: 'ja_to_es',
+      stageNumber: 3,
       kind: LearnStepKind.choiceJaToEs,
       titleJa: 'STEP 3：スペイン語の確認',
       instructionJa: '次の日本語にあてはまるスペイン語を選んでください。',
@@ -221,6 +238,8 @@ class LearnSessionBuilder {
     // STEP 4 & STEP 5: 品詞に応じた使い方・活用形・変化形の学習と確認
     if (paradigm != null) {
       steps.add(LearnStep(
+        stepId: 'usage',
+        stageNumber: 4,
         kind: LearnStepKind.usageCard,
         titleJa: 'STEP 4：活用形と使い方',
         instructionJa: '主語による活用の変化と例文を確認しましょう。',
@@ -247,6 +266,7 @@ class LearnSessionBuilder {
         final ellosQ = byKey['conj_ellos']!;
 
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_conj_yo',
           stepTitle: 'STEP 5-1：活用の確認（yo）',
           fq: yoQ,
           item: item,
@@ -255,6 +275,7 @@ class LearnSessionBuilder {
           random: random,
         ));
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_conj_tu',
           stepTitle: 'STEP 5-2：活用の確認（tú）',
           fq: tuQ,
           item: item,
@@ -263,6 +284,7 @@ class LearnSessionBuilder {
           random: random,
         ));
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_conj_rev_el',
           stepTitle: 'STEP 5-3：逆方向の確認（él / ella / usted）',
           fq: elRevQ,
           item: item,
@@ -271,6 +293,8 @@ class LearnSessionBuilder {
           random: random,
         ));
         steps.add(LearnStep(
+          stepId: 'prac_conj_nos',
+          stageNumber: 5,
           kind: LearnStepKind.practiceTyping,
           titleJa: 'STEP 5-4：活用の入力確認（nosotros）',
           instructionJa: '空欄に入る正しい活用形を入力してください。',
@@ -282,6 +306,7 @@ class LearnSessionBuilder {
           checkQuestion: nosQ.question,
         ));
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_conj_ellos',
           stepTitle: 'STEP 5-5：活用の確認（ellos / ellas / ustedes）',
           fq: ellosQ,
           item: item,
@@ -293,6 +318,7 @@ class LearnSessionBuilder {
         final q3sg = formQs.firstWhere((q) => q.formKey == 'conj_3sg');
         final q3pl = formQs.firstWhere((q) => q.formKey == 'conj_3pl');
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_conj_3sg',
           stepTitle: 'STEP 5-1：単数対象の形',
           fq: q3sg,
           item: item,
@@ -301,6 +327,8 @@ class LearnSessionBuilder {
           random: random,
         ));
         steps.add(LearnStep(
+          stepId: 'prac_conj_3pl',
+          stageNumber: 5,
           kind: LearnStepKind.practiceTyping,
           titleJa: 'STEP 5-2：複数対象の入力確認',
           instructionJa: '対象が複数のときの正しい形を入力してください。',
@@ -314,6 +342,7 @@ class LearnSessionBuilder {
         // haber (hay)
         final qHay = formQs.first;
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_hay',
           stepTitle: 'STEP 5：存在を表す hay の確認',
           fq: qHay,
           item: item,
@@ -324,6 +353,8 @@ class LearnSessionBuilder {
       }
     } else if (nounInf != null) {
       steps.add(LearnStep(
+        stepId: 'usage',
+        stageNumber: 4,
         kind: LearnStepKind.usageCard,
         titleJa: 'STEP 4：性別・冠詞・複数形',
         instructionJa: '名詞の性と冠詞、単数・複数の形を確認しましょう。',
@@ -339,6 +370,8 @@ class LearnSessionBuilder {
       if (!nounInf.isAlwaysPlural) {
         final articleOpts = ['el', 'la', 'los', 'las']..shuffle(random);
         steps.add(LearnStep(
+          stepId: 'prac_article',
+          stageNumber: 5,
           kind: LearnStepKind.practiceChoice,
           titleJa: 'STEP 5-1：冠詞の確認',
           instructionJa: '単数形の定冠詞として正しいものを選んでください。',
@@ -364,6 +397,8 @@ class LearnSessionBuilder {
         }.toList()
           ..shuffle(random);
         steps.add(LearnStep(
+          stepId: 'prac_plural',
+          stageNumber: 5,
           kind: LearnStepKind.practiceChoice,
           titleJa: 'STEP 5${nounInf.isAlwaysPlural ? '' : '-2'}：複数形の確認',
           instructionJa: '定冠詞つきの複数形として正しいものを選んでください。',
@@ -377,6 +412,8 @@ class LearnSessionBuilder {
       }
     } else if (adjInf != null) {
       steps.add(LearnStep(
+        stepId: 'usage',
+        stageNumber: 4,
         kind: LearnStepKind.usageCard,
         titleJa: 'STEP 4：性・数による変化',
         instructionJa: '修飾する名詞の性別と数による変化を確認しましょう。',
@@ -394,6 +431,7 @@ class LearnSessionBuilder {
       final formQs = MorphologyEngine.retentionFormQuestionsFor(item);
       if (formQs.isNotEmpty) {
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_${formQs.first.formKey}',
           stepTitle: 'STEP 5：変化形の確認',
           fq: formQs.first,
           item: item,
@@ -404,6 +442,8 @@ class LearnSessionBuilder {
       }
     } else if (simpleInf != null) {
       steps.add(LearnStep(
+        stepId: 'usage',
+        stageNumber: 4,
         kind: LearnStepKind.usageCard,
         titleJa: 'STEP 4：語形変化と使い方',
         instructionJa: '後ろの名詞や対象による変化を確認しましょう。',
@@ -418,6 +458,7 @@ class LearnSessionBuilder {
       final formQs = MorphologyEngine.retentionFormQuestionsFor(item);
       if (formQs.isNotEmpty) {
         steps.add(_choiceStepFromFormQ(
+          stepId: 'prac_${formQs.first.formKey}',
           stepTitle: 'STEP 5：使い分けの確認',
           fq: formQs.first,
           item: item,
@@ -429,6 +470,8 @@ class LearnSessionBuilder {
     } else {
       // 不変化語・前置詞・熟語・接続詞・挨拶など
       steps.add(LearnStep(
+        stepId: 'usage',
+        stageNumber: 4,
         kind: LearnStepKind.usageCard,
         titleJa: 'STEP 4：使い方の確認',
         instructionJa: '実際の文の中でどう使われるかを確認しましょう。',
@@ -454,6 +497,8 @@ class LearnSessionBuilder {
 
     // STEP 6: 最後の入力式問題（すべての単語で必須・省略しない）
     steps.add(LearnStep(
+      stepId: 'final_typing',
+      stageNumber: 6,
       kind: LearnStepKind.finalTyping,
       titleJa: 'STEP 6：つづりの確認（入力必須）',
       instructionJa: item.type == 'verb'
@@ -472,6 +517,7 @@ class LearnSessionBuilder {
   }
 
   static LearnStep _choiceStepFromFormQ({
+    required String stepId,
     required String stepTitle,
     required GeneratedFormQuestion fq,
     required LearningItem item,
@@ -492,6 +538,8 @@ class LearnSessionBuilder {
       reverseEsToJa: esToJa,
     );
     return LearnStep(
+      stepId: stepId,
+      stageNumber: 5,
       kind: LearnStepKind.practiceChoice,
       titleJa: stepTitle,
       instructionJa:
@@ -546,6 +594,8 @@ class LearnSessionBuilder {
         random: random,
       );
       return LearnStep(
+        stepId: 'prac_cloze',
+        stageNumber: 5,
         kind: LearnStepKind.practiceChoice,
         titleJa: 'STEP 5：例文の穴埋め',
         instructionJa: '文の意味に合うように空欄に入る語を選んでください。',
@@ -589,22 +639,35 @@ class LearnSessionBuilder {
 }
 
 /// 学習モードの進行・回答検証・途中経過の保存を管理するコントローラー。
+///
+/// 最大5単語を並行して学習し、各単語内では STEP 1→2→3→4→5（個別分散）→6 の順序を
+/// 守りつつ、単語間では [LearnScheduler] の SRS ベース優先順位付きランダム抽選で出題する。
 class LearnSessionController {
   LearnSessionController._({
     required this.content,
     required this.progressService,
     required this.random,
     required LearnSessionProgress sessionProgress,
-    required List<List<LearnStep>> stepsByWord,
+    required Map<String, List<LearnStep>> stepsByItemId,
+    required Map<String, LearnWordTempState> wordStates,
+    String? activeItemId,
+    String? activeStepId,
   })  : _sessionProgress = sessionProgress,
-        _stepsByWord = stepsByWord;
+        _stepsByItemId = stepsByItemId,
+        _wordStates = wordStates,
+        _activeItemId = activeItemId,
+        _activeStepId = activeStepId;
 
   final ContentRepository content;
   final ProgressService progressService;
   final Random random;
 
   LearnSessionProgress _sessionProgress;
-  final List<List<LearnStep>> _stepsByWord;
+  final Map<String, List<LearnStep>> _stepsByItemId;
+  final Map<String, LearnWordTempState> _wordStates;
+  String? _activeItemId;
+  String? _activeStepId;
+  String? _lastShownItemId;
 
   bool _busy = false;
   bool _stepPassed = false;
@@ -612,10 +675,11 @@ class LearnSessionController {
   String? _lastInput;
   bool _accentDiffers = false;
   bool _finished = false;
+  String? _pendingCompleteItemId;
   final List<String> _markedKnownIds = [];
   final List<String> _excludedIds = [];
 
-  /// 新規セッション開始、または既存の途中セッションからの復元。
+  /// 新規セッション開始、または既存の途中セッション（v1 旧線形 / v2 新並行）からの復元。
   /// 保存済み途中状態がない場合は新規5語（未満なら残り全部）を選び、即座に保存する。
   static Future<LearnSessionController> startOrResume({
     required ContentRepository content,
@@ -623,94 +687,289 @@ class LearnSessionController {
     required Random random,
   }) async {
     final progress = progressService.progress;
+    final now = progressService.now();
     final existing = progress.activeLearnSession;
-    List<LearningItem> selectedItems = [];
-    var initialWordIndex = 0;
-    var initialStepIndex = 0;
-    var completedIds = <String>[];
+
+    final selectedItems = <LearningItem>[];
+    final stepsByItemId = <String, List<LearnStep>>{};
+    final wordStates = <String, LearnWordTempState>{};
+    final completedIds = <String>[];
+    String? preferredActiveItemId;
+    String? preferredActiveStepId;
 
     if (existing != null && !existing.isComplete) {
-      final recoveredItems = <LearningItem>[];
-      final keptCompleted = <String>[];
-      var resolvedCurrent = false;
-
-      for (var i = 0; i < existing.itemIds.length; i++) {
-        final id = existing.itemIds[i];
-        final it = content.itemById(id);
-        if (it == null) continue;
-        final isCompleted = existing.completedItemIds.contains(id);
-        // 単語一覧などで既に「覚えてる（学習済み）」「出題しない」に変更された未完了単語は除外する
-        if (!isCompleted &&
-            (progress.isExcluded(id) || progress.stateFor(id).learned)) {
-          continue;
+      if (existing.schedulingVersion >= 2 && existing.wordStates.isNotEmpty) {
+        // v2: 個別進捗と一時記憶状態を復元
+        for (final id in existing.itemIds) {
+          final item = content.itemById(id);
+          if (item == null) continue;
+          final savedState = existing.wordStates[id];
+          final isCompleted = existing.completedItemIds.contains(id) ||
+              (savedState?.completed ?? false);
+          if (!isCompleted &&
+              (progress.isExcluded(id) || progress.stateFor(id).learned)) {
+            continue;
+          }
+          selectedItems.add(item);
+          final steps = List<LearnStep>.of(
+            LearnSessionBuilder.buildStepsForItem(
+              item: item,
+              content: content,
+              progress: progress,
+              random: random,
+            ),
+          );
+          stepsByItemId[id] = steps;
+          if (isCompleted) {
+            completedIds.add(id);
+            wordStates[id] = (savedState ?? LearnWordTempState.initial(id))
+                .copyWith(completed: true, stage: 6);
+          } else {
+            wordStates[id] = savedState ?? LearnWordTempState.initial(id);
+          }
         }
-        final mappedIndex = recoveredItems.length;
-        recoveredItems.add(it);
-        if (isCompleted) {
-          keptCompleted.add(id);
-        } else if (!resolvedCurrent && i >= existing.currentWordIndex) {
-          initialWordIndex = mappedIndex;
-          initialStepIndex =
-              i == existing.currentWordIndex ? existing.currentStepIndex : 0;
-          resolvedCurrent = true;
+        if (existing.activeItemId != null &&
+            wordStates.containsKey(existing.activeItemId) &&
+            !wordStates[existing.activeItemId]!.completed) {
+          preferredActiveItemId = existing.activeItemId;
+          preferredActiveStepId = existing.activeStepId;
         }
-      }
-      if (resolvedCurrent && initialWordIndex < recoveredItems.length) {
-        selectedItems = recoveredItems;
-        completedIds = keptCompleted;
+      } else {
+        // v1 旧線形データからの冪等な引き継ぎ（完了済み段階はやり直させない）
+        for (var i = 0; i < existing.itemIds.length; i++) {
+          final id = existing.itemIds[i];
+          final item = content.itemById(id);
+          if (item == null) continue;
+          final isCompleted = existing.completedItemIds.contains(id) ||
+              i < existing.currentWordIndex;
+          if (!isCompleted &&
+              (progress.isExcluded(id) || progress.stateFor(id).learned)) {
+            continue;
+          }
+          selectedItems.add(item);
+          final steps = List<LearnStep>.of(
+            LearnSessionBuilder.buildStepsForItem(
+              item: item,
+              content: content,
+              progress: progress,
+              random: random,
+            ),
+          );
+          stepsByItemId[id] = steps;
+          if (isCompleted) {
+            completedIds.add(id);
+            wordStates[id] = LearnWordTempState(
+              itemId: id,
+              stage: 6,
+              completedStepIds: [for (final s in steps) s.stepId],
+              completed: true,
+            );
+          } else if (i == existing.currentWordIndex) {
+            final doneCount = existing.currentStepIndex.clamp(0, steps.length);
+            final doneIds = [
+              for (var s = 0; s < doneCount; s++) steps[s].stepId,
+            ];
+            final nextStage = doneCount < steps.length
+                ? steps[doneCount].stageNumber
+                : 6;
+            wordStates[id] = LearnWordTempState(
+              itemId: id,
+              stage: nextStage,
+              completedStepIds: doneIds,
+              completed: doneCount >= steps.length,
+            );
+            if (doneCount < steps.length) {
+              preferredActiveItemId = id;
+              preferredActiveStepId = steps[doneCount].stepId;
+            }
+          } else {
+            wordStates[id] = LearnWordTempState.initial(id);
+          }
+        }
       }
     }
 
-    if (selectedItems.isEmpty) {
-      selectedItems = LearnSessionBuilder.selectNewWords(
+    if (selectedItems.isEmpty ||
+        selectedItems.every((it) => wordStates[it.itemId]?.completed ?? false)) {
+      selectedItems.clear();
+      stepsByItemId.clear();
+      wordStates.clear();
+      completedIds.clear();
+      preferredActiveItemId = null;
+      preferredActiveStepId = null;
+
+      final newWords = LearnSessionBuilder.selectNewWords(
         content: content,
         progress: progress,
       );
-    }
-
-    final stepsByWord = [
-      for (final item in selectedItems)
-        List<LearnStep>.of(
+      for (final item in newWords) {
+        selectedItems.add(item);
+        stepsByItemId[item.itemId] = List<LearnStep>.of(
           LearnSessionBuilder.buildStepsForItem(
             item: item,
             content: content,
             progress: progress,
             random: random,
           ),
-        ),
-    ];
-
-    if (selectedItems.isNotEmpty && initialWordIndex < stepsByWord.length) {
-      final maxStep = stepsByWord[initialWordIndex].length - 1;
-      initialStepIndex = initialStepIndex.clamp(0, maxStep);
+        );
+        wordStates[item.itemId] = LearnWordTempState.initial(item.itemId);
+      }
     }
 
-    final initialProgress = LearnSessionProgress(
+    String? initialItemId;
+    String? initialStepId;
+    if (selectedItems.isNotEmpty) {
+      if (preferredActiveItemId != null) {
+        final chosenStep = _pickNextEligibleStep(
+          stepsByItemId[preferredActiveItemId]!,
+          wordStates[preferredActiveItemId]!,
+          random,
+          preferredStepId: preferredActiveStepId,
+        );
+        if (chosenStep != null) {
+          initialItemId = preferredActiveItemId;
+          initialStepId = chosenStep.stepId;
+        }
+      }
+      if (initialItemId == null) {
+        final picked = LearnScheduler.pickWeightedNext(
+          wordStates.values.toList(),
+          now: now,
+          random: random,
+        );
+        if (picked != null) {
+          final step = _pickNextEligibleStep(
+            stepsByItemId[picked.itemId]!,
+            picked,
+            random,
+          );
+          if (step != null) {
+            initialItemId = picked.itemId;
+            initialStepId = step.stepId;
+          }
+        }
+      }
+      if (initialItemId != null &&
+          wordStates[initialItemId]!.lastShownAt == null) {
+        wordStates[initialItemId] =
+            LearnScheduler.markShown(wordStates[initialItemId]!, now);
+      }
+    }
+
+    final initialProgress = _buildProgressSnapshot(
       itemIds: [for (final it in selectedItems) it.itemId],
-      currentWordIndex: initialWordIndex,
-      currentStepIndex: initialStepIndex,
-      completedItemIds: completedIds,
+      completedIds: completedIds,
+      wordStates: wordStates,
+      stepsByItemId: stepsByItemId,
+      activeItemId: initialItemId,
+      activeStepId: initialStepId,
     );
 
-    final finished = selectedItems.isEmpty;
+    final finished = selectedItems.isEmpty || initialItemId == null;
     if (!finished) {
       await progressService.saveLearnSession(initialProgress);
     } else if (existing != null) {
       await progressService.saveLearnSession(null);
     }
 
-    final controller = LearnSessionController._(
+    return LearnSessionController._(
       content: content,
       progressService: progressService,
       random: random,
       sessionProgress: initialProgress,
-      stepsByWord: stepsByWord,
-    ).._finished = finished;
+      stepsByItemId: stepsByItemId,
+      wordStates: wordStates,
+      activeItemId: initialItemId,
+      activeStepId: initialStepId,
+    )
+      .._finished = finished
+      .._lastShownItemId = initialItemId;
+  }
 
-    return controller;
+  static LearnSessionProgress _buildProgressSnapshot({
+    required List<String> itemIds,
+    required List<String> completedIds,
+    required Map<String, LearnWordTempState> wordStates,
+    required Map<String, List<LearnStep>> stepsByItemId,
+    required String? activeItemId,
+    required String? activeStepId,
+  }) {
+    final wordIndex = activeItemId == null
+        ? itemIds.length
+        : itemIds.indexOf(activeItemId).clamp(0, itemIds.length);
+    var stepIndex = 0;
+    if (activeItemId != null && activeStepId != null) {
+      final steps = stepsByItemId[activeItemId] ?? const [];
+      final idx = steps.indexWhere((s) => s.stepId == activeStepId);
+      stepIndex = idx >= 0 ? idx : 0;
+    }
+    return LearnSessionProgress(
+      itemIds: itemIds,
+      currentWordIndex: wordIndex,
+      currentStepIndex: stepIndex,
+      completedItemIds: completedIds,
+      schedulingVersion: LearnSessionProgress.currentSchedulingVersion,
+      wordStates: wordStates,
+      activeItemId: activeItemId,
+      activeStepId: activeStepId,
+    );
+  }
+
+  static LearnStep? _pickNextEligibleStep(
+    List<LearnStep> steps,
+    LearnWordTempState state,
+    Random random, {
+    String? preferredStepId,
+  }) {
+    // 段階 1〜4 は前提順序厳守
+    for (var stage = 1; stage <= 4; stage++) {
+      for (final s in steps) {
+        if (s.stageNumber == stage && !state.hasCompletedStep(s.stepId)) {
+          return s;
+        }
+      }
+    }
+    // 段階 5（活用形・変化形練習）は未完了の中から個別分散で選択
+    final pendingPractice = [
+      for (final s in steps)
+        if (s.stageNumber == 5 && !state.hasCompletedStep(s.stepId)) s,
+    ];
+    if (pendingPractice.isNotEmpty) {
+      if (preferredStepId != null) {
+        final matched = pendingPractice
+            .where((s) => s.stepId == preferredStepId)
+            .firstOrNull;
+        if (matched != null) return matched;
+      }
+      if (pendingPractice.length == 1) return pendingPractice.first;
+      return pendingPractice[random.nextInt(pendingPractice.length)];
+    }
+    // 段階 6（最終入力テスト）は段階 1〜5 全完了後のみ
+    for (final s in steps) {
+      if (s.stageNumber == 6 && !state.hasCompletedStep(s.stepId)) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  static int _computeNextStage(
+    List<LearnStep> steps,
+    List<String> completedStepIds,
+  ) {
+    final doneSet = completedStepIds.toSet();
+    for (final s in steps) {
+      if (!doneSet.contains(s.stepId)) {
+        return s.stageNumber;
+      }
+    }
+    return 6;
   }
 
   LearnSessionProgress get sessionProgress => _sessionProgress;
+
+  Map<String, LearnWordTempState> get wordStates =>
+      Map.unmodifiable(_wordStates);
 
   bool get isBusy => _busy;
 
@@ -718,27 +977,73 @@ class LearnSessionController {
 
   int get totalWords => _sessionProgress.itemIds.length;
 
-  int get currentWordIndex => _sessionProgress.currentWordIndex;
+  int get completedWordCount => _sessionProgress.completedItemIds.length;
 
-  int get currentStepIndex => _sessionProgress.currentStepIndex;
-
-  int get totalStepsInCurrentWord =>
-      _stepsByWord.isEmpty || currentWordIndex >= _stepsByWord.length
-          ? 0
-          : _stepsByWord[currentWordIndex].length;
-
-  LearningItem? get currentItem {
-    final id = _sessionProgress.currentItemId;
-    return id == null ? null : content.itemById(id);
+  int get currentWordIndex {
+    if (_activeItemId == null) return totalWords;
+    final idx = _sessionProgress.itemIds.indexOf(_activeItemId!);
+    return idx >= 0 ? idx : 0;
   }
 
+  int get currentStepIndex {
+    if (_activeItemId == null || _activeStepId == null) return 0;
+    final steps = _stepsByItemId[_activeItemId] ?? const [];
+    final idx = steps.indexWhere((s) => s.stepId == _activeStepId);
+    return idx >= 0 ? idx : 0;
+  }
+
+  int get totalStepsInCurrentWord {
+    if (_activeItemId == null) return 0;
+    return _stepsByItemId[_activeItemId]?.length ?? 0;
+  }
+
+  LearningItem? get currentItem =>
+      _activeItemId == null ? null : content.itemById(_activeItemId!);
+
+  LearnWordTempState? get currentWordState =>
+      _activeItemId == null ? null : _wordStates[_activeItemId!];
+
   LearnStep? get currentStep {
-    if (_finished ||
-        currentWordIndex >= _stepsByWord.length ||
-        currentStepIndex >= _stepsByWord[currentWordIndex].length) {
+    if (_finished || _activeItemId == null || _activeStepId == null) {
       return null;
     }
-    return _stepsByWord[currentWordIndex][currentStepIndex];
+    final steps = _stepsByItemId[_activeItemId!];
+    if (steps == null) return null;
+    for (final s in steps) {
+      if (s.stepId == _activeStepId) return s;
+    }
+    return null;
+  }
+
+  /// 現在の単語の段階5（練習）進捗 `(完了数, 総数)`。段階5以外または単発なら null。
+  ({int done, int total})? get practiceProgress {
+    final step = currentStep;
+    final itemId = _activeItemId;
+    if (step == null || itemId == null || step.stageNumber != 5) {
+      return null;
+    }
+    final steps = _stepsByItemId[itemId] ?? const [];
+    final practiceSteps = [
+      for (final s in steps)
+        if (s.stageNumber == 5) s,
+    ];
+    if (practiceSteps.length <= 1) return null;
+    final state = _wordStates[itemId];
+    final done = practiceSteps
+        .where((s) => state?.hasCompletedStep(s.stepId) ?? false)
+        .length;
+    return (done: done, total: practiceSteps.length);
+  }
+
+  /// コンパクト1行進捗表示（例：`学習完了：2/5語｜現在：段階4/6` / `活用形：3/5`）。
+  String get progressSummaryLabel {
+    final step = currentStep;
+    final prac = practiceProgress;
+    if (prac != null) {
+      return '学習完了：$completedWordCount/$totalWords語｜活用形：${prac.done}/${prac.total}';
+    }
+    final stage = step?.stageNumber ?? 6;
+    return '学習完了：$completedWordCount/$totalWords語｜現在：段階$stage/6';
   }
 
   List<LearningItem> get allItems => [
@@ -787,36 +1092,59 @@ class LearnSessionController {
       final saved = await save(item.itemId);
       if (!saved) return false;
       targetList.add(item.itemId);
-      _removeCurrentWordAndAdvance(item.itemId);
+      _removeWordAndPickNext(item.itemId);
+      // markKnown/setExcluded 内の withoutItem は activeItemId をクリアするため、
+      // 新たに選出した出題対象を永続化する。
+      await progressService.saveLearnSession(_finished ? null : _sessionProgress);
       return true;
     } finally {
       _busy = false;
     }
   }
 
-  void _removeCurrentWordAndAdvance(String itemId) {
-    final idx = currentWordIndex;
-    if (idx >= 0 && idx < _stepsByWord.length) {
-      _stepsByWord.removeAt(idx);
-    }
-    final nextSession = _sessionProgress.withoutItem(itemId);
-    if (nextSession == null) {
-      _sessionProgress = _sessionProgress.copyWith(
-        itemIds: [
-          for (final id in _sessionProgress.itemIds)
-            if (id != itemId) id,
-        ],
-        currentWordIndex: 0,
-        currentStepIndex: 0,
-        completedItemIds: [
-          for (final id in _sessionProgress.completedItemIds)
-            if (id != itemId) id,
-        ],
-      );
+  void _removeWordAndPickNext(String itemId) {
+    final now = progressService.now();
+    _stepsByItemId.remove(itemId);
+    _wordStates.remove(itemId);
+    final nextItemIds = [
+      for (final id in _sessionProgress.itemIds)
+        if (id != itemId) id,
+    ];
+    final nextCompleted = [
+      for (final id in _sessionProgress.completedItemIds)
+        if (id != itemId) id,
+    ];
+    final picked = LearnScheduler.pickWeightedNext(
+      _wordStates.values.toList(),
+      now: now,
+      random: random,
+      lastItemId: _lastShownItemId,
+    );
+    if (picked == null || nextItemIds.isEmpty) {
+      _activeItemId = null;
+      _activeStepId = null;
+      _pendingCompleteItemId = null;
       _finished = true;
     } else {
-      _sessionProgress = nextSession;
+      final nextStep = _pickNextEligibleStep(
+        _stepsByItemId[picked.itemId]!,
+        picked,
+        random,
+      );
+      _activeItemId = picked.itemId;
+      _activeStepId = nextStep?.stepId;
+      _lastShownItemId = picked.itemId;
+      _pendingCompleteItemId = null;
+      _wordStates[picked.itemId] = LearnScheduler.markShown(picked, now);
     }
+    _sessionProgress = _buildProgressSnapshot(
+      itemIds: nextItemIds,
+      completedIds: nextCompleted,
+      wordStates: _wordStates,
+      stepsByItemId: _stepsByItemId,
+      activeItemId: _activeItemId,
+      activeStepId: _activeStepId,
+    );
     _resetStepState();
   }
 
@@ -825,13 +1153,15 @@ class LearnSessionController {
     _lastAttemptCorrect = null;
     _lastInput = null;
     _accentDiffers = false;
+    _pendingCompleteItemId = null;
   }
 
-  /// 現在のステップを通過済みで「次へ」進めるか（学習カードは常に通過可能）
+  /// 現在のステップを完了または回答済みで「次へ」進めるか
+  /// （学習カードは常に可能、選択・入力式は正解・不正解どちらも次へ進み再抽選できる）。
   bool get canAdvance {
     final step = currentStep;
     if (step == null || _busy) return false;
-    return step.isCard || _stepPassed;
+    return step.isCard || _lastAttemptCorrect != null;
   }
 
   bool? get lastAttemptCorrect => _lastAttemptCorrect;
@@ -840,13 +1170,19 @@ class LearnSessionController {
 
   bool get accentDiffers => _accentDiffers;
 
-  /// 選択式の回答を判定する（誤答しても何度でもやり直せる）。
+  /// 選択式の回答を判定し、学習モード専用の一時記憶状態を更新する。
   bool submitChoice(String option) {
     final step = currentStep;
-    if (step == null || !step.isChoice || _busy || _stepPassed) {
+    final itemId = _activeItemId;
+    if (step == null ||
+        itemId == null ||
+        !step.isChoice ||
+        _busy ||
+        _stepPassed) {
       return false;
     }
     final ok = _matchesChoice(option, step.correctAnswer);
+    _recordTempAnswer(itemId, step, ok);
     _lastInput = option;
     _lastAttemptCorrect = ok;
     _accentDiffers = false;
@@ -856,10 +1192,15 @@ class LearnSessionController {
     return ok;
   }
 
-  /// 入力式の回答を判定する（誤答しても正解するまで再入力できる）。
+  /// 入力式の回答を判定し、学習モード専用の一時記憶状態を更新する。
   bool submitTyping(String input) {
     final step = currentStep;
-    if (step == null || !step.isTyping || _busy || _stepPassed) {
+    final itemId = _activeItemId;
+    if (step == null ||
+        itemId == null ||
+        !step.isTyping ||
+        _busy ||
+        _stepPassed) {
       return false;
     }
     final q = step.checkQuestion;
@@ -872,6 +1213,7 @@ class LearnSessionController {
     } else {
       ok = _matchesTypingFallback(input, step.correctAnswer);
     }
+    _recordTempAnswer(itemId, step, ok);
     _lastInput = input.trim();
     _lastAttemptCorrect = ok;
     _accentDiffers = accent;
@@ -881,77 +1223,158 @@ class LearnSessionController {
     return ok;
   }
 
-  /// 再回答のためフィードバックをリセットする（不正解時）。
-  /// 選択式ステップでは選択肢の順序も直前と正解位置が重ならないように再シャッフルする。
+  void _recordTempAnswer(String itemId, LearnStep step, bool correct) {
+    final now = progressService.now();
+    final steps = _stepsByItemId[itemId]!;
+    final current = _wordStates[itemId] ?? LearnWordTempState.initial(itemId);
+    final candidateDone = [
+      ...current.completedStepIds,
+      if (correct && !current.completedStepIds.contains(step.stepId))
+        step.stepId,
+    ];
+    final isWordDone = correct &&
+        steps.every((s) => candidateDone.contains(s.stepId));
+    final nextStage = _computeNextStage(steps, candidateDone);
+    _wordStates[itemId] = LearnScheduler.applyAnswer(
+      current,
+      correct: correct,
+      now: now,
+      completedStepId: step.stepId,
+      nextStage: nextStage,
+      isWordCompleted: isWordDone,
+    );
+    if (isWordDone) {
+      _pendingCompleteItemId = itemId;
+    }
+  }
+
+  /// 再回答のためフィードバックをリセットする（選択肢は正解位置を避けて再シャッフル）。
   void retryCurrentStep() {
     if (_busy || _stepPassed) return;
     final step = currentStep;
-    if (step != null && step.isChoice && step.options.length >= 2) {
-      final prevCorrectIdx = step.options.indexWhere(
-        (o) => _matchesChoice(o, step.correctAnswer),
-      );
-      final reshuffled = ChoicePositionHistory.shuffleOptionsAvoidingIndex(
-        options: step.options,
-        isCorrect: (o) => _matchesChoice(o, step.correctAnswer),
-        random: random,
-        avoidCorrectIndex: prevCorrectIdx >= 0 ? prevCorrectIdx : null,
-      );
-      _stepsByWord[currentWordIndex][currentStepIndex] = step.copyWith(
-        options: reshuffled,
-      );
+    final itemId = _activeItemId;
+    if (step != null &&
+        itemId != null &&
+        step.isChoice &&
+        step.options.length >= 2) {
+      final steps = _stepsByItemId[itemId]!;
+      final stepIdx = steps.indexWhere((s) => s.stepId == step.stepId);
+      if (stepIdx >= 0) {
+        final prevCorrectIdx = step.options.indexWhere(
+          (o) => _matchesChoice(o, step.correctAnswer),
+        );
+        final reshuffled = ChoicePositionHistory.shuffleOptionsAvoidingIndex(
+          options: step.options,
+          isCorrect: (o) => _matchesChoice(o, step.correctAnswer),
+          random: random,
+          avoidCorrectIndex: prevCorrectIdx >= 0 ? prevCorrectIdx : null,
+        );
+        steps[stepIdx] = step.copyWith(options: reshuffled);
+      }
     }
     _lastAttemptCorrect = null;
     _lastInput = null;
     _accentDiffers = false;
   }
 
-  /// 次のステップ（または次の単語）へ進み、進捗を即時保存する。
-  /// 単語の最終ステップ完了時は、その単語を「初回復習待ち」に登録する（SRSはまだ開始しない）。
+  /// 次の問題を SRS 優先度付きランダム抽選で選択し、進捗を即時保存する。
+  /// 単語の全必須ステップ（最終入力式含む）完了時のみ「初回復習待ち」へ登録する（正式SRSは開始しない）。
   Future<bool> advance() async {
     if (!canAdvance || _busy || _finished) {
       return false;
     }
     _busy = true;
     try {
-      final wordSteps = _stepsByWord[currentWordIndex];
-      final item = currentItem!;
-      if (currentStepIndex + 1 < wordSteps.length) {
-        final nextProgress = _sessionProgress.copyWith(
-          currentStepIndex: currentStepIndex + 1,
-        );
-        final saved = await progressService.saveLearnSession(nextProgress);
-        if (!saved) return false;
-        _sessionProgress = nextProgress;
-      } else {
-        // この単語の全ステップ（最終入力式含む）完了
-        final nextCompleted = [
-          ..._sessionProgress.completedItemIds,
-          if (!_sessionProgress.completedItemIds.contains(item.itemId))
-            item.itemId,
+      final now = progressService.now();
+      final itemId = _activeItemId!;
+      final step = currentStep!;
+      final steps = _stepsByItemId[itemId]!;
+      final completedIds = List<String>.of(_sessionProgress.completedItemIds);
+      var completedThisWord = false;
+
+      if (step.isCard) {
+        final current =
+            _wordStates[itemId] ?? LearnWordTempState.initial(itemId);
+        final candidateDone = [
+          ...current.completedStepIds,
+          if (!current.completedStepIds.contains(step.stepId)) step.stepId,
         ];
-        final isLastWord = currentWordIndex + 1 >= totalWords;
-        final nextSession = isLastWord
-            ? null
-            : _sessionProgress.copyWith(
-                currentWordIndex: currentWordIndex + 1,
-                currentStepIndex: 0,
-                completedItemIds: nextCompleted,
-              );
-        final saved = await progressService.completeLearnWord(
-          item.itemId,
-          nextSession: nextSession,
+        final nextStage = _computeNextStage(steps, candidateDone);
+        _wordStates[itemId] = LearnScheduler.applyCardCompleted(
+          current,
+          now: now,
+          completedStepId: step.stepId,
+          nextStage: nextStage,
         );
-        if (!saved) return false;
-        if (isLastWord) {
-          _sessionProgress = _sessionProgress.copyWith(
-            currentWordIndex: totalWords,
-            currentStepIndex: 0,
-            completedItemIds: nextCompleted,
-          );
-          _finished = true;
-        } else {
-          _sessionProgress = nextSession!;
+      } else if (_pendingCompleteItemId == itemId &&
+          (_wordStates[itemId]?.completed ?? false)) {
+        completedThisWord = true;
+        if (!completedIds.contains(itemId)) {
+          completedIds.add(itemId);
         }
+      }
+
+      final nextPicked = LearnScheduler.pickWeightedNext(
+        _wordStates.values.toList(),
+        now: now,
+        random: random,
+        lastItemId: _lastShownItemId,
+      );
+
+      final String? nextItemId;
+      final String? nextStepId;
+      if (nextPicked == null) {
+        nextItemId = null;
+        nextStepId = null;
+      } else {
+        final nextStep = _pickNextEligibleStep(
+          _stepsByItemId[nextPicked.itemId]!,
+          nextPicked,
+          random,
+        );
+        nextItemId = nextPicked.itemId;
+        nextStepId = nextStep?.stepId;
+        _wordStates[nextItemId] = LearnScheduler.markShown(nextPicked, now);
+      }
+
+      final nextProgress = nextItemId == null
+          ? null
+          : _buildProgressSnapshot(
+              itemIds: _sessionProgress.itemIds,
+              completedIds: completedIds,
+              wordStates: _wordStates,
+              stepsByItemId: _stepsByItemId,
+              activeItemId: nextItemId,
+              activeStepId: nextStepId,
+            );
+
+      final saved = completedThisWord
+          ? await progressService.completeLearnWord(
+              itemId,
+              nextSession: nextProgress,
+            )
+          : await progressService.saveLearnSession(nextProgress);
+      if (!saved) {
+        return false;
+      }
+
+      if (nextProgress == null) {
+        _activeItemId = null;
+        _activeStepId = null;
+        _sessionProgress = _buildProgressSnapshot(
+          itemIds: _sessionProgress.itemIds,
+          completedIds: completedIds,
+          wordStates: _wordStates,
+          stepsByItemId: _stepsByItemId,
+          activeItemId: null,
+          activeStepId: null,
+        );
+        _finished = true;
+      } else {
+        _activeItemId = nextItemId;
+        _activeStepId = nextStepId;
+        _lastShownItemId = nextItemId;
+        _sessionProgress = nextProgress;
       }
       _resetStepState();
       return true;

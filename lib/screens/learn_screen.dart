@@ -10,6 +10,7 @@ import '../logic/progress_service.dart';
 import '../models/learning_item.dart';
 import '../models/morphology.dart';
 import '../speech/speech_services.dart';
+import '../widgets/compact_buttons.dart';
 import '../widgets/gender_text.dart';
 import '../widgets/grammar_explanation_card.dart';
 import '../widgets/spanish_char_bar.dart';
@@ -138,24 +139,14 @@ class _LearnScreenState extends State<LearnScreen> {
     setState(() {
       c.submitTyping(_input.text);
     });
-  }
-
-  void _retry() {
-    final c = _controller;
-    if (c == null) return;
-    setState(() {
-      c.retryCurrentStep();
-      _input.clear();
-    });
-    if (c.currentStep?.isTyping == true) {
-      _inputFocus.requestFocus();
-    }
+    // 回答確定後は不要なソフトキーボードを閉じる
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   Future<void> _advance() async {
     final c = _controller;
     if (c == null || !c.canAdvance || c.isBusy) return;
-    final prevWord = c.currentWordIndex;
+    final prevWordId = c.currentItem?.itemId;
     setState(() {});
     final ok = await c.advance();
     if (!mounted) return;
@@ -167,7 +158,7 @@ class _LearnScreenState extends State<LearnScreen> {
       return;
     }
     widget.onProgressChanged?.call();
-    if (c.isFinished || c.currentWordIndex != prevWord) {
+    if (c.isFinished || c.currentItem?.itemId != prevWordId) {
       FocusManager.instance.primaryFocus?.unfocus();
     }
     setState(() {});
@@ -222,108 +213,68 @@ class _LearnScreenState extends State<LearnScreen> {
 
     final item = c.currentItem!;
     final step = c.currentStep!;
-    final totalWords = c.totalWords;
-    final wordNum = c.currentWordIndex + 1;
-    final stepNum = c.currentStepIndex + 1;
-    final totalSteps = c.totalStepsInCurrentWord;
-    final overallFraction =
-        ((c.currentWordIndex + stepNum / max(totalSteps, 1)) /
-                max(totalWords, 1))
-            .clamp(0.0, 1.0);
+    final totalWords = max(c.totalWords, 1);
+    final overallFraction = (c.completedWordCount / totalWords).clamp(0.0, 1.0);
 
     return Scaffold(
       appBar: AppBar(
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text('学習モード（$wordNum / $totalWords語）'),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Chip(
-              label: Text('ステップ $stepNum / $totalSteps'),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        titleSpacing: 8,
+        title: Row(
           children: [
-            LinearProgressIndicator(value: overallFraction),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  OutlinedButton.icon(
-                    key: const Key('learnMarkKnownButton'),
-                    style: OutlinedButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                    ),
-                    onPressed: c.isBusy
-                        ? null
-                        : () => _skipCurrentWord(
-                              action: (ctrl) => ctrl.markCurrentKnown(),
-                              successMessage: (w) => '「$w」を段階15（90日間隔）にしました',
-                            ),
-                    icon: const Icon(Icons.check_circle_outline, size: 18),
-                    label: const Text('覚えてる'),
-                  ),
-                  OutlinedButton.icon(
-                    key: const Key('learnExcludeButton'),
-                    style: OutlinedButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                    ),
-                    onPressed: c.isBusy
-                        ? null
-                        : () => _skipCurrentWord(
-                              action: (ctrl) => ctrl.excludeCurrentItem(),
-                              successMessage: (w) => '「$w」を出題しないようにしました',
-                            ),
-                    icon: const Icon(Icons.block, size: 18),
-                    label: const Text('出題しない'),
-                  ),
-                ],
-              ),
-            ),
+            const Text('学習モード', style: TextStyle(fontSize: 17)),
+            const SizedBox(width: 8),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                children: [
-                  Text(
-                    step.titleJa,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Container(
+                  key: const Key('learnProgressSummary'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    c.progressSummaryLabel,
+                    maxLines: 1,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(step.instructionJa, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 12),
-                  if (step.isCard)
-                    _buildCardContent(context, item, step, theme),
-                  if (step.isChoice)
-                    _buildChoiceContent(context, c, step, theme),
-                  if (step.isTyping)
-                    _buildTypingContent(context, c, step, theme),
-                ],
+                ),
               ),
             ),
-            _buildBottomAction(c),
           ],
         ),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LinearProgressIndicator(value: overallFraction, minHeight: 3),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+              children: [
+                Text(
+                  '${step.titleJa}｜${step.instructionJa}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (step.isCard) _buildCardContent(context, item, step, theme),
+                if (step.isChoice) _buildChoiceContent(context, c, step, theme),
+                if (step.isTyping) _buildTypingContent(context, c, step, theme),
+              ],
+            ),
+          ),
+          _buildBottomAction(c, theme),
+        ],
       ),
     );
   }
@@ -821,7 +772,7 @@ class _LearnScreenState extends State<LearnScreen> {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -830,7 +781,9 @@ class _LearnScreenState extends State<LearnScreen> {
                     Expanded(
                       child: Text(
                         step.promptMain,
-                        style: theme.textTheme.headlineSmall,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     if (hasEsPrompt && step.speakText != null)
@@ -838,7 +791,7 @@ class _LearnScreenState extends State<LearnScreen> {
                   ],
                 ),
                 if (step.promptSub != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   Text(
                     step.promptSub!,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -850,10 +803,10 @@ class _LearnScreenState extends State<LearnScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
         for (var i = 0; i < step.options.length; i++) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 7),
             child: _ChoiceOptionTile(
               key: Key('learnOption_$i'),
               text: step.options[i],
@@ -867,7 +820,7 @@ class _LearnScreenState extends State<LearnScreen> {
           ),
         ],
         if (answered) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           _buildFeedbackBanner(
             correct: correct,
             step: step,
@@ -894,14 +847,16 @@ class _LearnScreenState extends State<LearnScreen> {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Text(
               step.promptMain,
-              style: theme.textTheme.headlineSmall,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
@@ -913,15 +868,20 @@ class _LearnScreenState extends State<LearnScreen> {
                 autocorrect: false,
                 enableSuggestions: false,
                 textInputAction: TextInputAction.done,
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.titleMedium,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   hintText: 'スペイン語で入力',
                 ),
                 onSubmitted: (_) {
                   if (!answered) {
                     _submitTyping();
-                  } else if (correct) {
+                  } else {
                     _advance();
                   }
                 },
@@ -933,24 +893,15 @@ class _LearnScreenState extends State<LearnScreen> {
         ),
         const RecognitionStatusText(),
         if (!answered) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           SpanishCharBar(
             controller: _input,
             focusNode: _inputFocus,
             compact: true,
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              key: const Key('learnCheckTypingButton'),
-              onPressed: _submitTyping,
-              child: const Text('解答を確認', style: TextStyle(fontSize: 18)),
-            ),
-          ),
         ],
         if (answered) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _buildFeedbackBanner(
             correct: correct,
             step: step,
@@ -986,93 +937,135 @@ class _LearnScreenState extends State<LearnScreen> {
             },
           )
         : const <GrammarExplanation>[];
-    return Card(
-      color: color.withValues(alpha: 0.08),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              correct ? '正解！' : '間違いがあります（正解を確認してやり直しましょう）',
-              key: const Key('learnFeedbackText'),
-              style: theme.textTheme.titleMedium?.copyWith(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                correct ? Icons.check_circle : Icons.cancel,
+                size: 18,
                 color: color,
-                fontWeight: FontWeight.bold,
               ),
-            ),
-            if (accentDiffers)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text('アクセント記号（á, é, ñ など）に注意しましょう'),
-              ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '正解：${step.correctAnswer}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  correct ? '正解！' : '不正解（あとでもう一度出題します）',
+                  key: const Key('learnFeedbackText'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                if (step.speakText != null) SpeakButton(text: step.speakText!),
-              ],
-            ),
-            if (!correct && userInput != null && userInput.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('あなたの解答：$userInput'),
               ),
-            const SizedBox(height: 6),
-            Text(step.explanationJa, style: theme.textTheme.bodyMedium),
-            for (final exp in grammarExplanations)
-              GrammarExplanationCard(explanation: exp, compact: true),
-          ],
-        ),
+              if (step.speakText != null)
+                SpeakButton(text: step.speakText!, iconSize: 20),
+            ],
+          ),
+          if (accentDiffers)
+            Text(
+              'アクセント記号（á, é, ñ など）に注意しましょう',
+              style: theme.textTheme.bodySmall,
+            ),
+          if (!correct && userInput != null && userInput.isNotEmpty)
+            Text(
+              '回答：$userInput',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: Colors.red.shade800,
+              ),
+            ),
+          Text(
+            '正解：${step.correctAnswer}',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (step.explanationJa.isNotEmpty)
+            Text(step.explanationJa, style: theme.textTheme.bodySmall),
+          for (final exp in grammarExplanations)
+            GrammarExplanationCard(explanation: exp, compact: true),
+        ],
       ),
     );
   }
 
-  Widget _buildBottomAction(LearnSessionController c) {
+  Widget _buildBottomAction(LearnSessionController c, ThemeData theme) {
     final step = c.currentStep;
     if (step == null) return const SizedBox.shrink();
+    final scheme = theme.colorScheme;
+    final showCheckTyping = step.isTyping && c.lastAttemptCorrect == null;
 
-    if (c.canAdvance) {
-      final isLastStep = c.currentStepIndex + 1 >= c.totalStepsInCurrentWord;
-      final isLastWord = c.currentWordIndex + 1 >= c.totalWords;
-      final label = isLastStep
-          ? (isLastWord ? 'この単語を完了して学習を終える' : 'この単語を完了して次へ')
-          : '次へ進む';
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-        child: SizedBox(
-          height: 56,
-          child: FilledButton(
-            key: const Key('learnNextButton'),
-            onPressed: c.isBusy ? null : _advance,
-            child: Text(label, style: const TextStyle(fontSize: 18)),
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KnownExcludeActionRow(
+                knownKey: const Key('learnMarkKnownButton'),
+                excludeKey: const Key('learnExcludeButton'),
+                knownLabel: '覚えてる',
+                excludeLabel: '出題しない',
+                onKnown: c.isBusy
+                    ? null
+                    : () => _skipCurrentWord(
+                          action: (ctrl) => ctrl.markCurrentKnown(),
+                          successMessage: (w) => '「$w」を段階15（90日間隔）にしました',
+                        ),
+                onExclude: c.isBusy
+                    ? null
+                    : () => _skipCurrentWord(
+                          action: (ctrl) => ctrl.excludeCurrentItem(),
+                          successMessage: (w) => '「$w」を出題しないようにしました',
+                        ),
+                minHeight: 48,
+              ),
+              if (showCheckTyping) ...[
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    key: const Key('learnCheckTypingButton'),
+                    onPressed: _submitTyping,
+                    child: const SingleLineButtonText(
+                      '解答を確認',
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ),
+              ] else if (c.canAdvance) ...[
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    key: const Key('learnNextButton'),
+                    onPressed: c.isBusy ? null : _advance,
+                    child: const SingleLineButtonText(
+                      '次へ進む',
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-      );
-    }
-
-    if (c.lastAttemptCorrect == false) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-        child: SizedBox(
-          height: 56,
-          child: FilledButton.tonal(
-            key: const Key('learnRetryButton'),
-            onPressed: _retry,
-            child: const Text('もう一度回答する', style: TextStyle(fontSize: 18)),
-          ),
-        ),
-      );
-    }
-
-    return const SizedBox.shrink();
+      ),
+    );
   }
 
   Widget _buildCompletionScreen(
@@ -1184,26 +1177,29 @@ class _LearnScreenState extends State<LearnScreen> {
               ),
               if (moreNew.isNotEmpty) ...[
                 SizedBox(
-                  height: 54,
+                  height: 50,
                   child: FilledButton(
                     key: const Key('learnContinueNextButton'),
                     onPressed: _initController,
-                    child: Text(
+                    child: SingleLineButtonText(
                       moreNew.length >= LearnSessionBuilder.wordsPerSession
                           ? '続けて次の5単語を学習する'
                           : '続けて残り${moreNew.length}単語を学習する',
-                      style: const TextStyle(fontSize: 17),
+                      style: const TextStyle(fontSize: 16.5),
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
               ],
               SizedBox(
-                height: 54,
+                height: 50,
                 child: OutlinedButton(
                   key: const Key('learnBackToHomeButton'),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('ホームに戻る', style: TextStyle(fontSize: 17)),
+                  child: const SingleLineButtonText(
+                    'ホームに戻る',
+                    style: TextStyle(fontSize: 16.5),
+                  ),
                 ),
               ),
             ],
@@ -1305,19 +1301,30 @@ class _ChoiceOptionTile extends StatelessWidget {
     }
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(48),
         backgroundColor: bg,
         side: border != null ? BorderSide(color: border, width: 1.5) : null,
         alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       ),
       onPressed: onPressed,
-      child: Text(
-        text,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: isCorrectOption ? FontWeight.bold : FontWeight.w500,
-        ),
-      ),
+      child: text.length > 14
+          ? Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: isCorrectOption ? FontWeight.bold : FontWeight.w500,
+              ),
+            )
+          : SingleLineButtonText(
+              text,
+              alignment: Alignment.centerLeft,
+              textAlign: TextAlign.left,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: isCorrectOption ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
     );
   }
 }

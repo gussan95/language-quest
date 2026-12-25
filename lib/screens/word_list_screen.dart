@@ -10,6 +10,7 @@ import '../models/memory_state.dart';
 import '../models/progress.dart';
 import '../models/word_form.dart';
 import '../speech/speech_services.dart';
+import '../widgets/compact_buttons.dart';
 import '../widgets/gender_text.dart';
 import '../widgets/speech_widgets.dart';
 
@@ -690,28 +691,17 @@ class _WordTile extends StatelessWidget {
                     color: theme.colorScheme.primary,
                   ),
                 ),
-              Wrap(
-                spacing: 4,
-                children: [
-                  if (onKnown != null)
-                    TextButton.icon(
-                      key: Key('known_${item.itemId}'),
-                      style: _compact,
-                      icon: const Icon(Icons.check_circle_outline, size: 18),
-                      label: const Text('覚えてる'),
-                      onPressed: onKnown,
-                    ),
-                  TextButton.icon(
-                    key: Key('exclude_${item.itemId}'),
-                    style: _compact,
-                    icon: Icon(
-                      excluded ? Icons.replay : Icons.block,
-                      size: 18,
-                    ),
-                    label: Text(excluded ? '出題に戻す' : '出題しない'),
-                    onPressed: onToggleExcluded,
-                  ),
-                ],
+              const SizedBox(height: 6),
+              KnownExcludeActionRow(
+                knownKey: Key('known_${item.itemId}'),
+                excludeKey: Key('exclude_${item.itemId}'),
+                knownLabel: '覚えてる',
+                excludeLabel: excluded ? '出題に戻す' : '出題しない',
+                excludeSelected: excluded,
+                showKnown: onKnown != null,
+                onKnown: onKnown,
+                onExclude: onToggleExcluded,
+                minHeight: 48,
               ),
             ],
           ),
@@ -723,11 +713,6 @@ class _WordTile extends StatelessWidget {
       ),
     );
   }
-
-  static final ButtonStyle _compact = TextButton.styleFrom(
-    visualDensity: VisualDensity.compact,
-    padding: const EdgeInsets.symmetric(horizontal: 8),
-  );
 
   Widget _title(BuildContext context) {
     final noun = item.noun;

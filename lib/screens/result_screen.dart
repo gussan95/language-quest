@@ -5,6 +5,7 @@ import '../logic/review_level.dart';
 import '../logic/study_session.dart';
 import '../models/noun_gender.dart';
 import '../speech/speech_services.dart';
+import '../widgets/compact_buttons.dart';
 import '../widgets/gender_text.dart';
 import '../widgets/speech_widgets.dart';
 
@@ -190,22 +191,24 @@ class _ResultScreenState extends State<ResultScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 SizedBox(
-                  height: 64,
+                  height: 52,
                   child: FilledButton(
                     key: const Key('backToHomeButton'),
                     // Enter キーでホームに戻れるようにする
                     autofocus: true,
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
+                    child: SingleLineButtonText(
                       'ホームに戻る',
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(color: theme.colorScheme.onPrimary),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
               ],
             ),
           ),

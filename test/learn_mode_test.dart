@@ -97,73 +97,64 @@ void main() {
       );
       expect(ctrl.totalWords, 2);
 
-      // STEP1（紹介カード）から最後まで進める
-      var sawFinalTyping = false;
-      var checkedWrongAttemptBlock = false;
-      while (!ctrl.isFinished && ctrl.currentWordIndex == 0) {
+      // 並行出題で全ステップを進める（不正解時は未完了のまま保持され、次へ進んでも再出題される）
+      final sawFinalTypingIds = <String>{};
+      var checkedWrongChoice = false;
+      var checkedWrongTyping = false;
+      var guard = 0;
+      while (!ctrl.isFinished && guard < 120) {
+        guard++;
         final step = ctrl.currentStep!;
+        final itemId = ctrl.currentItem!.itemId;
         if (step.kind == LearnStepKind.finalTyping) {
-          sawFinalTyping = true;
+          sawFinalTypingIds.add(itemId);
         }
         if (step.isCard) {
           expect(ctrl.canAdvance, isTrue);
           expect(await ctrl.advance(), isTrue);
         } else if (step.isChoice) {
-          if (!checkedWrongAttemptBlock) {
+          if (!checkedWrongChoice) {
             final wrongOpt =
                 step.options.firstWhere((o) => o != step.correctAnswer);
             expect(ctrl.submitChoice(wrongOpt), isFalse);
-            expect(ctrl.canAdvance, isFalse);
-            expect(await ctrl.advance(), isFalse);
+            // 新仕様：不正解後は解説確認して次へ進み再抽選できる（ステップは未完了のまま）
+            expect(ctrl.canAdvance, isTrue);
+            expect(ctrl.currentWordState!.hasCompletedStep(step.stepId), isFalse);
             ctrl.retryCurrentStep();
-            checkedWrongAttemptBlock = true;
+            checkedWrongChoice = true;
           }
           expect(ctrl.submitChoice(step.correctAnswer), isTrue);
           // 学習モード中に他単語・自単語のSRSが開始されないこと
           expect(service.stateFor('verb_comer').srsStarted, isFalse);
           expect(await ctrl.advance(), isTrue);
         } else if (step.isTyping) {
-          expect(ctrl.submitTyping('invalid_zzz'), isFalse);
-          expect(ctrl.canAdvance, isFalse);
-          ctrl.retryCurrentStep();
+          if (!checkedWrongTyping) {
+            expect(ctrl.submitTyping('invalid_zzz'), isFalse);
+            expect(ctrl.canAdvance, isTrue);
+            expect(ctrl.currentWordState!.hasCompletedStep(step.stepId), isFalse);
+            ctrl.retryCurrentStep();
+            checkedWrongTyping = true;
+          }
           expect(ctrl.submitTyping(step.correctAnswer), isTrue);
           expect(await ctrl.advance(), isTrue);
         }
       }
 
-      expect(sawFinalTyping, isTrue);
-      expect(checkedWrongAttemptBlock, isTrue);
+      expect(ctrl.isFinished, isTrue);
+      expect(sawFinalTypingIds, containsAll(['verb_comer', 'adv_siempre']));
+      expect(checkedWrongChoice, isTrue);
+      expect(checkedWrongTyping, isTrue);
 
-      // 1語目（verb_comer）完了時：初回復習待ちになり、SRS・期限は開始しない
-      final comerState = service.stateFor('verb_comer');
-      expect(comerState.learned, isTrue);
-      expect(comerState.srsStarted, isFalse);
-      expect(comerState.nextReviewAt, isNull);
-      expect(comerState.reviewStage, MemoryState.noStage);
-      expect(service.progress.learningStatusOf('verb_comer'),
-          WordLearningStatus.readyForReview);
-      expect(service.progress.learningStatusOf('adv_siempre'),
-          WordLearningStatus.inProgress);
-
-      // 補助例文（adv_siempre の Siempre como pan.）を完了しても、含まれる verb_comer の定着段階は一切変動しない
-      final comerBefore = service.stateFor('verb_comer');
-      while (!ctrl.isFinished) {
-        final step = ctrl.currentStep!;
-        if (step.isCard) {
-          await ctrl.advance();
-        } else if (step.isChoice) {
-          ctrl.submitChoice(step.correctAnswer);
-          await ctrl.advance();
-        } else if (step.isTyping) {
-          ctrl.submitTyping(step.correctAnswer);
-          await ctrl.advance();
-        }
+      // 完了時：初回復習待ちになり、SRS・復習期限は開始しない
+      for (final id in ['verb_comer', 'adv_siempre']) {
+        final st = service.stateFor(id);
+        expect(st.learned, isTrue);
+        expect(st.srsStarted, isFalse);
+        expect(st.nextReviewAt, isNull);
+        expect(st.reviewStage, MemoryState.noStage);
+        expect(service.progress.learningStatusOf(id),
+            WordLearningStatus.readyForReview);
       }
-      expect(service.stateFor('verb_comer').srsStarted, comerBefore.srsStarted);
-      expect(
-          service.stateFor('verb_comer').reviewStage, comerBefore.reviewStage);
-      expect(service.stateFor('verb_comer').nextReviewAt,
-          comerBefore.nextReviewAt);
       expect(service.progress.activeLearnSession, isNull);
     });
 
@@ -191,10 +182,10 @@ void main() {
         progressService: service1,
         random: Random(1),
       );
-      await ctrl1.advance(); // STEP 1 カード → STEP 2 へ進める
+      await ctrl1.advance(); // 1ステップ進めて途中保存（並行出題）
       final savedWordId = ctrl1.currentItem!.itemId;
-      final savedStepIndex = ctrl1.currentStepIndex;
-      expect(savedStepIndex, 1);
+      final savedStepId = ctrl1.currentStep!.stepId;
+      expect(ctrl1.sessionProgress.schedulingVersion, 2);
 
       // ストアを保ったまま新インスタンスを起動し再開する
       final service2 = await ProgressService.load(
@@ -208,7 +199,7 @@ void main() {
         random: Random(2),
       );
       expect(ctrl2.currentItem!.itemId, savedWordId);
-      expect(ctrl2.currentStepIndex, savedStepIndex);
+      expect(ctrl2.currentStep!.stepId, savedStepId);
     });
   });
 
@@ -247,12 +238,13 @@ void main() {
       await tester.tap(find.byKey(const Key('startLearnButton')));
       await tester.pumpAndSettle();
 
-      // 1語目（verb_comer）STEP1 学習カード → 次へ → STEP2 選択
-      expect(find.text('学習モード（1 / 5語）'), findsOneWidget);
+      // 並行学習セッション開始：コンパクト1行進捗表示になっている
+      expect(find.byKey(const Key('learnProgressSummary')), findsOneWidget);
+      expect(find.textContaining('学習完了：0/5語｜'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const Key('learnNextButton')));
       await tester.pumpAndSettle();
-      // STEP2 確認後に戻ると、ホームが「学習を再開する」に変わっている
+      // 1ステップ進めて戻ると、ホームが「学習を再開する」に変わっている
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -285,25 +277,26 @@ void main() {
       await tester.tap(find.byKey(const Key('startLearnButton')));
       await tester.pumpAndSettle();
 
-      // 1語目（verb_comer = comer）で「覚えてる」を押す
-      expect(find.text('学習モード（1 / 5語）'), findsOneWidget);
+      // 最初の表示単語で「覚えてる」を押す（横並び配置・高さ48dp以上）
+      expect(find.textContaining('学習完了：0/5語｜'), findsOneWidget);
       expect(find.byKey(const Key('learnMarkKnownButton')), findsOneWidget);
       expect(find.byKey(const Key('learnExcludeButton')), findsOneWidget);
+      final firstActiveId = service.progress.activeLearnSession!.activeItemId!;
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.byKey(const Key('learnMarkKnownButton')));
       await tester.pumpAndSettle();
 
-      expect(SrsRules.isMaxed(service.stateFor('verb_comer')), isTrue);
-      // 残り4語の先頭（adv_siempre）の STEP 1 へ即移動
-      expect(find.text('学習モード（1 / 4語）'), findsOneWidget);
-      expect(find.text('siempre'), findsOneWidget);
+      expect(SrsRules.isMaxed(service.stateFor(firstActiveId)), isTrue);
+      // 残り4語へ即移行
+      expect(find.textContaining('学習完了：0/4語｜'), findsOneWidget);
 
-      // 続く単語（adv_siempre）で「出題しない」を押す
+      // 続く単語で「出題しない」を押す
+      final secondActiveId = service.progress.activeLearnSession!.activeItemId!;
       await tester.tap(find.byKey(const Key('learnExcludeButton')));
       await tester.pumpAndSettle();
-      expect(service.progress.isExcluded('adv_siempre'), isTrue);
-      expect(find.text('学習モード（1 / 3語）'), findsOneWidget);
+      expect(service.progress.isExcluded(secondActiveId), isTrue);
+      expect(find.textContaining('学習完了：0/3語｜'), findsOneWidget);
 
       // 残りの3語も「覚えてる」で終えると完了画面へ遷移し、結果に反映される
       for (var i = 0; i < 3; i++) {
@@ -343,12 +336,11 @@ void main() {
       // 学習モードを開始して5語（verb_comer, adv_siempre, vocab_3, vocab_4, vocab_5）が途中保存される
       await tester.tap(find.byKey(const Key('startLearnButton')));
       await tester.pumpAndSettle();
-      expect(find.text('comer'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('学習を再開する（残り5語）'), findsOneWidget);
 
-      // 単語一覧を開き、学習途中先頭の verb_comer を「覚えてる」、2番目の adv_siempre を「出題しない」にする
+      // 単語一覧を開き、学習途中対象の verb_comer を「覚えてる」、adv_siempre を「出題しない」にする
       await tester.ensureVisible(find.byKey(const Key('wordListButton')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('wordListButton')));
@@ -370,14 +362,14 @@ void main() {
       // ホーム画面の再開語数が残り3語へ即更新され、未学習単語数も減っている
       expect(find.text('学習を再開する（残り3語）'), findsOneWidget);
 
-      // 学習モードを再開すると comer と siempre はスキップされ、vocab_3（palabra3）から始まる！
+      // 学習モードを再開すると comer と siempre はスキップされ、残り3語のみで再開する
       await tester.ensureVisible(find.byKey(const Key('resumeLearnButton')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('resumeLearnButton')));
       await tester.pumpAndSettle();
-      expect(find.text('学習モード（1 / 3語）'), findsOneWidget);
-      expect(find.text('palabra3'), findsOneWidget);
+      expect(find.textContaining('学習完了：0/3語｜'), findsOneWidget);
       expect(find.text('comer'), findsNothing);
+      expect(find.text('siempre'), findsNothing);
     });
 
     test('誤答後の retryCurrentStep で選択肢が再シャッフルされ直前位置に正解が連続しない', () async {
@@ -393,10 +385,10 @@ void main() {
         random: Random(7),
       );
 
-      // STEP 1 カード → STEP 2（西→日 4択）へ
-      expect(await ctrl.advance(), isTrue);
       var checkedChoiceSteps = 0;
-      while (!ctrl.isFinished && ctrl.currentWordIndex == 0) {
+      var guard = 0;
+      while (!ctrl.isFinished && checkedChoiceSteps < 5 && guard < 120) {
+        guard++;
         final step = ctrl.currentStep!;
         if (step.isCard) {
           expect(await ctrl.advance(), isTrue);
@@ -435,11 +427,11 @@ void main() {
           expect(await ctrl.advance(), isTrue);
         }
       }
-      // STEP 2, STEP 3, 動詞活用（yo, tú, él逆, ellos）の複数選択ステップを通過したこと
       expect(checkedChoiceSteps, greaterThanOrEqualTo(5));
     });
 
-    testWidgets('UI上で誤答後に「もう一度回答する」を押すと正解ボタンの位置が変わる', (tester) async {
+    testWidgets('UI上で誤答後に正解・解説と「次へ進む」が表示され、未完了のまま次の問題へ進む（新仕様：強制やり直しなし）',
+        (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -462,49 +454,54 @@ void main() {
       await tester.tap(find.byKey(const Key('startLearnButton')));
       await tester.pumpAndSettle();
 
-      // STEP 1 学習カード → STEP 2 選択式へ
-      await tester.tap(find.byKey(const Key('learnNextButton')));
-      await tester.pumpAndSettle();
+      // 最初の選択式ステップが出るまでカードを進める
+      var safety = 0;
+      while (find.byKey(const Key('learnOption_0')).evaluate().isEmpty &&
+          safety < 10) {
+        safety++;
+        await tester.tap(find.byKey(const Key('learnNextButton')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(const Key('learnOption_0')), findsOneWidget);
 
-      List<String> readOptionTexts() => [
-            for (var i = 0; i < 4; i++)
-              tester
-                  .widget<Text>(find.descendant(
-                    of: find.byKey(Key('learnOption_$i')),
-                    matching: find.byType(Text),
-                  ))
-                  .data!,
-          ];
+      final activeBefore = service.progress.activeLearnSession!.activeItemId!;
+      final stepBefore = service.progress.activeLearnSession!.activeStepId!;
+      final targetItem = c.itemById(activeBefore)!;
 
-      final firstOptions = readOptionTexts();
-      final firstCorrectIdx = firstOptions.indexOf('食べる');
-      expect(firstCorrectIdx, inInclusiveRange(0, 3));
-
-      // あえて誤答を選択 → 「もう一度回答する」をタップ
-      final wrongIdx = firstOptions.indexWhere((t) => t != '食べる');
+      // 誤答オプションを見つけてタップ
+      var wrongIdx = -1;
+      for (var i = 0; i < 4; i++) {
+        final texts = find.descendant(
+          of: find.byKey(Key('learnOption_$i')),
+          matching: find.byType(Text),
+        );
+        final txt = tester.widget<Text>(texts.first).data ?? '';
+        if (txt != targetItem.quizMeaningJa && txt != targetItem.word) {
+          wrongIdx = i;
+          break;
+        }
+      }
+      expect(wrongIdx, inInclusiveRange(0, 3));
       await tester.ensureVisible(find.byKey(Key('learnOption_$wrongIdx')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key('learnOption_$wrongIdx')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('learnRetryButton')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('learnRetryButton')));
-      await tester.pumpAndSettle();
-
-      // リトライ後の正解ボタン位置は直前と異なっている
-      final retryOptions = readOptionTexts();
-      expect(retryOptions.toSet(), firstOptions.toSet());
-      final retryCorrectIdx = retryOptions.indexOf('食べる');
-      expect(retryCorrectIdx, inInclusiveRange(0, 3));
-      expect(retryCorrectIdx, isNot(firstCorrectIdx));
-
-      // 新しい位置の正解ボタンをタップして通過できる
-      await tester
-          .ensureVisible(find.byKey(Key('learnOption_$retryCorrectIdx')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(Key('learnOption_$retryCorrectIdx')));
-      await tester.pumpAndSettle();
+      // 不正解フィードバック＋強制やり直しボタンではなく「次へ進む」が出る
+      expect(find.textContaining('不正解'), findsOneWidget);
+      expect(find.byKey(const Key('learnRetryButton')), findsNothing);
       expect(find.byKey(const Key('learnNextButton')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('learnNextButton')));
+      await tester.pumpAndSettle();
+
+      // 誤答したステップは未完了のまま保持され、次回再出題対象になる
+      final savedState =
+          service.progress.activeLearnSession!.wordStates[activeBefore]!;
+      expect(savedState.hasCompletedStep(stepBefore), isFalse);
+      expect(savedState.incorrectCount, 1);
+      expect(savedState.lastAttemptIncorrect, isTrue);
+      expect(tester.takeException(), isNull);
     });
 
     test('実データ全550語：学習モードの選択式・入力式（ser / ir / leer や名詞のSTEP6を含む）が基本形で確実に正解になる',

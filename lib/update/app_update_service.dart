@@ -16,13 +16,13 @@ abstract class AppUpdateService {
   /// ビルド時に `--dart-define=APP_VERSION=X.Y.Z+N` で指定された既定アプリバージョン。
   static const String defaultAppVersion = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.2.0+9',
+    defaultValue: '1.3.0+10',
   );
 
   /// プラットフォーム側から取得できない場合等に用いるフォールバックバージョン。
   static AppVersion get fallbackVersion =>
       AppVersion.tryParse(defaultAppVersion) ??
-      const AppVersion(major: 1, minor: 2, patch: 0, buildNumber: 9);
+      const AppVersion(major: 1, minor: 3, patch: 0, buildNumber: 10);
 
   /// 最新バージョンが現在バージョンより新しい場合のみ `true` を返す（同一またはそれ以上は `false`）。
   static bool isUpdateAvailable({

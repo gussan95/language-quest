@@ -15,6 +15,7 @@ import '../models/question.dart';
 import '../models/study_settings.dart';
 import '../speech/speech_services.dart';
 import '../widgets/choice_study_panel.dart';
+import '../widgets/compact_buttons.dart';
 import '../widgets/letter_choice_panel.dart';
 import '../widgets/spanish_char_bar.dart';
 import '../widgets/speech_widgets.dart';
@@ -54,6 +55,9 @@ class _StudyScreenState extends State<StudyScreen> {
 
   /// 入力欄のフォーカス。問題ごとに作り直す（下の _nextInput を参照）。
   FocusNode _inputFocus = FocusNode();
+
+  /// 回答確定後にキーボードを閉じたまま Enter 操作を受け取るフォーカスノード。
+  final FocusNode _confirmFocus = FocusNode();
 
   /// 問題を表示した時刻（直前の Enter が次の問題に持ち越されるのを防ぐ）
   DateTime _shownAt = DateTime.now();
@@ -157,13 +161,14 @@ class _StudyScreenState extends State<StudyScreen> {
 
   /// 入力欄にフォーカスを置く（描画後にもう一度置き直す）。
   void _focusInput() {
-    if (_effectiveMode != StudyMode.typing) {
+    if (_effectiveMode != StudyMode.typing || _session.isChecked) {
       return;
     }
     _inputFocus.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           !_session.isFinished &&
+          !_session.isChecked &&
           _effectiveMode == StudyMode.typing) {
         _inputFocus.requestFocus();
       }
@@ -317,6 +322,7 @@ class _StudyScreenState extends State<StudyScreen> {
     _stopSpeech();
     _input.dispose();
     _inputFocus.dispose();
+    _confirmFocus.dispose();
     super.dispose();
   }
 
@@ -341,7 +347,13 @@ class _StudyScreenState extends State<StudyScreen> {
     // 録音中に確認した場合は録音を中止し、入力欄の内容で採点する
     _speech?.recognition.cancel();
     setState(() => _session.check(_input.text));
-    _focusInput();
+    // 回答確定後は不要なソフトキーボードを閉じる（Enter 連続操作は親 Focus で維持）
+    FocusManager.instance.primaryFocus?.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _session.isChecked && _effectiveMode == StudyMode.typing) {
+        _confirmFocus.requestFocus();
+      }
+    });
   }
 
   String _instructionFor(Question question) =>
@@ -521,174 +533,231 @@ class _StudyScreenState extends State<StudyScreen> {
             ),
           Expanded(
             child: _useLetterChoice
-                ? SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: LetterChoicePanel(
-                      key: ValueKey(
-                        'letterPanel_${_session.currentIndex}_$_choiceResetVersion',
-                      ),
-                      question: question,
-                      session: _session,
-                      content: widget.content,
-                      preferredSurface: entry.formOccurrences
-                          ?.where((o) => o.formId == entry.anchorFormId)
-                          .map((o) => o.surface)
-                          .firstOrNull,
-                      autoAdvanceOnCorrect:
-                          _settingsService.autoAdvanceOnCorrect,
-                      onPendingChanged: (pending) {
-                        if (_hasChoicePending != pending) {
-                          _hasChoicePending = pending;
-                        }
-                      },
-                      onSubmitted: (ev) {
-                        setState(() => _session.checkWithResult(
-                              ev.result,
-                              allowSpecialCharOmission: false,
-                            ));
-                      },
-                      onConfirm: _confirm,
-                      feedbackBuilder: _buildFeedback,
-                    ),
-                  )
-                : mode == StudyMode.choice
-                    ? ChoiceStudyPanel(
+                ? LetterChoicePanel(
                     key: ValueKey(
-                        'choicePanel_${_session.currentIndex}_$_choiceResetVersion'),
-                    choiceQuestion: _choiceQuestionForCurrent(),
+                      'letterPanel_${_session.currentIndex}_$_choiceResetVersion',
+                    ),
+                    question: question,
                     session: _session,
                     content: widget.content,
-                    autoAdvanceOnCorrect: _settingsService.autoAdvanceOnCorrect,
+                    preferredSurface: entry.formOccurrences
+                        ?.where((o) => o.formId == entry.anchorFormId)
+                        .map((o) => o.surface)
+                        .firstOrNull,
+                    autoAdvanceOnCorrect:
+                        _settingsService.autoAdvanceOnCorrect,
                     onPendingChanged: (pending) {
                       if (_hasChoicePending != pending) {
                         _hasChoicePending = pending;
                       }
                     },
-                    onSubmitted: (evaluation) {
-                      setState(() =>
-                          _session.checkWithResult(evaluation.checkResult));
+                    onSubmitted: (ev) {
+                      setState(() => _session.checkWithResult(
+                            ev.result,
+                            allowSpecialCharOmission: false,
+                          ));
                     },
                     onConfirm: _confirm,
                     feedbackBuilder: _buildFeedback,
                   )
-                : Focus(
-                    onKeyEvent: _onKey,
-                    child: Builder(
-                      builder: (_) => SafeArea(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: ListView(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                                children: [
-                                  Text(
-                                    _instructionFor(question),
-                                    style: theme.textTheme.bodyMedium,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 10,
-                                      ),
-                                      child: Text(
-                                        question.promptJa,
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(
-                                          fontSize: 18,
-                                          height: 1.35,
-                                        ),
-                                      ),
+                : mode == StudyMode.choice
+                    ? ChoiceStudyPanel(
+                        key: ValueKey(
+                            'choicePanel_${_session.currentIndex}_$_choiceResetVersion'),
+                        choiceQuestion: _choiceQuestionForCurrent(),
+                        session: _session,
+                        content: widget.content,
+                        autoAdvanceOnCorrect:
+                            _settingsService.autoAdvanceOnCorrect,
+                        onPendingChanged: (pending) {
+                          if (_hasChoicePending != pending) {
+                            _hasChoicePending = pending;
+                          }
+                        },
+                        onSubmitted: (evaluation) {
+                          setState(() => _session
+                              .checkWithResult(evaluation.checkResult));
+                        },
+                        onConfirm: _confirm,
+                        feedbackBuilder: _buildFeedback,
+                      )
+                    : Focus(
+                        focusNode: _confirmFocus,
+                        onKeyEvent: _onKey,
+                        child: Builder(
+                          builder: (_) {
+                            final bottomActions = checked
+                                ? buildBottomKnownExcludeRow(
+                                    context,
+                                    session: _session,
+                                    onStateChanged: () => setState(() {}),
+                                  )
+                                : null;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: ListView(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      14,
+                                      8,
+                                      14,
+                                      8,
                                     ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
                                     children: [
-                                      Expanded(
-                                        child: KeyedSubtree(
-                                          key: ValueKey(
-                                              'answerInput_${_session.currentIndex}'),
-                                          child: TextField(
-                                            key: const Key('answerInput'),
-                                            controller: _input,
-                                            focusNode: _inputFocus,
-                                            autofocus: true,
-                                            readOnly: checked,
-                                            autocorrect: false,
-                                            enableSuggestions: false,
-                                            textInputAction:
-                                                TextInputAction.done,
-                                            style: theme.textTheme.titleMedium,
-                                            decoration: const InputDecoration(
-                                              border: OutlineInputBorder(),
-                                              isDense: true,
-                                              contentPadding:
-                                                  EdgeInsets.symmetric(
-                                                horizontal: 12,
-                                                vertical: 12,
-                                              ),
-                                              hintText: 'スペイン語で入力',
-                                            ),
-                                            onSubmitted: (_) => _onSubmitted(),
+                                      Text(
+                                        _instructionFor(question),
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: theme.colorScheme
+                                              .surfaceContainerLow,
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: theme
+                                                .colorScheme.outlineVariant,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          question.promptJa,
+                                          style: theme.textTheme.titleMedium
+                                              ?.copyWith(
+                                            fontSize: 17.5,
+                                            fontWeight: FontWeight.w600,
+                                            height: 1.3,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      MicButton(
-                                          onStart: _startVoice,
-                                          enabled: !checked),
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Expanded(
+                                            child: KeyedSubtree(
+                                              key: ValueKey(
+                                                  'answerInput_${_session.currentIndex}'),
+                                              child: TextField(
+                                                key: const Key('answerInput'),
+                                                controller: _input,
+                                                focusNode: _inputFocus,
+                                                autofocus: true,
+                                                readOnly: checked,
+                                                autocorrect: false,
+                                                enableSuggestions: false,
+                                                textInputAction:
+                                                    TextInputAction.done,
+                                                style:
+                                                    theme.textTheme.titleMedium,
+                                                decoration:
+                                                    const InputDecoration(
+                                                  border: OutlineInputBorder(),
+                                                  isDense: true,
+                                                  contentPadding:
+                                                      EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 10,
+                                                  ),
+                                                  hintText: 'スペイン語で入力',
+                                                ),
+                                                onSubmitted: (_) =>
+                                                    _onSubmitted(),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          MicButton(
+                                              onStart: _startVoice,
+                                              enabled: !checked),
+                                        ],
+                                      ),
+                                      const RecognitionStatusText(),
+                                      if (!checked) ...[
+                                        const SizedBox(height: 6),
+                                        SpanishCharBar(
+                                          controller: _input,
+                                          focusNode: _inputFocus,
+                                          compact: true,
+                                        ),
+                                      ],
+                                      if (checked) ..._buildFeedback(context),
                                     ],
                                   ),
-                                  const RecognitionStatusText(),
-                                  if (!checked) ...[
-                                    const SizedBox(height: 8),
-                                    SpanishCharBar(
-                                      controller: _input,
-                                      focusNode: _inputFocus,
-                                      compact: true,
-                                    ),
-                                  ],
-                                  if (checked) ..._buildFeedback(context),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                              child: SizedBox(
-                                height: 44,
-                                child: checked
-                                    ? FilledButton(
-                                        onPressed:
-                                            _session.isBusy ? null : _confirm,
-                                        child: Text(
-                                          _session.isDynamic
-                                              ? '確定して次へ'
-                                              : (_session.currentIndex + 1 ==
-                                                      _session.totalCount
-                                                  ? '確定して結果へ'
-                                                  : '確定して次の問題へ'),
-                                          style: const TextStyle(fontSize: 16),
-                                        ),
-                                      )
-                                    : FilledButton(
-                                        onPressed: _check,
-                                        child: const Text(
-                                          '解答を確認',
-                                          style: TextStyle(fontSize: 16),
-                                        ),
+                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.surface,
+                                    border: Border(
+                                      top: BorderSide(
+                                        color: theme.colorScheme.outlineVariant,
                                       ),
-                              ),
-                            ),
-                          ],
+                                    ),
+                                  ),
+                                  child: SafeArea(
+                                    top: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        14,
+                                        6,
+                                        14,
+                                        8,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (bottomActions != null) ...[
+                                            bottomActions,
+                                            const SizedBox(height: 6),
+                                          ],
+                                          SizedBox(
+                                            height: 48,
+                                            child: checked
+                                                ? FilledButton(
+                                                    onPressed: _session.isBusy
+                                                        ? null
+                                                        : _confirm,
+                                                    child: SingleLineButtonText(
+                                                      _session.isDynamic
+                                                          ? '確定して次へ'
+                                                          : (_session.currentIndex +
+                                                                      1 ==
+                                                                  _session
+                                                                      .totalCount
+                                                              ? '確定して結果へ'
+                                                              : '確定して次の問題へ'),
+                                                      style: const TextStyle(
+                                                          fontSize: 16),
+                                                    ),
+                                                  )
+                                                : FilledButton(
+                                                    onPressed: _check,
+                                                    child:
+                                                        const SingleLineButtonText(
+                                                      '解答を確認',
+                                                      style: TextStyle(
+                                                          fontSize: 16),
+                                                    ),
+                                                  ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
-                    ),
-                  ),
           ),
         ],
       ),
@@ -703,6 +772,7 @@ class _StudyScreenState extends State<StudyScreen> {
       answeredByChoice: _effectiveMode == StudyMode.choice,
       onStateChanged: () => setState(() {}),
       onAfterAction: _focusInputIfTyping,
+      hideSingleItemActions: true,
     );
   }
 }

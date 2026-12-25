@@ -11,7 +11,9 @@ import '../logic/noun_highlighter.dart';
 import '../logic/study_session.dart';
 import '../models/choice_question.dart';
 import '../models/question.dart';
+import 'compact_buttons.dart';
 import 'speech_widgets.dart';
+import 'study_feedback_section.dart';
 
 /// スマートフォン向けの片手操作に最適化した選択式学習パネル。
 class ChoiceStudyPanel extends StatefulWidget {
@@ -576,6 +578,13 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
     required bool canGoBack,
   }) {
     final viewportHeight = MediaQuery.sizeOf(context).height;
+    final bottomActions = checked
+        ? buildBottomKnownExcludeRow(
+            context,
+            session: widget.session,
+            onStateChanged: () => setState(() {}),
+          )
+        : null;
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -586,118 +595,143 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
       constraints: BoxConstraints(
         maxHeight: max(220.0, viewportHeight * 0.56),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      child: SingleChildScrollView(
-        child: checked
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_autoAdvancePending)
-                    Container(
-                      key: const Key('autoAdvanceBanner'),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.green.shade300),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: SingleChildScrollView(
+            child: checked
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_autoAdvancePending)
+                        Container(
+                          key: const Key('autoAdvanceBanner'),
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.green.shade300),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.bolt,
+                                  size: 16, color: Colors.green.shade800),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  '正解！まもなく次の問題へ進みます（タップで停止）',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.green.shade900,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (bottomActions != null) ...[
+                        bottomActions,
+                        const SizedBox(height: 6),
+                      ],
+                      SizedBox(
+                        height: 48,
+                        child: FilledButton(
+                          key: const Key('choiceConfirmButton'),
+                          onPressed: widget.session.isBusy
+                              ? null
+                              : () {
+                                  _cancelAutoAdvance();
+                                  widget.onConfirm();
+                                },
+                          child: SingleLineButtonText(
+                            widget.session.isDynamic
+                                ? '確定して次へ'
+                                : (widget.session.currentIndex + 1 ==
+                                        widget.session.totalCount
+                                    ? '確定して結果へ'
+                                    : '確定して次の問題へ'),
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.bolt,
-                              size: 18, color: Colors.green.shade800),
-                          const SizedBox(width: 6),
-                          Expanded(
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (activeSlot != null) ...[
+                        if (!_cq.isSingleStepWord)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
                             child: Text(
-                              '正解！まもなく次の問題へ進みます（タップで停止）',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.green.shade900,
-                                fontWeight: FontWeight.w600,
+                              _slotHintLabel(activeSlot),
+                              key: const Key('choiceActiveSlotLabel'),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  SizedBox(
-                    height: 46,
-                    child: FilledButton(
-                      key: const Key('choiceConfirmButton'),
-                      onPressed: widget.session.isBusy
-                          ? null
-                          : () {
-                              _cancelAutoAdvance();
-                              widget.onConfirm();
-                            },
-                      child: Text(
-                        widget.session.isDynamic
-                            ? '確定して次へ'
-                            : (widget.session.currentIndex + 1 ==
-                                    widget.session.totalCount
-                                ? '確定して結果へ'
-                                : '確定して次の問題へ'),
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (activeSlot != null) ...[
-                    if (!_cq.isSingleStepWord)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          _slotHintLabel(activeSlot),
-                          key: const Key('choiceActiveSlotLabel'),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    _buildOptionsGrid(theme, activeSlot),
-                  ],
-                  if (!_cq.isSingleStepWord) ...[
-                    if (activeSlot != null) const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        SizedBox(
-                          height: 46,
-                          child: OutlinedButton.icon(
-                            key: const Key('choiceBackButton'),
-                            onPressed: canGoBack ? _goBackOneStep : null,
-                            icon: const Icon(Icons.undo, size: 18),
-                            label: const Text('1つ戻る'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SizedBox(
-                            height: 46,
-                            child: FilledButton(
-                              key: const Key('choiceSubmitButton'),
-                              onPressed: _allInteractiveFilled &&
-                                      !widget.session.isBusy
-                                  ? _submitMultiSlot
-                                  : null,
-                              child: const Text(
-                                '回答する',
-                                style: TextStyle(fontSize: 16),
+                        _buildOptionsGrid(theme, activeSlot),
+                      ],
+                      if (!_cq.isSingleStepWord) ...[
+                        if (activeSlot != null) const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 48,
+                                child: OutlinedButton(
+                                  key: const Key('choiceBackButton'),
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                  onPressed: canGoBack ? _goBackOneStep : null,
+                                  child: const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.undo, size: 17),
+                                      SizedBox(width: 4),
+                                      Flexible(
+                                        child: SingleLineButtonText('1つ戻る'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 2,
+                              child: SizedBox(
+                                height: 48,
+                                child: FilledButton(
+                                  key: const Key('choiceSubmitButton'),
+                                  onPressed: _allInteractiveFilled &&
+                                          !widget.session.isBusy
+                                      ? _submitMultiSlot
+                                      : null,
+                                  child: const SingleLineButtonText(
+                                    '回答する',
+                                    style: TextStyle(fontSize: 16),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                ],
-              ),
+                    ],
+                  ),
+          ),
+        ),
       ),
     );
   }
@@ -798,8 +832,8 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
       key: Key('choiceOption_$index'),
       onPressed: () => _selectOption(option),
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        minimumSize: const Size.fromHeight(48),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         backgroundColor: bgColor,
         foregroundColor: fgColor,
         side: BorderSide(
@@ -810,16 +844,24 @@ class _ChoiceStudyPanelState extends State<ChoiceStudyPanel> {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
-      child: Text(
-        option,
-        textAlign: TextAlign.center,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: fgColor,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      child: option.runes.length <= 14
+          ? SingleLineButtonText(
+              option,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: fgColor,
+                fontWeight: FontWeight.w600,
+              ),
+            )
+          : Text(
+              option,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: fgColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
     );
   }
 }
