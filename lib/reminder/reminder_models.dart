@@ -102,6 +102,7 @@ class ReminderSyncPayload {
     required this.upcomingNotificationTimesMs,
     required this.nextScheduledPromptMs,
     required this.widgetDueCount,
+    this.widgetDueFormCount = 0,
     required this.widgetLearnedCount,
     required this.widgetNextReviewMs,
     required this.widgetUpcomingTimesMs,
@@ -121,6 +122,7 @@ class ReminderSyncPayload {
   final List<int> upcomingNotificationTimesMs;
   final int? nextScheduledPromptMs;
   final int widgetDueCount;
+  final int widgetDueFormCount;
   final int widgetLearnedCount;
   final int? widgetNextReviewMs;
   final List<int> widgetUpcomingTimesMs;
@@ -140,6 +142,7 @@ class ReminderSyncPayload {
         'upcomingNotificationTimesMs': upcomingNotificationTimesMs,
         'nextScheduledPromptMs': nextScheduledPromptMs,
         'widgetDueCount': widgetDueCount,
+        'widgetDueFormCount': widgetDueFormCount,
         'widgetLearnedCount': widgetLearnedCount,
         'widgetNextReviewMs': widgetNextReviewMs,
         'widgetUpcomingTimesMs': widgetUpcomingTimesMs,

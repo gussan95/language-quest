@@ -186,12 +186,12 @@ void main() {
     expect(entries.first.anchorItemId, 'a');
     expect(entries.first.question.questionId, 'auto_word_a');
 
-    // a も段階5以上（stage=4）にすれば、全対象が段階5以上の q_a_w のみ候補になり q_a_n は除外される
+    // a も段階6（stage=5）にすれば、全対象が段階5以上の q_a_w のみ候補になり q_a_n は除外される
     final unlockedStates = {
-      'a': learnedState('a', stage: 4, nextReviewAt: now)
+      'a': learnedState('a', stage: 5, nextReviewAt: now)
           .copyWith(inImmediateQueue: true, queuedAt: () => now),
       'w': learnedState('w',
-          stage: 4, nextReviewAt: now.add(const Duration(hours: 1))),
+          stage: 5, nextReviewAt: now.add(const Duration(hours: 1))),
     };
     expect(build(content, unlockedStates).first.question.questionId, 'q_a_w');
   });
@@ -312,7 +312,7 @@ void main() {
       'auto_word_a',
     );
     expect(
-      build(content, {'a': learnedState('a', stage: 4, nextReviewAt: now)})
+      build(content, {'a': learnedState('a', stage: 5, nextReviewAt: now)})
           .single
           .question
           .questionId,

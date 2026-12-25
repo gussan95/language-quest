@@ -30,21 +30,21 @@ void main() {
       type: 'verb',
       word: 'querer',
       meaningJa: '欲しい',
-      forms: ['querer', 'quiero', 'quieres', 'quiere'],
+      forms: ['quiero', 'quieres', 'quiere', 'queremos', 'quieren', 'querer'],
     );
     const beber = LearningItem(
       itemId: 'verb_beber',
       type: 'verb',
       word: 'beber',
       meaningJa: '飲む',
-      forms: ['beber', 'bebo', 'bebes', 'bebe'],
+      forms: ['bebo', 'bebes', 'bebe', 'beber', 'bebemos', 'beben'],
     );
     const comer = LearningItem(
       itemId: 'verb_comer',
       type: 'verb',
       word: 'comer',
       meaningJa: '食べる',
-      forms: ['comer', 'como', 'comes', 'come'],
+      forms: ['como', 'comes', 'come', 'comer', 'comemos', 'comen'],
     );
     const agua = LearningItem(
       itemId: 'noun_agua',
@@ -243,98 +243,113 @@ void main() {
   test('7. 正答で文章解放→誤答で段階5未満へ低下すると再び単語単体へ戻るサイクルが動く', () async {
     final content = buildVocabAndSentenceContent();
     final clock = FakeClock(now);
-    final store = InMemoryProgressStore(Progress(states: {
-      'verb_querer':
-          learnedState('verb_querer', stage: 4, nextReviewAt: now), // 段階5 (10分)
-      'noun_agua': learnedState('noun_agua',
-          stage: 6, nextReviewAt: now.add(const Duration(days: 1))),
-      'verb_beber': learnedState('verb_beber',
-          stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
-      'verb_comer': learnedState('verb_comer',
-          stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
-      'prep_en': learnedState('prep_en',
-          stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
-      'noun_casa': learnedState('noun_casa',
-          stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
-    }));
+    final store = InMemoryProgressStore(Progress(
+      states: {
+        // 他形態は将来期限にし、対象形態 verb_querer::present_1sg の降格→再解放サイクルを検証
+        'verb_querer': learnedState('verb_querer',
+            stage: 4, nextReviewAt: now.add(const Duration(days: 5))),
+        'noun_agua': learnedState('noun_agua',
+            stage: 6, nextReviewAt: now.add(const Duration(days: 1))),
+        'verb_beber': learnedState('verb_beber',
+            stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+        'verb_comer': learnedState('verb_comer',
+            stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+        'prep_en': learnedState('prep_en',
+            stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+        'noun_casa': learnedState('noun_casa',
+            stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+      },
+      formStates: {
+        'verb_querer::present_1sg': learnedState('verb_querer::present_1sg',
+            stage: 4, nextReviewAt: now), // 段階5 (10分)
+      },
+    ));
     final service = await ProgressService.load(
       store,
       clock: clock.call,
       content: content,
     );
 
-    // まず stage 4（段階5＝10分）なので文章問題 s_quiero_agua が出題される
-    final entries1 = SessionBuilder.build(
+    // まず stage 4（段階5＝10分）なので入力式モードで文章問題 s_quiero_agua が出題される
+    final e1 = SessionBuilder.pickNextRetentionEntry(
       content: content,
       progress: service.progress,
       now: service.now(),
       random: Random(1),
-    );
-    expect(entries1.single.question.questionId, 's_quiero_agua');
+      userPrefersTyping: true,
+    )!;
+    expect(e1.question.questionId, 's_quiero_agua');
 
-    // verb_querer を誤答すると stage 4 -> 3（段階4＝3分）+ 15秒後に再出題へ降格する
+    // verb_querer::present_1sg を誤答すると stage 4 -> 3（段階4＝3分）+ 15秒後に再出題へ降格する
     final session1 = StudySession(
-      entries: entries1,
+      entries: [e1],
       progressService: service,
       nouns: content.nouns,
     );
     session1.check('tengo agua');
     expect(await session1.confirm(), ConfirmStatus.saved);
-    expect(service.stateFor('verb_querer').reviewStage, 3);
-    expect(service.stateFor('verb_querer').inImmediateQueue, isFalse);
-    expect(service.stateFor('verb_querer').nextReviewAt,
+    expect(service.formStateFor('verb_querer::present_1sg').reviewStage, 3);
+    expect(service.formStateFor('verb_querer::present_1sg').inImmediateQueue,
+        isFalse);
+    expect(service.formStateFor('verb_querer::present_1sg').nextReviewAt,
         clock.now.add(const Duration(seconds: 15)));
     expect(
-      SentenceSelector.prefersSentence(service.stateFor('verb_querer')),
+      SentenceSelector.prefersSentence(
+        service.formStateFor('verb_querer::present_1sg'),
+      ),
       isFalse,
     );
 
     // 15秒後の再確認では再び単語問題（段階4以下の領域）に戻る
     clock.advance(const Duration(seconds: 15));
-    final entries2 = SessionBuilder.build(
+    final e2 = SessionBuilder.pickNextRetentionEntry(
       content: content,
       progress: service.progress,
       now: service.now(),
       random: Random(1),
-    );
-    expect(entries2.single.reason, EntryReason.due);
-    expect(entries2.single.question.questionType, QuestionType.word);
+      userPrefersTyping: true,
+    )!;
+    expect(e2.reason, EntryReason.due);
+    expect(e2.question.questionType, QuestionType.word);
 
     // 15秒後の再確認に正答すると 3分待ち（stage 3）→ 期限後に単語問題に再正答すると stage 4（段階5）へ戻る
     final session2 = StudySession(
-      entries: entries2,
+      entries: [e2],
       progressService: service,
       nouns: content.nouns,
     );
-    session2.check(entries2.single.question.answerEs);
+    session2.check(e2.question.answerEs);
     await session2.confirm();
     clock.advance(const Duration(minutes: 4));
 
-    final entries3 = SessionBuilder.build(
+    final e3 = SessionBuilder.pickNextRetentionEntry(
       content: content,
       progress: service.progress,
       now: service.now(),
       random: Random(1),
-    );
-    expect(entries3.single.question.questionType, QuestionType.word);
+      userPrefersTyping: true,
+    )!;
+    expect(e3.question.questionType, QuestionType.word);
     final session3 = StudySession(
-      entries: entries3,
+      entries: [e3],
       progressService: service,
       nouns: content.nouns,
     );
-    session3.check(entries3.single.question.answerEs);
+    session3.check(e3.question.answerEs);
     await session3.confirm();
-    expect(service.stateFor('verb_querer').reviewStage, 4);
+    // 形態別SRS: 回答対象だった verb_querer::present_1sg が段階5（stage 4）へ戻る
+    expect(service.formStateFor('verb_querer::present_1sg').reviewStage, 4);
 
-    // stage 4（段階5）の復習期限（10分後）になれば再び文章問題 s_quiero_agua が解放される
+    // stage 4（段階5）の復習期限（10分後）になれば入力式モードで文章問題 s_quiero_agua が解放される
     clock.advance(const Duration(minutes: 11));
-    final entries4 = SessionBuilder.build(
+    final e4 = SessionBuilder.pickNextRetentionEntry(
       content: content,
       progress: service.progress,
       now: service.now(),
       random: Random(1),
-    );
-    expect(entries4.single.question.questionId, 's_quiero_agua');
+      userPrefersTyping: true,
+    )!;
+    expect(e4.question.questionId, 's_quiero_agua');
   });
 
   testWidgets('8. 入力式・選択式の両モードに段階条件（段階1〜4＝単語、段階5以上＝文章）が適用される', (tester) async {
@@ -389,19 +404,35 @@ void main() {
     expect(find.textContaining('単語 Lv.'), findsOneWidget);
     expect(find.byKey(const Key('answerInput')), findsOneWidget);
 
-    // 8c. 全対象単語 段階5以上の復習時に選択式 → 文章組み立て問題が出題される
+    // 8c. 全対象単語 段階6以上の復習時に選択式 → 文章組み立て問題が出題される（段階5・7は文字選択式標準）
     final unlockedProgress = await ProgressService.load(
-      InMemoryProgressStore(Progress(states: {
-        'verb_beber': learnedState('verb_beber', stage: 4, nextReviewAt: now),
-        'noun_agua': learnedState('noun_agua', stage: 4, nextReviewAt: now),
-        'prep_en': learnedState('prep_en',
-            stage: 4, nextReviewAt: now.add(const Duration(days: 5))),
-        'noun_casa': learnedState('noun_casa', stage: 4, nextReviewAt: now),
-        'verb_querer': learnedState('verb_querer',
-            stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
-        'verb_comer': learnedState('verb_comer',
-            stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
-      })),
+      InMemoryProgressStore(Progress(
+        states: {
+          // 未明示の他形態は将来期限にし、対象形態 verb_beber::present_3sg のみを期限到来にする
+          'verb_beber': learnedState('verb_beber',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+          'noun_agua': learnedState('noun_agua',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+          'prep_en': learnedState('prep_en',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+          'noun_casa': learnedState('noun_casa',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+          'verb_querer': learnedState('verb_querer',
+              stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+          'verb_comer': learnedState('verb_comer',
+              stage: 6, nextReviewAt: now.add(const Duration(days: 5))),
+        },
+        formStates: {
+          'verb_beber::present_3sg':
+              learnedState('verb_beber::present_3sg', stage: 5, nextReviewAt: now),
+          'noun_agua::singular': learnedState('noun_agua::singular',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+          'prep_en::base': learnedState('prep_en::base',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+          'noun_casa::singular': learnedState('noun_casa::singular',
+              stage: 5, nextReviewAt: now.add(const Duration(days: 5))),
+        },
+      )),
       clock: FakeClock(now).call,
       content: content,
     );
@@ -491,6 +522,7 @@ void main() {
       progress: progress,
       now: now,
       random: Random(1),
+      userPrefersTyping: true,
     );
     expect(entries.first.anchorItemId, 'a');
     expect(entries.first.reason, EntryReason.immediate);

@@ -296,8 +296,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // 未学習単語 1語 / 学習済み単語 1語
-      expect(find.text('1語'), findsNWidgets(2));
+      // 未学習単語 1語（長期記憶チャレンジの長期定着に 1単語・N形態）
+      expect(find.text('1語'), findsOneWidget);
+      expect(find.textContaining('1単語・'), findsWidgets);
     });
   });
 }

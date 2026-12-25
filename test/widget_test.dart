@@ -92,7 +92,7 @@ void main() {
     expect(find.byKey(const Key('learnModeCard')), findsOneWidget);
     expect(find.byKey(const Key('retentionModeCard')), findsOneWidget);
     expect(find.text('新しい3単語を学習する'), findsOneWidget); // Lv.1 の残り3語
-    expect(find.text('復習を開始する（0語）'), findsOneWidget);
+    expect(find.text('復習を開始する（0単語・0形態）'), findsOneWidget);
     expect(find.text('Lv.1'), findsOneWidget);
     expect(find.textContaining('EXP'), findsNothing);
     expect(find.text('経験値'), findsNothing);
@@ -517,7 +517,7 @@ void main() {
     final savedMap = jsonDecode(fakeFile.savedContent!) as Map<String, dynamic>;
     expect(savedMap['app'], 'language_quest');
     expect(savedMap['backupVersion'], 1);
-    expect(savedMap['dataVersion'], 5);
+    expect(savedMap['dataVersion'], 6);
     expect(find.text('バックアップファイルを保存しました'), findsOneWidget);
 
     final source = await ProgressService.load(
@@ -579,13 +579,13 @@ void main() {
     ));
 
     expect(find.byKey(const Key('waitingMessage')), findsOneWidget);
-    expect(find.text('復習を開始する（0語）'), findsOneWidget);
+    expect(find.text('復習を開始する（0単語・0形態）'), findsOneWidget);
 
     clock.advance(const Duration(seconds: 16));
     await tester.pump(const Duration(seconds: 16));
 
     expect(find.byKey(const Key('waitingMessage')), findsNothing);
-    expect(find.text('復習を開始する（1語）'), findsOneWidget);
+    expect(find.text('復習を開始する（1単語・1形態）'), findsOneWidget);
   });
 
   testWidgets('問題表示直後に空欄で「解答を確認」ボタンを押すと即座に確認できる', (tester) async {

@@ -85,6 +85,7 @@ class LanguageQuestWidgetProvider : AppWidgetProvider() {
             val nowMs = System.currentTimeMillis()
             val snapshot = ReminderStateStore.load(context)
             val dueCount = snapshot.computeWidgetDueCount(nowMs)
+            val dueFormCount = maxOf(snapshot.widgetDueFormCount, dueCount)
             val learnedCount = snapshot.widgetLearnedCount
             val nextReviewMs = snapshot.nextWidgetReviewAt(nowMs)
 
@@ -93,7 +94,11 @@ class LanguageQuestWidgetProvider : AppWidgetProvider() {
 
             when {
                 dueCount > 0 -> {
-                    primaryText = "${dueCount}語の復習単語があります"
+                    primaryText = if (snapshot.widgetDueFormCount > 0) {
+                        "復習待ち：${dueCount}単語・${dueFormCount}形態"
+                    } else {
+                        "${dueCount}語の復習単語があります"
+                    }
                     secondaryText = "タップしてアプリを開く"
                 }
                 learnedCount <= 0 -> {

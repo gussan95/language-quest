@@ -3,12 +3,16 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/content_repository.dart';
+import '../logic/answer_checker.dart';
+import '../logic/grammar_explainer.dart';
 import '../logic/learn_session.dart';
 import '../logic/progress_service.dart';
 import '../models/learning_item.dart';
 import '../models/morphology.dart';
 import '../speech/speech_services.dart';
 import '../widgets/gender_text.dart';
+import '../widgets/grammar_explanation_card.dart';
+import '../widgets/spanish_char_bar.dart';
 import '../widgets/speech_widgets.dart';
 
 /// 新規単語を多角的なステップ（学習カード・4択・活用・穴埋め・必須入力式）で覚える画面。
@@ -929,7 +933,13 @@ class _LearnScreenState extends State<LearnScreen> {
         ),
         const RecognitionStatusText(),
         if (!answered) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          SpanishCharBar(
+            controller: _input,
+            focusNode: _inputFocus,
+            compact: true,
+          ),
+          const SizedBox(height: 10),
           SizedBox(
             height: 52,
             child: FilledButton(
@@ -961,6 +971,21 @@ class _LearnScreenState extends State<LearnScreen> {
     required ThemeData theme,
   }) {
     final color = correct ? Colors.green.shade700 : Colors.red.shade700;
+    final checkQ = step.checkQuestion;
+    final grammarExplanations = (!correct || accentDiffers) && checkQ != null
+        ? GrammarExplainer.analyze(
+            question: checkQ,
+            result: AnswerChecker.check(
+              checkQ,
+              userInput ?? '',
+              nouns: widget.content.nouns,
+            ),
+            content: widget.content,
+            itemJudgments: {
+              for (final id in checkQ.targetItemIds) id: correct,
+            },
+          )
+        : const <GrammarExplanation>[];
     return Card(
       color: color.withValues(alpha: 0.08),
       child: Padding(
@@ -1002,6 +1027,8 @@ class _LearnScreenState extends State<LearnScreen> {
               ),
             const SizedBox(height: 6),
             Text(step.explanationJa, style: theme.textTheme.bodyMedium),
+            for (final exp in grammarExplanations)
+              GrammarExplanationCard(explanation: exp, compact: true),
           ],
         ),
       ),

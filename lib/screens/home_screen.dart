@@ -313,13 +313,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// 定着対象がないときの次の復習までの案内（待機専用画面やカウントダウンは設けない）
-  String _waitingMessage() {
+  String _waitingMessage({RetentionScope scope = RetentionScope.all}) {
     final service = widget.progressService;
     final next = SessionBuilder.nextAvailableAt(
       content: widget.content,
       progress: service.progress,
+      scope: scope,
     );
     if (next == null) {
+      if (scope == RetentionScope.longTermChallenge) {
+        return 'まだ長期記憶チャレンジ（段階9以上）の対象形態がありません';
+      }
       return 'まだ復習対象の単語がありません（まず学習モードで新しい単語を覚えましょう）';
     }
     final wait = next.difference(service.now());
@@ -397,7 +401,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _startRetention() async {
+  Future<void> _startRetention({
+    RetentionScope scope = RetentionScope.shortAndMid,
+  }) async {
     final session = StudySession.dynamic(
       nextEntryProvider: (now, lastQuestionId) =>
           SessionBuilder.pickNextRetentionEntry(
@@ -407,13 +413,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         random: widget.random,
         userPrefersTyping: _settingsService.mode == StudyMode.typing,
         lastQuestionId: lastQuestionId,
+        scope: scope,
       ),
       progressService: widget.progressService,
       nouns: widget.content.nouns,
     );
     if (session.isFinished) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_waitingMessage())),
+        SnackBar(content: Text(_waitingMessage(scope: scope))),
       );
       return;
     }
@@ -430,6 +437,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             settingsService: _settingsService,
             random: widget.random,
             choicePositionHistory: _choicePositionHistory,
+            scope: scope,
             onProgressChanged: () {
               if (mounted) {
                 setState(() {});
@@ -465,20 +473,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       content: widget.content,
       progress: progress,
     );
-    final firstReviewCount = SessionBuilder.firstReviewWaitingCount(
-      content: widget.content,
-      progress: progress,
-    );
-    final dueCount = SessionBuilder.dueCount(
+    final breakdown = SessionBuilder.retentionBreakdown(
       content: widget.content,
       progress: progress,
       now: now,
     );
-    final totalRetentionCount = SessionBuilder.totalRetentionCount(
-      content: widget.content,
-      progress: progress,
-      now: now,
-    );
+    final shortMidDueCount = breakdown.shortAndMidForms;
+    final longTermDueCount = breakdown.longTermDueForms;
 
     final level = service.playerLevel;
     final levelProgress =
@@ -651,7 +652,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 12),
-              // 定着モードカード（15段階SRSによる復習）
+              // 定着モードカード（短期・中期記憶：段階1〜8＋初回復習待ち）
               Card(
                 key: const Key('retentionModeCard'),
                 child: Padding(
@@ -673,18 +674,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '覚えた単語を15段階のSRSで長期記憶へ定着させます',
+                        '初回復習待ち・短期・中期記憶（段階1〜8）を形態別に復習します',
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),
-                      _StatRow(label: '学習済み単語', value: '$learnedCount語'),
-                      _StatRow(label: '初回復習待ち', value: '$firstReviewCount語'),
-                      _StatRow(label: '復習期限到達', value: '$dueCount語'),
-                      if (totalRetentionCount == 0)
+                      _StatRow(
+                        label: '復習待ち',
+                        value:
+                            '${breakdown.shortAndMidWords}単語・${breakdown.shortAndMidForms}形態',
+                      ),
+                      _StatRow(
+                        label: '内訳（初回復習待ち / 短期 / 中期）',
+                        value:
+                            '${breakdown.firstReviewForms} / ${breakdown.shortDueForms} / ${breakdown.midDueForms} 形態',
+                      ),
+                      if (shortMidDueCount == 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(
-                            _waitingMessage(),
+                            _waitingMessage(scope: RetentionScope.shortAndMid),
                             key: const Key('waitingMessage'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.primary,
@@ -696,11 +704,86 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         height: 54,
                         child: FilledButton.tonal(
                           key: const Key('startRetentionButton'),
-                          onPressed:
-                              totalRetentionCount > 0 ? _startRetention : null,
+                          onPressed: shortMidDueCount > 0
+                              ? () => _startRetention(
+                                  scope: RetentionScope.shortAndMid)
+                              : null,
                           child: Text(
-                            '復習を開始する（$totalRetentionCount語）',
-                            style: const TextStyle(fontSize: 17),
+                            '復習を開始する（${breakdown.shortAndMidWords}単語・$shortMidDueCount形態）',
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // 長期記憶チャレンジカード（段階9〜15：文章入力強制）
+              Card(
+                key: const Key('longTermChallengeCard'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.auto_awesome_outlined,
+                              color: Colors.green.shade700),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '長期記憶チャレンジ',
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '長期記憶（段階9〜15）の形態を組み合わせて文章入力に挑戦します',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      _StatRow(
+                        label: '長期定着',
+                        value:
+                            '${breakdown.longTermTotalWords}単語・${breakdown.longTermTotalForms}形態',
+                      ),
+                      _StatRow(
+                        label: '復習待ち',
+                        value:
+                            '${breakdown.longTermDueWords}単語・${breakdown.longTermDueForms}形態',
+                      ),
+                      if (longTermDueCount == 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            _waitingMessage(
+                                scope: RetentionScope.longTermChallenge),
+                            key: const Key('challengeWaitingMessage'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.green.shade800,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 54,
+                        child: FilledButton(
+                          key: const Key('startChallengeButton'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.green.shade700,
+                          ),
+                          onPressed: longTermDueCount > 0
+                              ? () => _startRetention(
+                                  scope: RetentionScope.longTermChallenge)
+                              : null,
+                          child: Text(
+                            'チャレンジ開始（${breakdown.longTermDueWords}単語・$longTermDueCount形態）',
+                            style: const TextStyle(fontSize: 16),
                           ),
                         ),
                       ),

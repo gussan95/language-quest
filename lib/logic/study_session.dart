@@ -97,6 +97,7 @@ class StudySession {
   int _index = 0;
   AnswerCheckResult? _check;
   Map<String, bool> _judgments = {};
+  Map<String, bool> _formJudgments = {};
   bool _sentenceAccepted = false;
 
   /// 「覚えてる」を押した単語と、押す前の判定（取り消したときに戻す）
@@ -143,6 +144,9 @@ class StudySession {
 
   /// 現在の単語ごとの判定（ユーザーの修正を反映したもの）
   Map<String, bool> get judgments => Map.unmodifiable(_judgments);
+
+  /// 現在の形態ごとの判定（形態別SRS用）
+  Map<String, bool> get formJudgments => Map.unmodifiable(_formJudgments);
 
   /// 「覚えてる」を押した単語か
   bool isKnown(String itemId) => _known.containsKey(itemId);
@@ -192,6 +196,7 @@ class StudySession {
   void _resetPendingState() {
     _check = null;
     _judgments = {};
+    _formJudgments = {};
     _known.clear();
     _excluded.clear();
     _sentenceAccepted = false;
@@ -227,23 +232,119 @@ class StudySession {
   }
 
   /// 入力を判定する。確認済み・終了後は無視する。
-  AnswerCheckResult? check(String input) {
+  AnswerCheckResult? check(
+    String input, {
+    bool allowSpecialCharOmission = true,
+  }) {
     if (isFinished || isChecked || _busy) {
       return null;
     }
-    final result = AnswerChecker.check(current.question, input, nouns: nouns);
-    return checkWithResult(result);
+    final result = AnswerChecker.check(
+      current.question,
+      input,
+      nouns: nouns,
+      allowSpecialCharOmission: allowSpecialCharOmission,
+    );
+    return checkWithResult(
+      result,
+      allowSpecialCharOmission: allowSpecialCharOmission,
+    );
   }
 
   /// 外部（選択式など）で採点済みの [AnswerCheckResult] をセッションに反映する。
-  AnswerCheckResult? checkWithResult(AnswerCheckResult result) {
+  AnswerCheckResult? checkWithResult(
+    AnswerCheckResult result, {
+    bool allowSpecialCharOmission = true,
+  }) {
     if (isFinished || isChecked || _busy) {
       return null;
     }
     _check = result;
     _judgments = Map.of(result.itemResults);
+    _formJudgments = _computeFormJudgments(
+      current,
+      result,
+      allowSpecialCharOmission: allowSpecialCharOmission,
+    );
     _sentenceAccepted = result.exactMatch;
     return result;
+  }
+
+  Map<String, bool> _computeFormJudgments(
+    SessionEntry entry,
+    AnswerCheckResult result, {
+    required bool allowSpecialCharOmission,
+  }) {
+    final occs = entry.formOccurrences;
+    if (occs == null || occs.isEmpty) {
+      return const {};
+    }
+    if (result.exactMatch) {
+      return {for (final o in occs) o.formId: true};
+    }
+    final inputTokens = AnswerChecker.tokenize(
+      result.input,
+      foldAccents: false,
+    );
+    final out = <String, bool>{};
+    for (final occ in occs) {
+      final surfaceTokens =
+          AnswerChecker.tokenize(occ.surface, foldAccents: false);
+      final matched = result.genderErrors.containsKey(occ.itemId)
+          ? false
+          : _containsFormToken(
+              inputTokens,
+              surfaceTokens,
+              allowOmission: allowSpecialCharOmission,
+            );
+      // 同一形態が1問に複数回ある場合は不正解を優先
+      final prev = out[occ.formId];
+      out[occ.formId] = prev == null ? matched : (prev && matched);
+    }
+    return out;
+  }
+
+  static bool _containsFormToken(
+    List<String> haystack,
+    List<String> needle, {
+    required bool allowOmission,
+  }) {
+    if (needle.isEmpty || needle.length > haystack.length) return false;
+    final looseNeedle = allowOmission
+        ? needle.map(_foldSpecial).toList(growable: false)
+        : needle;
+    final looseHaystack = allowOmission
+        ? haystack.map(_foldSpecial).toList(growable: false)
+        : haystack;
+    for (var i = 0; i <= looseHaystack.length - looseNeedle.length; i++) {
+      var ok = true;
+      for (var j = 0; j < looseNeedle.length; j++) {
+        if (looseHaystack[i + j] != looseNeedle[j]) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  static String _foldSpecial(String s) {
+    const map = {
+      'á': 'a',
+      'é': 'e',
+      'í': 'i',
+      'ó': 'o',
+      'ú': 'u',
+      'ü': 'u',
+      'ñ': 'n',
+    };
+    final buf = StringBuffer();
+    for (final r in s.runes) {
+      final ch = String.fromCharCode(r);
+      buf.write(map[ch] ?? ch);
+    }
+    return buf.toString();
   }
 
   /// 単語の判定を切り替える（自動判定が誤っている場合の修正）。
@@ -323,6 +424,18 @@ class StudySession {
       final entry = current;
       final correct = questionCorrect;
       final judgments = Map<String, bool>.of(_judgments);
+      // ユーザーの「正解/不正解」手動修正を形態別判定にも反映する
+      final formJudgments = Map<String, bool>.of(_formJudgments);
+      final occs = entry.formOccurrences;
+      if (occs != null && occs.isNotEmpty) {
+        for (final o in occs) {
+          final itemManual = judgments[o.itemId];
+          if (itemManual != null &&
+              _check!.itemResults[o.itemId] != itemManual) {
+            formJudgments[o.formId] = itemManual;
+          }
+        }
+      }
       final before = {
         for (final id in entry.evaluatedItemIds)
           id: _progressService.stateFor(id),
@@ -330,6 +443,10 @@ class StudySession {
       final saved = await _progressService.recordAnswer(
         entry,
         itemJudgments: judgments,
+        formJudgments: formJudgments.isEmpty ? null : formJudgments,
+        evaluatedFormIds:
+            entry.evaluatedFormIds.isEmpty ? null : entry.evaluatedFormIds,
+        patternTag: entry.patternTag,
         questionCorrect: correct,
         genderErrorItemIds: _check!.genderErrors.keys.toSet(),
         knownItemIds: _known.keys.toSet(),

@@ -8,12 +8,15 @@ import '../data/content_repository.dart';
 import '../data/study_settings_store.dart';
 import '../logic/choice_question_builder.dart';
 import '../logic/session_builder.dart';
+import '../logic/srs_rules.dart';
 import '../logic/study_session.dart';
 import '../models/choice_question.dart';
 import '../models/question.dart';
 import '../models/study_settings.dart';
 import '../speech/speech_services.dart';
 import '../widgets/choice_study_panel.dart';
+import '../widgets/letter_choice_panel.dart';
+import '../widgets/spanish_char_bar.dart';
 import '../widgets/speech_widgets.dart';
 import '../widgets/study_feedback_section.dart';
 import 'result_screen.dart';
@@ -29,6 +32,7 @@ class StudyScreen extends StatefulWidget {
     this.random,
     this.choiceDirection = ChoiceDirection.jaToEs,
     this.choicePositionHistory,
+    this.scope = RetentionScope.all,
     this.onProgressChanged,
   });
 
@@ -38,6 +42,7 @@ class StudyScreen extends StatefulWidget {
   final Random? random;
   final ChoiceDirection choiceDirection;
   final ChoicePositionHistory? choicePositionHistory;
+  final RetentionScope scope;
   final VoidCallback? onProgressChanged;
 
   @override
@@ -73,6 +78,13 @@ class _StudyScreenState extends State<StudyScreen> {
   /// この問題で実際に使う解答方式（強制入力時は設定にかかわらず typing）
   StudyMode get _effectiveMode =>
       _isTypingForced ? StudyMode.typing : _activeMode;
+
+  /// 文字選択式（段階5・7の標準形式）を使用するか
+  bool get _useLetterChoice =>
+      !_session.isFinished &&
+      !_isTypingForced &&
+      _effectiveMode == StudyMode.choice &&
+      _session.current.answerFormat == AnswerFormat.letterChoice;
 
   /// 音声機能（読み上げ・音声入力）
   SpeechServices? _speech;
@@ -362,12 +374,26 @@ class _StudyScreenState extends State<StudyScreen> {
 
       final hadReview = _session.isDynamic ||
           _session.entries.any((e) => e.reason != EntryReason.newItem);
-      final remainingReviews = SessionBuilder.totalRetentionCount(
+      final breakdown = SessionBuilder.retentionBreakdown(
         content: content,
         progress: _session.progress,
         now: progressService.now(),
       );
-      final allReviewsCompleted = hadReview && remainingReviews == 0;
+      final allReviewsCompleted = hadReview && breakdown.allDueForms == 0;
+      String? otherScopeMessage;
+      if (hadReview) {
+        if (widget.scope == RetentionScope.shortAndMid &&
+            breakdown.shortAndMidForms == 0 &&
+            breakdown.longTermDueForms > 0) {
+          otherScopeMessage =
+              '短期・中期の復習が完了しました！長期記憶チャレンジに復習対象が${breakdown.longTermDueForms}形態あります。';
+        } else if (widget.scope == RetentionScope.longTermChallenge &&
+            breakdown.longTermDueForms == 0 &&
+            breakdown.shortAndMidForms > 0) {
+          otherScopeMessage =
+              '長期記憶チャレンジが完了しました！定着モードに復習対象が${breakdown.shortAndMidForms}形態あります。';
+        }
+      }
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
@@ -375,6 +401,7 @@ class _StudyScreenState extends State<StudyScreen> {
             result: _session.result,
             content: content,
             allReviewsCompleted: allReviewsCompleted,
+            remainingOtherScopeMessage: otherScopeMessage,
             onReturnHome: onProgressChanged,
           ),
         ),
@@ -493,8 +520,39 @@ class _StudyScreenState extends State<StudyScreen> {
               ),
             ),
           Expanded(
-            child: mode == StudyMode.choice
-                ? ChoiceStudyPanel(
+            child: _useLetterChoice
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    child: LetterChoicePanel(
+                      key: ValueKey(
+                        'letterPanel_${_session.currentIndex}_$_choiceResetVersion',
+                      ),
+                      question: question,
+                      session: _session,
+                      content: widget.content,
+                      preferredSurface: entry.formOccurrences
+                          ?.where((o) => o.formId == entry.anchorFormId)
+                          .map((o) => o.surface)
+                          .firstOrNull,
+                      autoAdvanceOnCorrect:
+                          _settingsService.autoAdvanceOnCorrect,
+                      onPendingChanged: (pending) {
+                        if (_hasChoicePending != pending) {
+                          _hasChoicePending = pending;
+                        }
+                      },
+                      onSubmitted: (ev) {
+                        setState(() => _session.checkWithResult(
+                              ev.result,
+                              allowSpecialCharOmission: false,
+                            ));
+                      },
+                      onConfirm: _confirm,
+                      feedbackBuilder: _buildFeedback,
+                    ),
+                  )
+                : mode == StudyMode.choice
+                    ? ChoiceStudyPanel(
                     key: ValueKey(
                         'choicePanel_${_session.currentIndex}_$_choiceResetVersion'),
                     choiceQuestion: _choiceQuestionForCurrent(),
@@ -587,6 +645,14 @@ class _StudyScreenState extends State<StudyScreen> {
                                     ],
                                   ),
                                   const RecognitionStatusText(),
+                                  if (!checked) ...[
+                                    const SizedBox(height: 8),
+                                    SpanishCharBar(
+                                      controller: _input,
+                                      focusNode: _inputFocus,
+                                      compact: true,
+                                    ),
+                                  ],
                                   if (checked) ..._buildFeedback(context),
                                 ],
                               ),

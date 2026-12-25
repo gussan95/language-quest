@@ -10,6 +10,8 @@ import '../models/memory_state.dart';
 import '../models/progress.dart';
 import '../models/progress_backup.dart';
 import '../models/sentence_record.dart';
+import '../models/word_form.dart';
+import 'form_catalog.dart';
 import 'level_rules.dart';
 import 'session_builder.dart';
 import 'srs_rules.dart';
@@ -46,6 +48,7 @@ class ProgressService extends ChangeNotifier {
       recovered = true;
     }
     if (content != null) {
+      progress = progress.migrateToFormStates(content);
       progress = progress.copyWith(
         unlockedLevel: LevelRules.resolveUnlockedLevel(content, progress),
       );
@@ -85,6 +88,8 @@ class ProgressService extends ChangeNotifier {
 
   MemoryState stateFor(String itemId) => _progress.stateFor(itemId);
 
+  MemoryState formStateFor(String formId) => _progress.formStateFor(formId);
+
   Future<T> _enqueueWrite<T>(Future<T> Function() action) {
     final completer = Completer<T>();
     _writeTail = _writeTail.then((_) async {
@@ -110,6 +115,7 @@ class ProgressService extends ChangeNotifier {
         var loaded = (await _store.load()).migrateItemIds();
         final content = _content;
         if (content != null) {
+          loaded = loaded.migrateToFormStates(content);
           loaded = loaded.copyWith(
             unlockedLevel: LevelRules.resolveUnlockedLevel(content, loaded),
           );
@@ -135,6 +141,9 @@ class ProgressService extends ChangeNotifier {
     SessionEntry entry, {
     required Map<String, bool> itemJudgments,
     required bool questionCorrect,
+    Map<String, bool>? formJudgments,
+    List<String>? evaluatedFormIds,
+    String? patternTag,
     Set<String> genderErrorItemIds = const {},
     Set<String> knownItemIds = const {},
     Set<String> excludeItemIds = const {},
@@ -144,29 +153,131 @@ class ProgressService extends ChangeNotifier {
     return _enqueueWrite(() async {
       final current = _progress;
       final answeredAt = _clock();
+      final content = _content;
       final states = Map<String, MemoryState>.of(current.states);
-      for (final itemId in entry.evaluatedItemIds) {
-        final correct = itemJudgments[itemId];
-        if (correct == null) {
-          continue;
+      final formStates = Map<String, MemoryState>.of(current.formStates);
+      final touchedParentIds = <String>{};
+
+      if (formJudgments != null && formJudgments.isNotEmpty) {
+        // 形態別SRS更新：同一形態が複数回登場しても1回に集約（不正解優先）
+        final targetIds = evaluatedFormIds ?? formJudgments.keys.toList();
+        final deduped = <String, bool>{};
+        for (final formId in targetIds) {
+          final result = formJudgments[formId];
+          if (result == null) continue;
+          final prev = deduped[formId];
+          deduped[formId] = prev == null ? result : (prev && result);
         }
-        final answered = SrsRules.applyAnswer(
-          current.stateFor(itemId),
-          correct: correct,
-          answeredAt: answeredAt,
-          answeredByChoice: answeredByChoice,
-        );
-        // 「覚えてる」を押した単語は正解として記録し、最大段階（段階15・90日）にする
-        states[itemId] = correct && knownItemIds.contains(itemId)
-            ? SrsRules.markKnown(answered, answeredAt)
-            : answered;
+        for (final e in deduped.entries) {
+          final formId = e.key;
+          final correct = e.value;
+          final parentId = WordFormEntry.parentItemIdOf(formId);
+          if (current.isExcluded(parentId)) continue;
+          final answered = SrsRules.applyAnswer(
+            current.formStateFor(formId),
+            correct: correct,
+            answeredAt: answeredAt,
+            answeredByChoice: answeredByChoice,
+          );
+          formStates[formId] = correct && knownItemIds.contains(parentId)
+              ? SrsRules.markKnown(answered, answeredAt)
+              : answered;
+          touchedParentIds.add(parentId);
+        }
+        if (content != null && touchedParentIds.isNotEmpty) {
+          final catalog = FormCatalog.of(content);
+          final tmpProgress = current.copyWith(
+            formStates: Map.unmodifiable(formStates),
+          );
+          for (final parentId in touchedParentIds) {
+            states[parentId] =
+                catalog.summarizeItemState(parentId, tmpProgress);
+          }
+        }
+      } else {
+        // 既存互換（親単語単位の呼び出し）＋利用可能な場合は対応する形態状態も同期
+        final catalog = content == null ? null : FormCatalog.of(content);
+        final resolvedForms = catalog == null
+            ? const <FormTargetOccurrence>[]
+            : catalog.resolveQuestionForms(entry.question);
+        for (final itemId in entry.evaluatedItemIds) {
+          final correct = itemJudgments[itemId];
+          if (correct == null) {
+            continue;
+          }
+          final answered = SrsRules.applyAnswer(
+            current.stateFor(itemId),
+            correct: correct,
+            answeredAt: answeredAt,
+            answeredByChoice: answeredByChoice,
+          );
+          // 「覚えてる」を押した単語は正解として記録し、最大段階（段階15・90日）にする
+          final nextParent = correct && knownItemIds.contains(itemId)
+              ? SrsRules.markKnown(answered, answeredAt)
+              : answered;
+          states[itemId] = nextParent;
+
+          if (catalog != null) {
+            final matched =
+                resolvedForms.where((o) => o.itemId == itemId).toList();
+            if (matched.isNotEmpty) {
+              for (final occ in matched) {
+                final fAns = SrsRules.applyAnswer(
+                  current.formStateFor(occ.formId),
+                  correct: correct,
+                  answeredAt: answeredAt,
+                  answeredByChoice: answeredByChoice,
+                );
+                formStates[occ.formId] = correct && knownItemIds.contains(itemId)
+                    ? SrsRules.markKnown(fAns, answeredAt)
+                    : fAns;
+              }
+              touchedParentIds.add(itemId);
+            }
+          }
+        }
+        if (catalog != null && touchedParentIds.isNotEmpty) {
+          final tmpProgress = current.copyWith(
+            states: Map.unmodifiable(states),
+            formStates: Map.unmodifiable(formStates),
+          );
+          for (final parentId in touchedParentIds) {
+            final hasAny = catalog
+                .formsFor(parentId)
+                .any((f) => formStates.containsKey(f.formId));
+            if (hasAny) {
+              states[parentId] =
+                  catalog.summarizeItemState(parentId, tmpProgress);
+            }
+          }
+        }
       }
+
       final questionId = entry.question.questionId;
       final isAutoGenerated = WordQuestionGenerator.isGeneratedId(questionId);
       final seen = isAutoGenerated
           ? current.questionLastSeen
           : (Map<String, DateTime>.of(current.questionLastSeen)
             ..[questionId] = answeredAt);
+      final seenCounts = Map<String, int>.of(current.questionSeenCounts)
+        ..[questionId] = (current.questionSeenCounts[questionId] ?? 0) + 1;
+      final recentIds = <String>[
+        ...current.recentQuestionIds,
+        questionId,
+      ];
+      final trimmedRecentIds = recentIds.length > Progress.maxRecentQuestionIds
+          ? recentIds.sublist(recentIds.length - Progress.maxRecentQuestionIds)
+          : recentIds;
+      final List<String> trimmedPatterns;
+      if (patternTag != null && patternTag.isNotEmpty) {
+        final nextPat = <String>[...current.recentPatterns, patternTag];
+        trimmedPatterns = nextPat.length > Progress.maxRecentPatterns
+            ? nextPat.sublist(nextPat.length - Progress.maxRecentPatterns)
+            : nextPat;
+      } else {
+        trimmedPatterns = current.recentPatterns;
+      }
+
       final previous = current.sentenceRecords[questionId];
       final sentences = isAutoGenerated
           ? current.sentenceRecords
@@ -197,13 +308,16 @@ class ProgressService extends ChangeNotifier {
                 {...current.excludedItemIds, ...excludeItemIds},
               ),
         states: Map.unmodifiable(states),
+        formStates: Map.unmodifiable(formStates),
         questionLastSeen: Map.unmodifiable(seen),
+        questionSeenCounts: Map.unmodifiable(seenCounts),
+        recentQuestionIds: List.unmodifiable(trimmedRecentIds),
+        recentPatterns: List.unmodifiable(trimmedPatterns),
         sentenceRecords: Map.unmodifiable(sentences),
         genderErrorCounts: Map.unmodifiable(genderCounts),
         genderReviewPending: Set.unmodifiable(pending),
         lastFormByItem: Map.unmodifiable(lastForms),
       );
-      final content = _content;
       if (content != null) {
         next = next.copyWith(
           unlockedLevel: LevelRules.resolveUnlockedLevel(content, next),
@@ -235,12 +349,24 @@ class ProgressService extends ChangeNotifier {
   }) {
     return _enqueueWrite(() {
       final states = Map<String, MemoryState>.of(_progress.states);
+      final formStates = Map<String, MemoryState>.of(_progress.formStates);
       final current = _progress.stateFor(itemId);
       if (!current.isSrsStarted && !current.inImmediateQueue) {
         states[itemId] = MemoryState.readyForReview(itemId);
       }
+      final content = _content;
+      if (content != null) {
+        final forms = FormCatalog.of(content).formsFor(itemId);
+        for (final form in forms) {
+          final fs = _progress.formStateFor(form.formId);
+          if (!fs.isSrsStarted && !fs.inImmediateQueue) {
+            formStates[form.formId] = MemoryState.readyForReview(form.formId);
+          }
+        }
+      }
       return _saveInternal(_progress.copyWith(
         states: Map.unmodifiable(states),
+        formStates: Map.unmodifiable(formStates),
         activeLearnSession: () => nextSession,
       ));
     });
@@ -251,13 +377,23 @@ class ProgressService extends ChangeNotifier {
   /// 保存に失敗した場合はfalseを返し、何も変更しない。
   Future<bool> markKnown(String itemId) {
     return _enqueueWrite(() {
+      final at = _clock();
       final states = Map<String, MemoryState>.of(_progress.states)
-        ..[itemId] = SrsRules.markKnown(_progress.stateFor(itemId), _clock());
+        ..[itemId] = SrsRules.markKnown(_progress.stateFor(itemId), at);
+      final formStates = Map<String, MemoryState>.of(_progress.formStates);
+      final content = _content;
+      if (content != null) {
+        for (final form in FormCatalog.of(content).formsFor(itemId)) {
+          formStates[form.formId] =
+              SrsRules.markKnown(_progress.formStateFor(form.formId), at);
+        }
+      }
       final pending = Set<String>.of(_progress.genderReviewPending)
         ..remove(itemId);
       final nextLearn = _progress.activeLearnSession?.withoutItem(itemId);
       return _saveInternal(_progress.copyWith(
         states: Map.unmodifiable(states),
+        formStates: Map.unmodifiable(formStates),
         genderReviewPending: Set.unmodifiable(pending),
         activeLearnSession: () => nextLearn,
       ));
@@ -285,10 +421,11 @@ class ProgressService extends ChangeNotifier {
     });
   }
 
-  /// 「覚えてる」を取り消す：単語の記憶状態と冠詞の優先復習を [previous] の時点に戻す。
+  /// 「覚えてる」を取り消す：単語の記憶状態・形態別状態・冠詞の優先復習を戻す。
   Future<bool> restoreItem(
     MemoryState previous, {
     required bool genderPending,
+    Map<String, MemoryState>? previousFormStates,
   }) {
     return _enqueueWrite(() {
       final states = Map<String, MemoryState>.of(_progress.states);
@@ -296,6 +433,22 @@ class ProgressService extends ChangeNotifier {
         states[previous.itemId] = previous;
       } else {
         states.remove(previous.itemId);
+      }
+      final formStates = Map<String, MemoryState>.of(_progress.formStates);
+      if (previousFormStates != null) {
+        final content = _content;
+        if (content != null) {
+          for (final form in FormCatalog.of(content).formsFor(previous.itemId)) {
+            final prev = previousFormStates[form.formId];
+            if (prev != null && (prev.learned || prev.srsStarted)) {
+              formStates[form.formId] = prev;
+            } else {
+              formStates.remove(form.formId);
+            }
+          }
+        } else {
+          formStates.addAll(previousFormStates);
+        }
       }
       final pending = Set<String>.of(_progress.genderReviewPending);
       if (genderPending) {
@@ -305,6 +458,7 @@ class ProgressService extends ChangeNotifier {
       }
       return _saveInternal(_progress.copyWith(
         states: Map.unmodifiable(states),
+        formStates: Map.unmodifiable(formStates),
         genderReviewPending: Set.unmodifiable(pending),
       ));
     });
@@ -324,7 +478,11 @@ class ProgressService extends ChangeNotifier {
   /// 既存の学習データがある場合は直前の状態を自動退避する。
   Future<ImportStatus> importBackup(ProgressBackup backup) {
     return _enqueueWrite(() async {
-      final migrated = backup.progress.migrateItemIds();
+      var migrated = backup.progress.migrateItemIds();
+      final content = _content;
+      if (content != null) {
+        migrated = migrated.migrateToFormStates(content);
+      }
       final Object store = _store;
       if (_hasUserData(_progress) && store is PreRestoreBackupStore) {
         try {
@@ -353,6 +511,7 @@ class ProgressService extends ChangeNotifier {
 
   static bool _hasUserData(Progress p) =>
       p.states.isNotEmpty ||
+      p.formStates.isNotEmpty ||
       p.sentenceRecords.isNotEmpty ||
       p.excludedItemIds.isNotEmpty ||
       p.genderErrorCounts.isNotEmpty ||

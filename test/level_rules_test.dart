@@ -66,6 +66,7 @@ void main() {
         progress: progress,
         now: now,
         random: Random(seed),
+        userPrefersTyping: true,
       )) {
         ids.add(e.question.questionId);
       }
@@ -169,8 +170,8 @@ void main() {
       final learned = SessionBuilder.build(
         content: content2,
         progress: Progress(states: {
-          'a': learnedState('a', stage: 4, nextReviewAt: now),
-          'c': learnedState('c', stage: 4, nextReviewAt: now)
+          'a': learnedState('a', stage: 5, nextReviewAt: now),
+          'c': learnedState('c', stage: 5, nextReviewAt: now)
               .copyWith(inImmediateQueue: true, queuedAt: () => now),
         }),
         now: now,

@@ -39,11 +39,13 @@ class AnswerCheckResult {
     required this.accentDiffers,
     required this.itemResults,
     this.genderErrors = const {},
+    this.omittedSpecialChars = const [],
   });
 
   final String input;
 
-  /// 正解文または許容別解と一致したか（大文字小文字・句読点・アクセント記号は区別しない）
+  /// 正解文または許容別解と一致したか（大文字小文字・句読点、および
+  /// `allowSpecialCharOmission == true` 時は特殊文字の省略は許容）
   final bool exactMatch;
 
   /// 一致はしたが、アクセント記号（á, é, ñ など）が正解例と異なるか
@@ -54,6 +56,12 @@ class AnswerCheckResult {
 
   /// 冠詞の性を間違えた名詞（学習対象ID → 誤り）。該当する名詞は不正解になる。
   final Map<String, GenderError> genderErrors;
+
+  /// 入力省略を許容して正解した場合に、本来必要だった特殊文字（例：`['ñ']`）
+  final List<String> omittedSpecialChars;
+
+  /// キーボード入力で特殊文字（á/é/í/ó/ú/ü/ñ）の省略により正解したか
+  bool get specialCharOmitted => exactMatch && omittedSpecialChars.isNotEmpty;
 
   bool get allItemsCorrect => itemResults.values.every((v) => v);
 
@@ -72,8 +80,7 @@ class AnswerCheckResult {
 class AnswerChecker {
   AnswerChecker._();
 
-  /// アクセント記号を外す対応表。
-  /// ñ は独立した文字（año と ano は別の語）なので、n とは同一視しない。
+  /// アクセント記号（á/é/í/ó/ú/ü）を外す対応表。
   static const Map<String, String> _accentMap = {
     'á': 'a',
     'é': 'e',
@@ -81,6 +88,17 @@ class AnswerChecker {
     'ó': 'o',
     'ú': 'u',
     'ü': 'u',
+  };
+
+  /// キーボード入力で省略を許容する特殊文字（á/é/í/ó/ú/ü/ñ）の対応表。
+  static const Map<String, String> _specialCharMap = {
+    'á': 'a',
+    'é': 'e',
+    'í': 'i',
+    'ó': 'o',
+    'ú': 'u',
+    'ü': 'u',
+    'ñ': 'n',
   };
 
   static const Map<String, String> _nfdToNfc = {
@@ -117,10 +135,19 @@ class AnswerChecker {
   }
 
   /// [nouns] を渡すと、名詞の前の冠詞の性（el / la など）も確認する。
+  ///
+  /// [allowSpecialCharOmission] が true（キーボード入力時の既定値）のとき、
+  /// 正式な回答・許容別解との一致を確認したうえで、`á→a, é→e, í→i, ó→o, ú→u, ü→u, ñ→n`
+  /// の「省略のみ」を正解扱いとし、[AnswerCheckResult.omittedSpecialChars] を記録する。
+  /// 明示的に異なるアクセント（例：`enseño` に対する `enseñó`）や
+  /// 不要なアクセント付与は省略ではないため不正解とする。
+  ///
+  /// 文字選択式では false を指定し、`n`/`ñ` およびアクセント記号を厳密に判定する。
   static AnswerCheckResult check(
     Question question,
     String input, {
     Map<String, NounInfo> nouns = const {},
+    bool allowSpecialCharOmission = true,
   }) {
     final strictInput = tokenize(input, foldAccents: false);
     final looseInput = tokenize(input, foldAccents: true);
@@ -128,12 +155,29 @@ class AnswerChecker {
     final answers = [question.answerEs, ...question.acceptedAnswers];
     var exact = false;
     var accentDiffers = false;
+    var omittedChars = const <String>[];
+
+    // 1. 正式な回答・許容別解との完全一致（大文字小文字・句読点のみ無視）を最優先
     for (final answer in answers) {
-      if (_listEquals(tokenize(answer, foldAccents: true), looseInput)) {
+      final strictAnswer = tokenize(answer, foldAccents: false);
+      if (_listEquals(strictAnswer, strictInput)) {
         exact = true;
-        accentDiffers =
-            !_listEquals(tokenize(answer, foldAccents: false), strictInput);
-        if (!accentDiffers) {
+        accentDiffers = false;
+        omittedChars = const [];
+        break;
+      }
+    }
+
+    // 2. キーボード入力では、特殊文字の「省略のみ」を許容する。
+    //    明示的な誤アクセント（例：enseñó vs enseño）や余分なアクセントは拒否する。
+    if (!exact && allowSpecialCharOmission) {
+      for (final answer in answers) {
+        final strictAnswer = tokenize(answer, foldAccents: false);
+        final diff = _omissionOnlyDiff(strictAnswer, strictInput);
+        if (diff != null) {
+          exact = true;
+          accentDiffers = true;
+          omittedChars = diff;
           break;
         }
       }
@@ -149,8 +193,13 @@ class AnswerChecker {
       final forms = question.targetWordForms[itemId] ?? const [];
       var found = false;
       for (final form in forms) {
-        final at =
-            _indexOfSequence(looseInput, tokenize(form, foldAccents: true));
+        final strictForm = tokenize(form, foldAccents: false);
+        final int at;
+        if (allowSpecialCharOmission) {
+          at = _indexOfSequenceOmissionAware(strictInput, strictForm);
+        } else {
+          at = _indexOfSequence(strictInput, strictForm);
+        }
         if (at < 0) {
           continue;
         }
@@ -179,7 +228,54 @@ class AnswerChecker {
       accentDiffers: exact && accentDiffers,
       itemResults: Map.unmodifiable(results),
       genderErrors: Map.unmodifiable(genderErrors),
+      omittedSpecialChars: List.unmodifiable(omittedChars),
     );
+  }
+
+  /// [expected] の特殊文字を省略しただけの入力なら省略文字リストを返す。
+  /// 別の文字・別アクセント・不要なアクセント付与が1文字でもあれば null。
+  static List<String>? _omissionOnlyDiff(
+    List<String> expected,
+    List<String> actual,
+  ) {
+    if (expected.length != actual.length) return null;
+    final omitted = <String>[];
+    for (var i = 0; i < expected.length; i++) {
+      final expRunes = expected[i].runes.toList(growable: false);
+      final actRunes = actual[i].runes.toList(growable: false);
+      if (expRunes.length != actRunes.length) return null;
+      for (var j = 0; j < expRunes.length; j++) {
+        final e = String.fromCharCode(expRunes[j]);
+        final a = String.fromCharCode(actRunes[j]);
+        if (e == a) continue;
+        final base = _specialCharMap[e];
+        if (base != null && base == a) {
+          if (!omitted.contains(e)) {
+            omitted.add(e);
+          }
+        } else {
+          // 特殊文字の省略ではない（例：ó vs o の逆、ó vs é、別スペル、ñ を余分に付与など）
+          return null;
+        }
+      }
+    }
+    return omitted;
+  }
+
+  static int _indexOfSequenceOmissionAware(
+    List<String> haystack,
+    List<String> needle,
+  ) {
+    if (needle.isEmpty || needle.length > haystack.length) {
+      return -1;
+    }
+    for (var i = 0; i <= haystack.length - needle.length; i++) {
+      final slice = haystack.sublist(i, i + needle.length);
+      if (_omissionOnlyDiff(needle, slice) != null) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   /// 小文字化し、句読点を除いて単語に分ける。

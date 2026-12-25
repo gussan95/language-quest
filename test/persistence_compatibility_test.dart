@@ -700,11 +700,11 @@ void main() {
       expect(service.progress.genderReviewPending, {v4Items[0].itemId});
       expect(service.progress.sentenceRecords['q1']?.mastered, isTrue);
 
-      // v5 として保存・再読み込みしても段階変換が重複適用されないこと
+      // v6 として保存・再読み込みしても段階変換が重複適用されないこと
       await store.save(service.progress);
       final rawAfterSave = (await SharedPreferences.getInstance())
           .getString(SharedPreferencesProgressStore.storageKey)!;
-      expect((jsonDecode(rawAfterSave) as Map<String, dynamic>)['version'], 5);
+      expect((jsonDecode(rawAfterSave) as Map<String, dynamic>)['version'], 6);
 
       SharedPreferences.setMockInitialValues(
         {SharedPreferencesProgressStore.storageKey: rawAfterSave},

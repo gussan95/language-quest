@@ -128,12 +128,28 @@ void main() {
       final content = buildRetentionContent();
       final clock = FakeClock(t0);
       final service = await ProgressService.load(
-        InMemoryProgressStore(Progress(states: {
-          'verb_querer':
-              learnedState('verb_querer', stage: 8, nextReviewAt: clock.now),
-          'noun_cafe': learnedState('noun_cafe',
-              stage: 10, nextReviewAt: clock.now.add(const Duration(days: 10))),
-        })),
+        InMemoryProgressStore(Progress(
+          states: {
+            // 未明示の他形態は将来期限にし、対象形態 verb_querer::present_1sg のみを期限到来にする
+            'verb_querer': learnedState('verb_querer',
+                stage: 8, nextReviewAt: clock.now.add(const Duration(days: 10))),
+            'noun_cafe': learnedState('noun_cafe',
+                stage: 10,
+                nextReviewAt: clock.now.add(const Duration(days: 10))),
+          },
+          formStates: {
+            'verb_querer::present_1sg': learnedState(
+              'verb_querer::present_1sg',
+              stage: 8,
+              nextReviewAt: clock.now,
+            ),
+            'noun_cafe::base': learnedState(
+              'noun_cafe::base',
+              stage: 10,
+              nextReviewAt: clock.now.add(const Duration(days: 10)),
+            ),
+          },
+        )),
         clock: clock.call,
         content: content,
       );
@@ -149,7 +165,11 @@ void main() {
         random: Random(1),
         speech: fakeSpeech(),
       ));
-      await tester.tap(find.byKey(const Key('startRetentionButton')));
+      // 段階9（長期記憶チャレンジ）は分離されたチャレンジカードから開始する
+      final challengeBtn = find.byKey(const Key('startChallengeButton'));
+      await tester.ensureVisible(challengeBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(challengeBtn);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('answerInput')), findsOneWidget);
@@ -166,10 +186,13 @@ void main() {
       await tester.tap(find.textContaining('確定して'));
       await tester.pumpAndSettle();
 
-      // verb_querer のみ stage 8 -> 7（段階8）・15秒後に再出題（即復習には入れない）、noun_cafe は据え置き
-      expect(service.stateFor('verb_querer').reviewStage, 7);
-      expect(service.stateFor('verb_querer').inImmediateQueue, isFalse);
-      expect(service.stateFor('verb_querer').nextReviewAt,
+      // 形態別SRS：回答した verb_querer::present_1sg が段階9→8へ降格（15秒後再出題）。
+      // 未回答の他形態は段階9のまま将来の期限を持つため、最小段階サマリーも段階8（stage 7）を反映する。
+      expect(service.formStateFor('verb_querer::present_1sg').reviewStage, 7);
+      expect(
+          service.formStateFor('verb_querer::present_1sg').inImmediateQueue,
+          isFalse);
+      expect(service.formStateFor('verb_querer::present_1sg').nextReviewAt,
           clock.now.add(const Duration(seconds: 15)));
       expect(service.stateFor('noun_cafe').reviewStage, 10);
 
@@ -178,14 +201,17 @@ void main() {
       clock.advance(const Duration(seconds: 14));
       await tester.tap(find.byKey(const Key('backToHomeButton')));
       await tester.pumpAndSettle();
-      expect(find.text('復習を開始する（0語）'), findsOneWidget);
+      expect(find.text('復習を開始する（0単語・0形態）'), findsOneWidget);
 
-      // さらに1秒（計15秒）経過させホームの更新タイマーを発火させると、段階8に下がったため選択式に戻っている！
+      // さらに1秒（計15秒）経過させホームの更新タイマーを発火させると、段階8に下がったため通常定着・選択式に戻っている！
       clock.advance(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(find.text('復習を開始する（1語）'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('startRetentionButton')));
+      expect(find.text('復習を開始する（1単語・1形態）'), findsOneWidget);
+      final retentionBtn = find.byKey(const Key('startRetentionButton'));
+      await tester.ensureVisible(retentionBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(retentionBtn);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('typingForcedBadge')), findsNothing);
@@ -238,9 +264,12 @@ void main() {
       session.check('Quiero café.');
       await session.confirm(answeredByChoice: true);
 
-      // 段階5だった verb_querer は段階6（stage 5）へ昇格するが、
-      // 段階10の noun_cafe は選択式での正解だけでは昇格しない（stage 9維持）！
-      expect(service.stateFor('verb_querer').reviewStage, 5);
+      // 形態別SRS: 回答した verb_querer::present_1sg のみ段階5→6（stage 5）へ昇格し、
+      // 未回答の他形態は段階5（stage 4）維持のため親サマリーは段階5（stage 4）。
+      // 段階10の noun_cafe は選択式正解だけでは昇格しない（stage 9維持）。
+      expect(service.formStateFor('verb_querer::present_1sg').reviewStage, 5);
+      expect(service.formStateFor('verb_querer::present_2sg').reviewStage, 4);
+      expect(service.stateFor('verb_querer').reviewStage, 4);
       expect(service.stateFor('noun_cafe').reviewStage, 9);
     });
   });
@@ -272,7 +301,9 @@ void main() {
 
       expect(find.text('学習モード'), findsOneWidget);
       expect(find.text('定着モード'), findsOneWidget);
-      expect(find.text('復習を開始する（2語）'), findsOneWidget);
+      expect(find.text('長期記憶チャレンジ'), findsOneWidget);
+      // verb_querer(6形態) + noun_cafe(1形態) = 2単語・7形態
+      expect(find.text('復習を開始する（2単語・7形態）'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.ensureVisible(find.byKey(const Key('wordListButton')));

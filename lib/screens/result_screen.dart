@@ -14,6 +14,7 @@ class ResultScreen extends StatefulWidget {
     required this.result,
     this.content,
     this.allReviewsCompleted = false,
+    this.remainingOtherScopeMessage,
     this.onReturnHome,
   });
 
@@ -24,6 +25,9 @@ class ResultScreen extends StatefulWidget {
 
   /// 期限到来・即復習・初回復習待ちを含めた定着対象をすべて終えたか
   final bool allReviewsCompleted;
+
+  /// 別カテゴリ（長期記憶チャレンジまたは通常定着）に残っている復習対象の案内
+  final String? remainingOtherScopeMessage;
 
   /// ホームへ戻ったときにホーム画面の集計を再計算させるための通知
   final VoidCallback? onReturnHome;
@@ -104,6 +108,26 @@ class _ResultScreenState extends State<ResultScreen> {
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (widget.remainingOtherScopeMessage != null) ...[
+                        Card(
+                          key: const Key('otherScopeRemainingNotice'),
+                          color: theme.colorScheme.secondaryContainer,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: Text(
+                              widget.remainingOtherScopeMessage!,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),

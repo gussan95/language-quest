@@ -6,8 +6,10 @@ import '../models/memory_state.dart';
 import '../models/noun_gender.dart';
 import '../models/progress.dart';
 import '../models/question.dart';
+import '../models/word_form.dart';
 import 'answer_checker.dart';
 import 'choice_question_builder.dart';
+import 'form_catalog.dart';
 import 'morphology_engine.dart';
 import 'srs_rules.dart';
 
@@ -213,6 +215,76 @@ class SentenceSelector {
       return false;
     }
     return prefersSentence(progress.stateFor(itemId));
+  }
+
+  /// 形態 1 つが指定の最小定着段階（[minStage]：0始まり）以上で使用可能か。
+  /// 「覚えてる」（最大段階15・90日）は常に可。
+  /// 「出題しない」の親単語に属する形態は既存仕様どおり他単語の出題をブロックしない。
+  static bool isFormReadyForSentence(
+    String formId,
+    Progress progress, {
+    int minStage = SrsRules.sentenceMinStage,
+  }) {
+    final parentId = WordFormEntry.parentItemIdOf(formId);
+    if (progress.isExcluded(parentId)) {
+      return true;
+    }
+    final s = progress.formStateFor(formId);
+    if (!s.isSrsStarted) {
+      return false;
+    }
+    if (SrsRules.isMaxed(s)) {
+      return true;
+    }
+    return s.reviewStage >= minStage;
+  }
+
+  /// 形態別SRSに基づき、文章問題 [q] の回答必須形態がすべて [minStage] 以上か判定する。
+  ///
+  /// - 固定文章問題では `analyzeQuestion` で未登録語・紐付け不足・曖昧語を厳密検査。
+  /// - テンプレート生成問題（[knownFormOccurrences] 提供時）では生成時の検証済み形態を使用。
+  /// - 条件を満たさない形態が1つでもあれば false を返し、条件を緩和しない。
+  static bool isSentenceEligibleForForms(
+    Question q, {
+    required ContentRepository content,
+    required Progress progress,
+    int minStage = SrsRules.sentenceMinStage,
+    List<FormTargetOccurrence>? knownFormOccurrences,
+  }) {
+    final catalog = FormCatalog.of(content);
+    final List<FormTargetOccurrence> occurrences;
+    if (knownFormOccurrences != null) {
+      occurrences = knownFormOccurrences;
+    } else {
+      final analysis = analyzeQuestion(q, content);
+      if (!analysis.isComplete) {
+        return false;
+      }
+      if (catalog.unresolvedItemIds(q).isNotEmpty) {
+        return false;
+      }
+      occurrences = catalog.resolveQuestionForms(q);
+    }
+    if (occurrences.isEmpty) {
+      return false;
+    }
+    // まだ形態別状態へ移行前の純粋な親単語テスト互換：
+    // 親単語が learned なのに formStates が全く空なら親状態で判定する。
+    final hasAnyFormState = progress.formStates.isNotEmpty;
+    for (final occ in occurrences) {
+      if (progress.isExcluded(occ.itemId)) continue;
+      if (hasAnyFormState) {
+        if (!isFormReadyForSentence(occ.formId, progress, minStage: minStage)) {
+          return false;
+        }
+      } else {
+        final s = progress.stateFor(occ.itemId);
+        if (!s.isSrsStarted || s.reviewStage < minStage) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /// 問題 [q] の正解文に含まれる回答必須単語と `targetItemIds` の整合性を検証する。
@@ -454,5 +526,125 @@ class SentenceSelector {
       }
     }
     return best[random.nextInt(best.length)];
+  }
+
+  /// 出題多様化を考慮して文章候補から1問を選ぶ。
+  ///
+  /// - 直近の問題IDおよび実質同一の文章テキスト（大文字小文字・句読点・先頭主語差を除く）を
+  ///   他に候補がある場合は回避する。
+  /// - 未出題・出題回数が少ない・最終出題から時間が経過した・最近使っていない文法パターンを優先。
+  /// - 復習対象形態を多く含むボーナスは上限（[maxDueBonus]）を設け、特定文章の独占を防ぐ。
+  static ({Question q, String? patternTag, List<FormTargetOccurrence>? formOccurrences})
+      pickDiverseSentence(
+    List<({
+      Question q,
+      String? patternTag,
+      List<FormTargetOccurrence>? formOccurrences,
+    })> candidates, {
+    required Set<String> reviewableFormIds,
+    required FormCatalog catalog,
+    required Progress progress,
+    required String? lastQuestionId,
+    required Random random,
+    int maxDueBonus = 2,
+    bool Function(Question q)? prefer,
+  }) {
+    if (candidates.length == 1) {
+      return candidates.first;
+    }
+
+    final recentIds = progress.recentQuestionIds.toSet();
+    final recentPatterns = progress.recentPatterns.toSet();
+    final lastKey = _normalizedSentenceKey(
+      lastQuestionId == null
+          ? null
+          : candidates
+              .where((c) => c.q.questionId == lastQuestionId)
+              .map((c) => c.q.answerEs)
+              .firstOrNull,
+    );
+
+    // 1. 直近問題IDを除外（全件除外になるならフォールバック）
+    var pool = candidates
+        .where((c) =>
+            c.q.questionId != lastQuestionId &&
+            !recentIds.contains(c.q.questionId))
+        .toList();
+    if (pool.isEmpty) {
+      pool = candidates
+          .where((c) => c.q.questionId != lastQuestionId)
+          .toList();
+    }
+    if (pool.isEmpty) {
+      pool = candidates;
+    }
+
+    // 2. 直前と実質同一テキストの文章も除外（他候補があれば）
+    if (lastKey != null && pool.length > 1) {
+      final distinctText = pool
+          .where((c) => _normalizedSentenceKey(c.q.answerEs) != lastKey)
+          .toList();
+      if (distinctText.isNotEmpty) {
+        pool = distinctText;
+      }
+    }
+
+    // 3. スコアリング（多様性優先＋復習形態数ボーナスは上限あり）
+    double scoreOf(
+      ({
+        Question q,
+        String? patternTag,
+        List<FormTargetOccurrence>? formOccurrences,
+      }) c,
+    ) {
+      final qid = c.q.questionId;
+      final seenCount = progress.questionSeenCounts[qid] ?? 0;
+      final lastSeen = progress.questionLastSeen[qid];
+      final occs = c.formOccurrences ?? catalog.resolveQuestionForms(c.q);
+      final dueForms = occs
+          .map((o) => o.formId)
+          .toSet()
+          .where(reviewableFormIds.contains)
+          .length;
+      final cappedDue = dueForms > maxDueBonus ? maxDueBonus : dueForms;
+
+      var score = 0.0;
+      if (seenCount == 0) {
+        score += 4.0;
+      } else {
+        score += 3.0 / (seenCount + 1);
+      }
+      if (lastSeen == null) {
+        score += 1.5;
+      }
+      if (c.patternTag != null && !recentPatterns.contains(c.patternTag)) {
+        score += 2.0;
+      }
+      score += cappedDue * 0.8;
+      if (prefer != null && prefer(c.q)) {
+        score += 1.2;
+      }
+      // 同点付近の偏りを防ぐ小さなジッター
+      score += random.nextDouble() * 0.5;
+      return score;
+    }
+
+    var best = pool.first;
+    var bestScore = scoreOf(best);
+    for (var i = 1; i < pool.length; i++) {
+      final s = scoreOf(pool[i]);
+      if (s > bestScore) {
+        bestScore = s;
+        best = pool[i];
+      }
+    }
+    return best;
+  }
+
+  static String? _normalizedSentenceKey(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final tokens = AnswerChecker.tokenize(raw, foldAccents: false);
+    if (tokens.isEmpty) return null;
+    return tokens.join(' ');
   }
 }

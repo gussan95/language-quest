@@ -5,11 +5,55 @@ import '../models/memory_state.dart';
 import '../models/noun_gender.dart';
 import '../models/progress.dart';
 import '../models/question.dart';
+import '../models/word_form.dart';
 import 'answer_checker.dart';
+import 'form_catalog.dart';
 import 'level_rules.dart';
 import 'morphology_engine.dart';
 import 'sentence_selector.dart';
+import 'sentence_template_generator.dart';
 import 'srs_rules.dart';
+
+/// 定着復習の対象スコープ。
+enum RetentionScope {
+  /// 通常の定着モード（初回復習待ち・段階1〜8の短期/中期記憶）
+  shortAndMid,
+
+  /// 長期記憶チャレンジ（段階9〜15の長期記憶・文章入力強制）
+  longTermChallenge,
+
+  /// 全段階（クイック復習・通知・ウィジェット集計）
+  all,
+}
+
+/// 単語数と形態数を区別した復習待ち集計結果。
+class RetentionBreakdown {
+  const RetentionBreakdown({
+    required this.shortAndMidWords,
+    required this.shortAndMidForms,
+    required this.firstReviewForms,
+    required this.shortDueForms,
+    required this.midDueForms,
+    required this.longTermTotalWords,
+    required this.longTermTotalForms,
+    required this.longTermDueWords,
+    required this.longTermDueForms,
+    required this.allDueWords,
+    required this.allDueForms,
+  });
+
+  final int shortAndMidWords;
+  final int shortAndMidForms;
+  final int firstReviewForms;
+  final int shortDueForms;
+  final int midDueForms;
+  final int longTermTotalWords;
+  final int longTermTotalForms;
+  final int longTermDueWords;
+  final int longTermDueForms;
+  final int allDueWords;
+  final int allDueForms;
+}
 
 /// 出題理由（その問題を選ぶきっかけになった学習対象の状態）
 enum EntryReason {
@@ -32,24 +76,44 @@ class SessionEntry {
     required this.reason,
     required this.anchorItemId,
     required this.evaluatedItemIds,
+    this.anchorFormId,
+    this.evaluatedFormIds = const [],
     this.forceTyping = false,
+    this.answerFormat = AnswerFormat.wordChoice,
     this.formKey,
+    this.patternTag,
+    this.formOccurrences,
   });
 
   final Question question;
   final EntryReason reason;
 
-  /// この問題を選ぶきっかけになった学習対象
+  /// この問題を選ぶきっかけになった学習対象（親単語ID）
   final String anchorItemId;
 
-  /// この問題で記憶状態を更新する学習対象。
+  /// この問題を選ぶきっかけになった形態ID（形態別SRS有効時）
+  final String? anchorFormId;
+
+  /// この問題で記憶状態を更新する学習対象（親単語ID）。
   final List<String> evaluatedItemIds;
+
+  /// この問題で形態別SRSを更新する形態ID。
+  final List<String> evaluatedFormIds;
 
   /// 長期定着段階（段階9〜15）のため入力式を強制し、選択式への切替を禁止するか
   final bool forceTyping;
 
+  /// 推奨・強制する回答形式
+  final AnswerFormat answerFormat;
+
   /// 定着モードで出題された語形キー（直前と同じ活用形の連続出題を避けるため）
   final String? formKey;
+
+  /// 出題多様化で直近回避に使うパターンタグ
+  final String? patternTag;
+
+  /// 文章問題で回答必須の形態出現リスト
+  final List<FormTargetOccurrence>? formOccurrences;
 }
 
 /// 定着モードの出題ロジック（優先順位・定着段階別の形式決定・文章解放判定）と集計。
@@ -71,8 +135,28 @@ class SessionBuilder {
     required bool userPrefersTyping,
     String? lastQuestionId,
     int? level,
+    RetentionScope scope = RetentionScope.all,
   }) {
     final playerLevel = level ?? progress.unlockedLevel;
+
+    // 形態別SRSデータが存在する場合は形態単位で出題候補を選定する
+    if (progress.formStates.isNotEmpty) {
+      final formEntry = _pickNextFormRetentionEntry(
+        content: content,
+        progress: progress,
+        now: now,
+        random: random,
+        userPrefersTyping: userPrefersTyping,
+        lastQuestionId: lastQuestionId,
+        playerLevel: playerLevel,
+        scope: scope,
+      );
+      if (formEntry != null) {
+        return formEntry;
+      }
+      // 該当スコープに対象形態がなければそのまま終了（他スコープを混ぜない）
+      return null;
+    }
 
     final immediate = <MemoryState>[];
     final due = <MemoryState>[];
@@ -84,6 +168,7 @@ class SessionBuilder {
         continue;
       }
       final state = progress.stateFor(item.itemId);
+      if (!_matchesScope(state, scope)) continue;
       if (state.learned && state.inImmediateQueue) {
         immediate.add(state);
       } else if (state.isDue(now)) {
@@ -265,6 +350,14 @@ class SessionBuilder {
     final anchorState = progress.stateFor(anchor);
     final forceTyping = SrsRules.requiresTyping(anchorState);
     final canUseSentence = SentenceSelector.prefersSentence(anchorState);
+    final standardFormat = anchorState.isSrsStarted
+        ? SrsRules.standardFormatForStage(
+            anchorState.reviewStage < 0 ? 0 : anchorState.reviewStage,
+          )
+        : AnswerFormat.wordChoice;
+    final effectiveFormat = (forceTyping || userPrefersTyping)
+        ? AnswerFormat.typing
+        : standardFormat;
     final effectiveTyping = forceTyping || userPrefersTyping;
 
     final candidates = content
@@ -275,7 +368,10 @@ class SessionBuilder {
         .toList()
       ..shuffle(random);
 
-    final sentences = canUseSentence
+    final shouldPreferSentence = canUseSentence &&
+        (effectiveFormat == AnswerFormat.sentenceChoice ||
+            effectiveFormat == AnswerFormat.typing);
+    final sentences = shouldPreferSentence
         ? candidates
             .where((q) =>
                 q.questionType == QuestionType.sentence &&
@@ -287,7 +383,7 @@ class SessionBuilder {
             .toList()
         : const <Question>[];
 
-    if (canUseSentence && sentences.isNotEmpty) {
+    if (shouldPreferSentence && sentences.isNotEmpty) {
       final needsArticle = progress.genderReviewPending.contains(anchor) &&
           sentences.any((q) => _hasArticleBefore(q, anchor));
       final lastForm = progress.lastFormByItem[anchor];
@@ -317,11 +413,16 @@ class SessionBuilder {
               !progress.isExcluded(id)),
         ),
         forceTyping: forceTyping,
+        answerFormat: forceTyping
+            ? AnswerFormat.typing
+            : (effectiveTyping
+                ? AnswerFormat.typing
+                : AnswerFormat.sentenceChoice),
         formKey: formTag,
       );
     }
 
-    // 単語・活用・品詞変化問題の候補を集める（段階1〜4・初回復習待ち・文章フォールバック）
+    // 単語・活用・品詞変化問題の候補を集める（段階1〜4・初回復習待ち・文字選択・文章フォールバック）
     final words = content
         .wordQuestionsFor(anchor)
         .where((q) =>
@@ -340,7 +441,8 @@ class SessionBuilder {
       if (item != null && reason != EntryReason.newItem)
         for (final fq in MorphologyEngine.retentionFormQuestionsFor(
           item,
-          typingOnly: effectiveTyping,
+          typingOnly: effectiveTyping ||
+              effectiveFormat == AnswerFormat.letterChoice,
         ))
           if (!usedQuestions.contains(fq.question.questionId))
             (q: fq.question, formKey: fq.formKey),
@@ -359,6 +461,12 @@ class SessionBuilder {
       preferArticle: progress.genderReviewPending.contains(anchor),
     );
 
+    final fallbackFormat = forceTyping || effectiveTyping
+        ? AnswerFormat.typing
+        : (effectiveFormat == AnswerFormat.sentenceChoice
+            ? AnswerFormat.letterChoice
+            : effectiveFormat);
+
     return SessionEntry(
       question: picked.q,
       reason: reason,
@@ -369,6 +477,7 @@ class SessionBuilder {
             !progress.isExcluded(id)),
       ),
       forceTyping: forceTyping,
+      answerFormat: fallbackFormat,
       formKey: picked.formKey,
     );
   }
@@ -515,26 +624,479 @@ class SessionBuilder {
     return ids.length;
   }
 
-  /// 出題できる単語がないとき、次にSRS復習できるようになる日時（なければ null）
+  /// ホーム画面・通知・ウィジェット用の単語数・形態数内訳集計。
+  static RetentionBreakdown retentionBreakdown({
+    required ContentRepository content,
+    required Progress progress,
+    required DateTime now,
+  }) {
+    final catalog = FormCatalog.of(content);
+    final shortMidWords = <String>{};
+    var shortMidForms = 0;
+    var firstReviewForms = 0;
+    var shortDueForms = 0;
+    var midDueForms = 0;
+    final longTotalWords = <String>{};
+    var longTotalForms = 0;
+    final longDueWords = <String>{};
+    var longDueForms = 0;
+    final allDueWords = <String>{};
+    var allDueForms = 0;
+
+    final useFormStates = progress.formStates.isNotEmpty;
+    for (final item in content.items) {
+      if (!_reviewable(content, progress, item.itemId)) continue;
+      if (useFormStates) {
+        final forms = catalog.formsFor(item.itemId);
+        for (final form in forms) {
+          final fs = progress.formStateFor(form.formId);
+          if (!fs.learned) continue;
+          final isLong = fs.isSrsStarted &&
+              fs.reviewStage >= SrsRules.typingRequiredMinStage;
+          if (isLong) {
+            longTotalWords.add(item.itemId);
+            longTotalForms++;
+          }
+          final isImm = fs.inImmediateQueue;
+          final isDue = fs.isDue(now);
+          final isFirst = fs.isReadyForFirstReview;
+          if (!isImm && !isDue && !isFirst) continue;
+
+          allDueWords.add(item.itemId);
+          allDueForms++;
+          if (isLong) {
+            longDueWords.add(item.itemId);
+            longDueForms++;
+          } else {
+            shortMidWords.add(item.itemId);
+            shortMidForms++;
+            if (isFirst) {
+              firstReviewForms++;
+            } else if (fs.reviewStage < SrsRules.sentenceMinStage) {
+              shortDueForms++;
+            } else {
+              midDueForms++;
+            }
+          }
+        }
+      } else {
+        final s = progress.stateFor(item.itemId);
+        if (!s.learned) continue;
+        final isLong =
+            s.isSrsStarted && s.reviewStage >= SrsRules.typingRequiredMinStage;
+        if (isLong) {
+          longTotalWords.add(item.itemId);
+          longTotalForms++;
+        }
+        final isImm = s.inImmediateQueue;
+        final isDue = s.isDue(now);
+        final isFirst = s.isReadyForFirstReview;
+        if (!isImm && !isDue && !isFirst) continue;
+
+        allDueWords.add(item.itemId);
+        allDueForms++;
+        if (isLong) {
+          longDueWords.add(item.itemId);
+          longDueForms++;
+        } else {
+          shortMidWords.add(item.itemId);
+          shortMidForms++;
+          if (isFirst) {
+            firstReviewForms++;
+          } else if (s.reviewStage < SrsRules.sentenceMinStage) {
+            shortDueForms++;
+          } else {
+            midDueForms++;
+          }
+        }
+      }
+    }
+
+    return RetentionBreakdown(
+      shortAndMidWords: shortMidWords.length,
+      shortAndMidForms: shortMidForms,
+      firstReviewForms: firstReviewForms,
+      shortDueForms: shortDueForms,
+      midDueForms: midDueForms,
+      longTermTotalWords: longTotalWords.length,
+      longTermTotalForms: longTotalForms,
+      longTermDueWords: longDueWords.length,
+      longTermDueForms: longDueForms,
+      allDueWords: allDueWords.length,
+      allDueForms: allDueForms,
+    );
+  }
+
+  /// 出題できる単語・形態がないとき、次にSRS復習できるようになる日時（なければ null）
   static DateTime? nextAvailableAt({
     required ContentRepository content,
     required Progress progress,
+    RetentionScope scope = RetentionScope.all,
   }) {
+    final catalog = FormCatalog.of(content);
+    final useFormStates = progress.formStates.isNotEmpty;
     DateTime? earliest;
     for (final item in content.items) {
-      final state = progress.stateFor(item.itemId);
-      final next = state.nextReviewAt;
-      if (!state.isSrsStarted ||
-          state.inImmediateQueue ||
-          next == null ||
-          !_reviewable(content, progress, item.itemId)) {
-        continue;
-      }
-      if (earliest == null || next.isBefore(earliest)) {
-        earliest = next;
+      if (!_reviewable(content, progress, item.itemId)) continue;
+      if (useFormStates) {
+        for (final form in catalog.formsFor(item.itemId)) {
+          final state = progress.formStateFor(form.formId);
+          if (!_matchesScope(state, scope)) continue;
+          final next = state.nextReviewAt;
+          if (!state.isSrsStarted || state.inImmediateQueue || next == null) {
+            continue;
+          }
+          if (earliest == null || next.isBefore(earliest)) {
+            earliest = next;
+          }
+        }
+      } else {
+        final state = progress.stateFor(item.itemId);
+        if (!_matchesScope(state, scope)) continue;
+        final next = state.nextReviewAt;
+        if (!state.isSrsStarted || state.inImmediateQueue || next == null) {
+          continue;
+        }
+        if (earliest == null || next.isBefore(earliest)) {
+          earliest = next;
+        }
       }
     }
     return earliest;
+  }
+
+  static bool _matchesScope(MemoryState state, RetentionScope scope) {
+    final isLong = state.isSrsStarted &&
+        state.reviewStage >= SrsRules.typingRequiredMinStage;
+    return switch (scope) {
+      RetentionScope.all => true,
+      RetentionScope.shortAndMid => !isLong,
+      RetentionScope.longTermChallenge => isLong,
+    };
+  }
+
+  static SessionEntry? _pickNextFormRetentionEntry({
+    required ContentRepository content,
+    required Progress progress,
+    required DateTime now,
+    required Random random,
+    required bool userPrefersTyping,
+    required String? lastQuestionId,
+    required int playerLevel,
+    required RetentionScope scope,
+  }) {
+    final catalog = FormCatalog.of(content);
+    final immediate = <WordFormEntry>[];
+    final due = <WordFormEntry>[];
+    final firstReview = <WordFormEntry>[];
+
+    for (final item in content.items) {
+      if (progress.isExcluded(item.itemId)) continue;
+      if (!_hasEligibleQuestion(content, progress, item.itemId, playerLevel)) {
+        continue;
+      }
+      for (final form in catalog.formsFor(item.itemId)) {
+        final state = progress.formStateFor(form.formId);
+        if (!_matchesScope(state, scope)) continue;
+        if (state.learned && state.inImmediateQueue) {
+          immediate.add(form);
+        } else if (state.isDue(now)) {
+          due.add(form);
+        } else if (state.isReadyForFirstReview) {
+          firstReview.add(form);
+        }
+      }
+    }
+
+    int compareFormByDate(
+      WordFormEntry a,
+      WordFormEntry b,
+      DateTime? Function(MemoryState) dateOf,
+    ) {
+      final ga = progress.genderReviewPending.contains(a.itemId) ? 0 : 1;
+      final gb = progress.genderReviewPending.contains(b.itemId) ? 0 : 1;
+      if (ga != gb) return ga - gb;
+      return _compareDates(
+        dateOf(progress.formStateFor(a.formId)),
+        dateOf(progress.formStateFor(b.formId)),
+      );
+    }
+
+    immediate.shuffle(random);
+    immediate.sort((a, b) => compareFormByDate(a, b, (s) => s.queuedAt));
+    due.shuffle(random);
+    due.sort((a, b) => compareFormByDate(a, b, (s) => s.nextReviewAt));
+    firstReview.shuffle(random);
+    firstReview.sort((a, b) => content
+        .itemById(a.itemId)!
+        .difficultyLevel
+        .compareTo(content.itemById(b.itemId)!.difficultyLevel));
+
+    final anchors = <(WordFormEntry, EntryReason)>[
+      for (final f in immediate) (f, EntryReason.immediate),
+      for (final f in due) (f, EntryReason.due),
+      for (final f in firstReview) (f, EntryReason.firstReview),
+    ];
+    if (anchors.isEmpty) return null;
+
+    final reviewableFormIds = {
+      for (final f in immediate) f.formId,
+      for (final f in due) f.formId,
+      for (final f in firstReview) f.formId,
+    };
+    final effectiveLastId =
+        lastQuestionId ?? SentenceSelector.lastQuestionId(progress);
+
+    for (final (anchor, reason) in anchors) {
+      final entry = _buildEntryForFormAnchor(
+        anchor: anchor,
+        reason: reason,
+        content: content,
+        catalog: catalog,
+        progress: progress,
+        playerLevel: playerLevel,
+        random: random,
+        userPrefersTyping: userPrefersTyping,
+        reviewableFormIds: reviewableFormIds,
+        lastQuestionId: effectiveLastId,
+        scope: scope,
+      );
+      if (entry != null) return entry;
+    }
+    return null;
+  }
+
+  static SessionEntry? _buildEntryForFormAnchor({
+    required WordFormEntry anchor,
+    required EntryReason reason,
+    required ContentRepository content,
+    required FormCatalog catalog,
+    required Progress progress,
+    required int playerLevel,
+    required Random random,
+    required bool userPrefersTyping,
+    required Set<String> reviewableFormIds,
+    required String? lastQuestionId,
+    required RetentionScope scope,
+  }) {
+    final fState = progress.formStateFor(anchor.formId);
+    final forceTyping = SrsRules.requiresTyping(fState) ||
+        scope == RetentionScope.longTermChallenge;
+    final minSentenceStage = forceTyping
+        ? SrsRules.typingRequiredMinStage
+        : SrsRules.sentenceMinStage;
+    final standardFormat = fState.isSrsStarted
+        ? SrsRules.standardFormatForStage(
+            fState.reviewStage < 0 ? 0 : fState.reviewStage,
+          )
+        : AnswerFormat.wordChoice;
+    final targetFormat = (forceTyping || userPrefersTyping)
+        ? AnswerFormat.typing
+        : standardFormat;
+
+    final trySentence = fState.isSrsStarted &&
+        fState.reviewStage >= SrsRules.sentenceMinStage &&
+        (targetFormat == AnswerFormat.sentenceChoice ||
+            targetFormat == AnswerFormat.typing);
+
+    if (trySentence) {
+      final sentenceCandidates = <({
+        Question q,
+        String? patternTag,
+        List<FormTargetOccurrence>? formOccurrences,
+      })>[];
+
+      // 1. 固定文章問題
+      for (final q in content.questionsFor(anchor.itemId)) {
+        if (q.questionType != QuestionType.sentence) continue;
+        if (!LevelRules.isEligible(content, progress, q, playerLevel)) continue;
+        if (!SentenceSelector.isSentenceEligibleForForms(
+          q,
+          content: content,
+          progress: progress,
+          minStage: minSentenceStage,
+        )) {
+          continue;
+        }
+        final occs = catalog.resolveQuestionForms(
+          q,
+          preferredAnchorFormId: anchor.formId,
+        );
+        if (!occs.any((o) => o.formId == anchor.formId)) continue;
+        sentenceCandidates.add((
+          q: q,
+          patternTag: 'fixed_${q.sentenceLevel}',
+          formOccurrences: occs,
+        ));
+      }
+
+      // 2. ルールベース生成テンプレート文章
+      final tier = _difficultyTierForStage(fState.reviewStage);
+      final generated = SentenceTemplateGenerator.candidatesForForm(
+        anchorFormId: anchor.formId,
+        content: content,
+        targetDifficulty: tier,
+        isFormEligible: (fid) => SentenceSelector.isFormReadyForSentence(
+          fid,
+          progress,
+          minStage: minSentenceStage,
+        ),
+      );
+      for (final g in generated) {
+        sentenceCandidates.add((
+          q: g.question,
+          patternTag: g.patternTag,
+          formOccurrences: g.formOccurrences,
+        ));
+      }
+
+      if (sentenceCandidates.isNotEmpty) {
+        final picked = SentenceSelector.pickDiverseSentence(
+          sentenceCandidates,
+          reviewableFormIds: reviewableFormIds,
+          catalog: catalog,
+          progress: progress,
+          lastQuestionId: lastQuestionId,
+          random: random,
+          prefer: progress.genderReviewPending.contains(anchor.itemId)
+              ? (q) => _hasArticleBefore(q, anchor.itemId)
+              : null,
+        );
+        final occs = picked.formOccurrences ??
+            catalog.resolveQuestionForms(
+              picked.q,
+              preferredAnchorFormId: anchor.formId,
+            );
+        final evalFormIds = occs
+            .map((o) => o.formId)
+            .where((fid) =>
+                !progress.isExcluded(WordFormEntry.parentItemIdOf(fid)))
+            .toSet()
+            .toList(growable: false);
+        final evalItemIds = occs
+            .map((o) => o.itemId)
+            .where((id) => !progress.isExcluded(id))
+            .toSet()
+            .toList(growable: false);
+        return SessionEntry(
+          question: picked.q,
+          reason: reason,
+          anchorItemId: anchor.itemId,
+          anchorFormId: anchor.formId,
+          evaluatedItemIds: List.unmodifiable(evalItemIds),
+          evaluatedFormIds: List.unmodifiable(evalFormIds),
+          forceTyping: forceTyping,
+          answerFormat:
+              forceTyping || userPrefersTyping
+                  ? AnswerFormat.typing
+                  : AnswerFormat.sentenceChoice,
+          formKey: 'form_${anchor.formTag}',
+          patternTag: picked.patternTag,
+          formOccurrences: List.unmodifiable(occs),
+        );
+      }
+    }
+
+    // 単語・活用・変化問題（短期：単語選択 / 中期：文字選択 / 長期フォールバック：単語入力）
+    final item = content.itemById(anchor.itemId);
+    if (item == null) return null;
+
+    final effectiveFallbackFormat = forceTyping || userPrefersTyping
+        ? AnswerFormat.typing
+        : (targetFormat == AnswerFormat.sentenceChoice
+            ? AnswerFormat.letterChoice
+            : targetFormat);
+
+    final matchedQuestions = <({Question q, String formKey})>[];
+
+    // 形態IDに一致する自動活用・変化問題を優先
+    for (final fq in MorphologyEngine.retentionFormQuestionsFor(
+      item,
+      typingOnly: effectiveFallbackFormat == AnswerFormat.typing ||
+          effectiveFallbackFormat == AnswerFormat.letterChoice,
+    )) {
+      final occs = catalog.resolveQuestionForms(
+        fq.question,
+        preferredAnchorFormId: anchor.formId,
+      );
+      if (occs.any((o) => o.formId == anchor.formId)) {
+        matchedQuestions.add((q: fq.question, formKey: fq.formKey));
+      }
+    }
+
+    // 原形・単数形・男性単数・基本形なら登録済み単語問題も候補に
+    for (final w in content.wordQuestionsFor(anchor.itemId)) {
+      if (!LevelRules.isEligible(content, progress, w, playerLevel)) continue;
+      if (!SentenceSelector.isEligibleForRetention(
+        w,
+        content: content,
+        progress: progress,
+      )) {
+        continue;
+      }
+      final occs = catalog.resolveQuestionForms(
+        w,
+        preferredAnchorFormId: anchor.formId,
+      );
+      if (occs.any((o) => o.formId == anchor.formId)) {
+        matchedQuestions.add((q: w, formKey: 'word_${anchor.formTag}'));
+      }
+    }
+
+    // それでも一致問題がなければ当該形態から安全な単体問題を生成（放置防止）
+    if (matchedQuestions.isEmpty) {
+      final prompt = anchor.isInfinitive || anchor.formTag == 'base'
+          ? item.quizMeaningJa
+          : '${item.quizMeaningJa}（${anchor.labelJa}）';
+      final fallbackQ = Question(
+        questionId: 'auto_form_${anchor.itemId}_${anchor.formTag}',
+        promptJa: prompt,
+        answerEs: anchor.surface,
+        explanationJa:
+            '${anchor.surface}（${anchor.labelJa}）= ${item.meaningJa}（原形：${item.word}）',
+        targetItemIds: List.unmodifiable([item.itemId]),
+        targetWordForms: Map.unmodifiable({
+          item.itemId: List<String>.unmodifiable([anchor.surface]),
+        }),
+        sentenceLevel: item.difficultyLevel,
+        questionType: QuestionType.word,
+      );
+      matchedQuestions.add((q: fallbackQ, formKey: 'auto_${anchor.formTag}'));
+    }
+
+    final picked = _pickWordOrFormQuestion(
+      matchedQuestions,
+      anchor: anchor.itemId,
+      progress: progress,
+      lastQuestionId: lastQuestionId,
+      random: random,
+      preferArticle: progress.genderReviewPending.contains(anchor.itemId),
+    );
+    final occ = FormTargetOccurrence(
+      formId: anchor.formId,
+      itemId: anchor.itemId,
+      surface: anchor.surface,
+    );
+    return SessionEntry(
+      question: picked.q,
+      reason: reason,
+      anchorItemId: anchor.itemId,
+      anchorFormId: anchor.formId,
+      evaluatedItemIds: List.unmodifiable([anchor.itemId]),
+      evaluatedFormIds: List.unmodifiable([anchor.formId]),
+      forceTyping: forceTyping,
+      answerFormat: effectiveFallbackFormat,
+      formKey: picked.formKey,
+      patternTag: 'word_${anchor.formTag}',
+      formOccurrences: List.unmodifiable([occ]),
+    );
+  }
+
+  static int _difficultyTierForStage(int stage) {
+    if (stage >= 14) return 4; // 段階15
+    if (stage >= 12) return 3; // 段階13〜14
+    if (stage >= 10) return 2; // 段階11〜12
+    return 1; // 段階9〜10
   }
 
   static bool _hasEligibleQuestion(

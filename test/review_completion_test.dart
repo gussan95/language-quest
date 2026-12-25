@@ -161,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Language Quest'), findsOneWidget);
-    expect(find.text('復習を開始する（1語）'), findsOneWidget);
+    expect(find.text('復習を開始する（1単語・1形態）'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -193,7 +193,7 @@ void main() {
 
     expect(find.text('Language Quest'), findsOneWidget);
     expect(service.stateFor('w2').learned, isFalse);
-    expect(find.text('復習を開始する（0語）'), findsOneWidget);
+    expect(find.text('復習を開始する（0単語・0形態）'), findsOneWidget);
   });
 
   testWidgets('5. 定着モード中に新たに期限到達した単語も連続出題され、無くなって初めて完了する（1問誤答してもすぐ繰り返されない）',
@@ -208,7 +208,7 @@ void main() {
     final (service, clock) =
         await pumpHome(tester, content: content, initial: progress);
 
-    expect(find.text('復習を開始する（1語）'), findsOneWidget);
+    expect(find.text('復習を開始する（1単語・1形態）'), findsOneWidget);
     await tester.tap(find.byKey(const Key('startRetentionButton')));
     await tester.pumpAndSettle();
 

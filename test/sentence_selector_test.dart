@@ -328,11 +328,11 @@ void main() {
       }
     });
 
-    test('[2][3] 段階5以上（10分以上）の単語は、復習対象を最も多く含む例文で出す', () {
+    test('[2][3] 段階5以上（10分以上）の単語は、復習対象を最も多く含む例文で出す（段階6〜8は選択式標準、段階5・7は入力時）', () {
       for (var seed = 0; seed < 20; seed++) {
         final entries = build(
           content,
-          {'a': at('a', 4), 'b': at('b', 5), 'c': at('c', 6)},
+          {'a': at('a', 5), 'b': at('b', 5), 'c': at('c', 7)},
           seed: seed,
         );
         expect(entries.single.question.questionId, 's_abc',

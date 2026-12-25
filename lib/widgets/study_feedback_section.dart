@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../data/content_repository.dart';
 import '../data/word_question_generator.dart';
 import '../logic/answer_checker.dart';
+import '../logic/grammar_explainer.dart';
 import '../logic/srs_rules.dart';
 import '../logic/study_session.dart';
 import '../models/noun_gender.dart';
 import '../models/question.dart';
 import 'gender_text.dart';
+import 'grammar_explanation_card.dart';
 import 'speech_widgets.dart';
 
 /// 問題種別に応じた解答案内文を返す（通常学習・クイック復習で共有）。
@@ -58,6 +60,13 @@ List<Widget> buildStudyFeedbackWidgets(
     SentenceVerdict.incorrect => ('間違いがあります', Colors.red.shade700),
   };
 
+  final grammarExplanations = GrammarExplainer.analyze(
+    question: question,
+    result: result,
+    content: content,
+    itemJudgments: session.judgments,
+  );
+
   return [
     SizedBox(height: compact ? 12 : 20),
     Text(
@@ -66,7 +75,7 @@ List<Widget> buildStudyFeedbackWidgets(
       style: (compact ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)
           ?.copyWith(color: verdictColor, fontWeight: FontWeight.bold),
     ),
-    if (result.accentDiffers)
+    if (result.accentDiffers && !result.specialCharOmitted)
       Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Text(
@@ -74,6 +83,8 @@ List<Widget> buildStudyFeedbackWidgets(
           style: theme.textTheme.bodyMedium,
         ),
       ),
+    for (final exp in grammarExplanations)
+      GrammarExplanationCard(explanation: exp, compact: compact),
     SizedBox(height: compact ? 8 : 12),
     Text('正解例', style: theme.textTheme.labelLarge),
     Row(

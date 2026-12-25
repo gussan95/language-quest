@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../data/content_repository.dart';
+import '../logic/form_catalog.dart';
 import '../logic/progress_service.dart';
 import '../logic/review_level.dart';
 import '../logic/srs_rules.dart';
 import '../models/learning_item.dart';
 import '../models/memory_state.dart';
 import '../models/progress.dart';
+import '../models/word_form.dart';
 import '../speech/speech_services.dart';
 import '../widgets/gender_text.dart';
 import '../widgets/speech_widgets.dart';
@@ -36,8 +38,9 @@ enum WordListCategory {
 bool matchesWordListCategory(
   WordListCategory category,
   String itemId,
-  Progress progress,
-) {
+  Progress progress, {
+  FormCatalog? catalog,
+}) {
   if (category == WordListCategory.all) {
     return true;
   }
@@ -48,8 +51,12 @@ bool matchesWordListCategory(
   if (isExcluded) {
     return false;
   }
-  final state = progress.stateFor(itemId);
-  final status = progress.learningStatusOf(itemId);
+  final state = catalog != null
+      ? catalog.summarizeItemState(itemId, progress)
+      : progress.stateFor(itemId);
+  final status = catalog != null
+      ? catalog.summarizeLearningStatus(itemId, progress)
+      : progress.learningStatusOf(itemId);
   switch (category) {
     case WordListCategory.all:
     case WordListCategory.excluded:
@@ -145,6 +152,11 @@ class _WordListScreenState extends State<WordListScreen> {
   /// 「覚えてる」：最大段階（段階15・90日間隔）にして、取り消せるようにメッセージを出す
   Future<void> _markKnown(LearningItem item) async {
     final previous = progressService.stateFor(item.itemId);
+    final catalog = FormCatalog.of(content);
+    final previousForms = <String, MemoryState>{
+      for (final f in catalog.formsFor(item.itemId))
+        f.formId: progressService.formStateFor(f.formId),
+    };
     final genderPending =
         progressService.progress.genderReviewPending.contains(item.itemId);
     if (!await _runSave(() => progressService.markKnown(item.itemId)) ||
@@ -166,11 +178,35 @@ class _WordListScreenState extends State<WordListScreen> {
               () => progressService.restoreItem(
                 previous,
                 genderPending: genderPending,
+                previousFormStates: previousForms,
               ),
             );
           },
         ),
       ));
+  }
+
+  void _showWordDetail(LearningItem item) {
+    final catalog = FormCatalog.of(content);
+    final forms = catalog.formsFor(item.itemId);
+    final progress = progressService.progress;
+    final summaryState = catalog.summarizeItemState(item.itemId, progress);
+    final summaryStatus =
+        catalog.summarizeLearningStatus(item.itemId, progress);
+    final now = progressService.now();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => _WordDetailSheet(
+        item: item,
+        forms: forms,
+        progress: progress,
+        summaryState: summaryState,
+        summaryStatus: summaryStatus,
+        now: now,
+      ),
+    );
   }
 
   /// 「出題しない」に入れる／出題に戻す（取り消せるようにメッセージを出す）
@@ -206,6 +242,7 @@ class _WordListScreenState extends State<WordListScreen> {
     final progress = progressService.progress;
     final now = progressService.now();
     final playerLevel = progressService.playerLevel;
+    final catalog = FormCatalog.of(content);
 
     final byDifficulty = <int, List<LearningItem>>{};
     for (final item in content.items) {
@@ -227,11 +264,11 @@ class _WordListScreenState extends State<WordListScreen> {
         excludedCount++;
         continue;
       }
-      final state = progress.stateFor(item.itemId);
+      final state = catalog.summarizeItemState(item.itemId, progress);
       if (SrsRules.isMaxed(state)) {
         knownCount++;
       }
-      final status = progress.learningStatusOf(item.itemId);
+      final status = catalog.summarizeLearningStatus(item.itemId, progress);
       switch (status) {
         case WordLearningStatus.unlearned:
           unlearnedCount++;
@@ -260,7 +297,12 @@ class _WordListScreenState extends State<WordListScreen> {
     for (final difficulty in difficulties) {
       final matched = [
         for (final item in byDifficulty[difficulty]!)
-          if (matchesWordListCategory(_selectedCategory, item.itemId, progress))
+          if (matchesWordListCategory(
+            _selectedCategory,
+            item.itemId,
+            progress,
+            catalog: catalog,
+          ))
             item,
       ];
       if (matched.isNotEmpty) {
@@ -422,17 +464,22 @@ class _WordListScreenState extends State<WordListScreen> {
                 _WordTile(
                   key: Key('word_${item.itemId}'),
                   item: item,
-                  state: progress.stateFor(item.itemId),
-                  status: progress.learningStatusOf(item.itemId),
+                  state: catalog.summarizeItemState(item.itemId, progress),
+                  status:
+                      catalog.summarizeLearningStatus(item.itemId, progress),
+                  formCount: catalog.formsFor(item.itemId).length,
                   now: now,
                   genderErrors: progress.genderErrorCounts[item.itemId] ?? 0,
                   genderPending:
                       progress.genderReviewPending.contains(item.itemId),
                   locked: difficulty > playerLevel,
                   excluded: progress.isExcluded(item.itemId),
+                  onTap: () => _showWordDetail(item),
                   onKnown: _saving ||
                           progress.isExcluded(item.itemId) ||
-                          SrsRules.isMaxed(progress.stateFor(item.itemId))
+                          SrsRules.isMaxed(
+                            catalog.summarizeItemState(item.itemId, progress),
+                          )
                       ? null
                       : () => _markKnown(item),
                   onToggleExcluded: _saving
@@ -535,10 +582,12 @@ class _WordTile extends StatelessWidget {
     required this.item,
     required this.state,
     required this.status,
+    required this.formCount,
     required this.now,
     required this.genderErrors,
     required this.genderPending,
     required this.locked,
+    this.onTap,
     this.onKnown,
     this.excluded = false,
     this.onToggleExcluded,
@@ -547,10 +596,12 @@ class _WordTile extends StatelessWidget {
   final LearningItem item;
   final MemoryState state;
   final WordLearningStatus status;
+  final int formCount;
   final DateTime now;
   final int genderErrors;
   final bool genderPending;
   final bool locked;
+  final VoidCallback? onTap;
   final VoidCallback? onKnown;
   final bool excluded;
   final VoidCallback? onToggleExcluded;
@@ -596,6 +647,7 @@ class _WordTile extends StatelessWidget {
       child: Card(
         margin: const EdgeInsets.symmetric(vertical: 3),
         child: ListTile(
+          onTap: onTap,
           leading: CircleAvatar(
             backgroundColor: color.withValues(alpha: 0.15),
             child: Text(
@@ -630,6 +682,13 @@ class _WordTile extends StatelessWidget {
                       : '冠詞ミス $genderErrors回',
                   key: Key('genderErrors_${item.itemId}'),
                   style: theme.textTheme.bodySmall,
+                ),
+              if (formCount > 1)
+                Text(
+                  '管理形態：$formCount形態（タップして詳細）',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               Wrap(
                 spacing: 4,
@@ -703,6 +762,183 @@ class _WordTile extends StatelessWidget {
         GenderLabel(noun.gender),
         speak,
       ],
+    );
+  }
+}
+
+/// 単語行タップ時に表示する形態別SRSの詳細ボトムシート。
+class _WordDetailSheet extends StatelessWidget {
+  const _WordDetailSheet({
+    required this.item,
+    required this.forms,
+    required this.progress,
+    required this.summaryState,
+    required this.summaryStatus,
+    required this.now,
+  });
+
+  final LearningItem item;
+  final List<WordFormEntry> forms;
+  final Progress progress;
+  final MemoryState summaryState;
+  final WordLearningStatus summaryStatus;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final overallStage = ReviewLevel.of(summaryState);
+    final overallLabel = switch (summaryStatus) {
+      WordLearningStatus.unlearned => '未学習',
+      WordLearningStatus.inProgress => '学習途中',
+      WordLearningStatus.readyForReview => '初回復習待ち',
+      WordLearningStatus.inSrs => '$overallStage / ${ReviewLevel.max}',
+    };
+
+    return SafeArea(
+      child: ConstrainedBox(
+        key: Key('wordDetailSheet_${item.itemId}'),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.78,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.word,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(item.meaningJa, style: theme.textTheme.titleMedium),
+                    ],
+                  ),
+                ),
+                SpeakButton(
+                  text: item.noun == null
+                      ? item.word
+                      : '${item.noun!.article} ${item.word}',
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '全体定着段階：$overallLabel（必須形態の最低段階）',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: scheme.primary,
+              ),
+            ),
+            if (item.noun?.articleNoteJa != null) ...[
+              const SizedBox(height: 4),
+              Text(item.noun!.articleNoteJa!, style: theme.textTheme.bodySmall),
+            ],
+            const Divider(height: 20),
+            Text(
+              '形態別の定着状況（${forms.length}形態）',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final form in forms) _buildFormRow(context, form),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormRow(BuildContext context, WordFormEntry form) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final fs = progress.formStateFor(form.formId);
+    final stage = ReviewLevel.of(fs);
+    final challengeReady = SrsRules.requiresTyping(fs);
+
+    final String stageText;
+    final String intervalText;
+    final Color color;
+    if (!fs.learned) {
+      stageText = '未学習';
+      intervalText = '-';
+      color = scheme.outline;
+    } else if (fs.isReadyForFirstReview) {
+      stageText = '初回復習待ち';
+      intervalText = '未開始';
+      color = Colors.teal.shade700;
+    } else {
+      stageText = '$stage / ${ReviewLevel.max}';
+      intervalText = ReviewLevel.intervalLabel(stage);
+      color = challengeReady
+          ? Colors.green.shade700
+          : (fs.reviewStage >= SrsRules.sentenceMinStage
+              ? Colors.amber.shade900
+              : Colors.orange.shade800);
+    }
+
+    return Container(
+      key: Key('formRow_${form.formId}'),
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  form.surface,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(form.labelJa, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                stageText,
+                style: TextStyle(color: color, fontWeight: FontWeight.bold),
+              ),
+              Text('周期：$intervalText', style: theme.textTheme.bodySmall),
+              if (challengeReady)
+                Container(
+                  margin: const EdgeInsets.only(top: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'チャレンジ可',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: Colors.green.shade800,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

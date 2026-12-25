@@ -15,13 +15,19 @@ class WordQuestionGenerator {
   static const String idPrefix = 'auto_word_';
   static const String conjIdPrefix = 'auto_conj_';
   static const String inflIdPrefix = 'auto_infl_';
+  static const String tplIdPrefix = 'tpl_';
 
   static String idFor(String itemId) => '$idPrefix$itemId';
 
   static bool isGeneratedId(String questionId) =>
       questionId.startsWith(idPrefix) ||
       questionId.startsWith(conjIdPrefix) ||
-      questionId.startsWith(inflIdPrefix);
+      questionId.startsWith(inflIdPrefix) ||
+      questionId.startsWith(tplIdPrefix);
+
+  /// ルールベース生成文章（[tplIdPrefix]）か
+  static bool isTemplateSentenceId(String questionId) =>
+      questionId.startsWith(tplIdPrefix);
 
   /// 活用形問題（[conjIdPrefix]）か
   static bool isConjugationId(String questionId) =>

@@ -9,6 +9,7 @@ import '../data/study_settings_store.dart';
 import '../logic/choice_question_builder.dart';
 import '../logic/progress_service.dart';
 import '../logic/session_builder.dart';
+import '../logic/srs_rules.dart';
 import '../logic/study_session.dart';
 import '../models/choice_question.dart';
 import '../models/study_settings.dart';
@@ -16,6 +17,8 @@ import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_models.dart';
 import '../speech/speech_services.dart';
 import '../widgets/choice_study_panel.dart';
+import '../widgets/letter_choice_panel.dart';
+import '../widgets/spanish_char_bar.dart';
 import '../widgets/speech_widgets.dart';
 import '../widgets/study_feedback_section.dart';
 import 'settings_screen.dart';
@@ -76,6 +79,12 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
 
   StudyMode get _effectiveMode =>
       _isTypingForced ? StudyMode.typing : _activeMode;
+
+  bool get _useLetterChoice =>
+      !_session.isFinished &&
+      !_isTypingForced &&
+      _effectiveMode == StudyMode.choice &&
+      _session.current.answerFormat == AnswerFormat.letterChoice;
 
   @override
   void initState() {
@@ -316,11 +325,13 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final now = widget.progressService.now();
-    final remainingCount = SessionBuilder.totalRetentionCount(
+    final breakdown = SessionBuilder.retentionBreakdown(
       content: widget.content,
       progress: widget.progressService.progress,
       now: now,
     );
+    final remainingLabel =
+        '復習待ち ${breakdown.allDueWords}単語・${breakdown.allDueForms}形態';
     final screenSize = MediaQuery.sizeOf(context);
     final viewInsets = MediaQuery.viewInsetsOf(context);
     final useExpanded = _expanded || screenSize.height < 520;
@@ -362,7 +373,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildHeader(context, remainingCount),
+                      _buildHeader(context, remainingLabel),
                       const Divider(height: 1),
                       Expanded(
                         child: _session.isFinished
@@ -381,7 +392,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, int remainingCount) {
+  Widget _buildHeader(BuildContext context, String remainingLabel) {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -409,7 +420,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                   key: const Key('quickReviewCountBadge'),
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  label: Text('復習待ち $remainingCount語'),
+                  label: Text(remainingLabel),
                 ),
               ],
             ),
@@ -468,8 +479,41 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
             ),
           ),
         Expanded(
-          child: mode == StudyMode.choice
-              ? ChoiceStudyPanel(
+          child: _useLetterChoice
+              ? SingleChildScrollView(
+                  padding: const EdgeInsets.all(12),
+                  child: LetterChoicePanel(
+                    key: ValueKey('quickLetterPanel_${_session.currentIndex}'),
+                    question: question,
+                    session: _session,
+                    content: widget.content,
+                    compact: true,
+                    preferredSurface: entry.formOccurrences
+                        ?.where((o) => o.formId == entry.anchorFormId)
+                        .map((o) => o.surface)
+                        .firstOrNull,
+                    autoAdvanceOnCorrect:
+                        widget.studySettingsService.autoAdvanceOnCorrect,
+                    onSubmitted: (ev) {
+                      setState(() => _session.checkWithResult(
+                            ev.result,
+                            allowSpecialCharOmission: false,
+                          ));
+                    },
+                    onConfirm: _confirm,
+                    feedbackBuilder: (ctx) => buildStudyFeedbackWidgets(
+                      ctx,
+                      content: widget.content,
+                      session: _session,
+                      answeredByChoice: true,
+                      onStateChanged: () => setState(() {}),
+                      onAfterAction: _focusInputIfTyping,
+                      compact: true,
+                    ),
+                  ),
+                )
+              : mode == StudyMode.choice
+                  ? ChoiceStudyPanel(
                   key: ValueKey('quickChoicePanel_${_session.currentIndex}'),
                   choiceQuestion: _choiceQuestionForCurrent(),
                   session: _session,
@@ -565,6 +609,14 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                               ],
                             ),
                             const RecognitionStatusText(),
+                            if (!checked) ...[
+                              const SizedBox(height: 6),
+                              SpanishCharBar(
+                                controller: _input,
+                                focusNode: _inputFocus,
+                                compact: true,
+                              ),
+                            ],
                             if (checked)
                               ...buildStudyFeedbackWidgets(
                                 context,

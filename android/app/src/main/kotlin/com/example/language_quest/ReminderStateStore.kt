@@ -19,6 +19,7 @@ data class ReminderSnapshot(
     val upcomingNotificationTimesMs: List<Long> = emptyList(),
     val nextScheduledPromptMs: Long? = null,
     val widgetDueCount: Int = 0,
+    val widgetDueFormCount: Int = 0,
     val widgetLearnedCount: Int = 0,
     val widgetNextReviewMs: Long? = null,
     val widgetUpcomingTimesMs: List<Long> = emptyList(),
@@ -165,6 +166,7 @@ object ReminderStateStore {
     private const val KEY_UPCOMING_NOTIF_TIMES = "upcoming_notification_times"
     private const val KEY_NEXT_SCHEDULED = "next_scheduled_prompt_ms"
     private const val KEY_WIDGET_DUE = "widget_due_count"
+    private const val KEY_WIDGET_DUE_FORMS = "widget_due_form_count"
     private const val KEY_WIDGET_LEARNED = "widget_learned_count"
     private const val KEY_WIDGET_NEXT = "widget_next_review_ms"
     private const val KEY_WIDGET_UPCOMING = "widget_upcoming_times"
@@ -198,6 +200,7 @@ object ReminderStateStore {
         editor.putString(KEY_UPCOMING_NOTIF_TIMES, encodeLongList(args["upcomingNotificationTimesMs"]))
         putOptionalLong(editor, KEY_NEXT_SCHEDULED, args["nextScheduledPromptMs"])
         editor.putInt(KEY_WIDGET_DUE, (args["widgetDueCount"] as? Number)?.toInt() ?: 0)
+        editor.putInt(KEY_WIDGET_DUE_FORMS, (args["widgetDueFormCount"] as? Number)?.toInt() ?: 0)
         editor.putInt(KEY_WIDGET_LEARNED, (args["widgetLearnedCount"] as? Number)?.toInt() ?: 0)
         putOptionalLong(editor, KEY_WIDGET_NEXT, args["widgetNextReviewMs"])
         editor.putString(KEY_WIDGET_UPCOMING, encodeLongList(args["widgetUpcomingTimesMs"]))
@@ -221,6 +224,7 @@ object ReminderStateStore {
             upcomingNotificationTimesMs = decodeLongList(p.getString(KEY_UPCOMING_NOTIF_TIMES, "[]")),
             nextScheduledPromptMs = getOptionalLong(p, KEY_NEXT_SCHEDULED),
             widgetDueCount = p.getInt(KEY_WIDGET_DUE, 0),
+            widgetDueFormCount = p.getInt(KEY_WIDGET_DUE_FORMS, 0),
             widgetLearnedCount = p.getInt(KEY_WIDGET_LEARNED, 0),
             widgetNextReviewMs = getOptionalLong(p, KEY_WIDGET_NEXT),
             widgetUpcomingTimesMs = decodeLongList(p.getString(KEY_WIDGET_UPCOMING, "[]")),

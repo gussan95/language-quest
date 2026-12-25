@@ -246,7 +246,7 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('quickReviewCountBadge')), findsOneWidget);
-      expect(find.text('復習待ち 1語'), findsOneWidget);
+      expect(find.text('復習待ち 1単語・1形態'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('quickReviewCloseButton')));
       await tester.pumpAndSettle();
@@ -314,7 +314,7 @@ void main() {
       ),
     );
 
-    expect(find.text('復習待ち 2語'), findsOneWidget);
+    expect(find.text('復習待ち 2単語・2形態'), findsOneWidget);
 
     // 1問目（選択式）を正解して確定
     final firstPrompt = tester
@@ -329,7 +329,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 残りが動的に1語へ更新されている
-    expect(find.text('復習待ち 1語'), findsOneWidget);
+    expect(find.text('復習待ち 1単語・1形態'), findsOneWidget);
 
     // 「後で復習する」で途中終了すると、1問目は保存済み・2問目は未回答非ペナルティ、案内時刻が記録される
     await tester.tap(find.byKey(const Key('quickReviewLaterButton')));
@@ -392,14 +392,14 @@ void main() {
     tester,
   ) async {
     final clock = FakeClock(DateTime.utc(2026, 6, 1, 12));
-    // quiero(段階5・期限到達) と agua(段階5・期限前) の両方が段階5以上のため q_sent_ready が出題可能
+    // quiero(段階6・期限到達) と agua(段階6・期限前) の両方が文章選択式（段階6/8標準）のため q_sent_ready が出題可能
     final env = await pumpWithLaunch(
       tester,
       initial: Progress(states: {
-        'quiero': learnedState('quiero', stage: 4, nextReviewAt: clock.now),
+        'quiero': learnedState('quiero', stage: 5, nextReviewAt: clock.now),
         'agua': learnedState(
           'agua',
-          stage: 4,
+          stage: 5,
           nextReviewAt: clock.now.add(const Duration(minutes: 5)),
         ),
       }),
@@ -439,6 +439,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('quickReviewCompletedTitle')), findsOneWidget);
-    expect(env.progressService.stateFor('quiero').reviewStage, 5);
+    expect(env.progressService.stateFor('quiero').reviewStage, 6);
   });
 }

@@ -1,18 +1,24 @@
 import 'dart:math' as math;
 
+import '../data/content_repository.dart';
+import '../logic/form_catalog.dart';
 import '../logic/srs_rules.dart';
 import 'learn_session_progress.dart';
 import 'memory_state.dart';
 import 'sentence_record.dart';
 
-/// 保存対象の学習状況全体（各学習対象の記憶状態・即復習キュー・
+/// 保存対象の学習状況全体（各学習対象の記憶状態・形態別SRS・即復習キュー・
 /// 文章ごとの学習履歴・解放済みのプレイヤーレベル・冠詞の誤り・学習モード進捗）。
 /// 1つの値としてまとめて保存することで、一部だけ保存された状態にならないようにする。
 /// （以前のバージョンの累計EXPや習熟度％は読み込み時に安全に無視・移行する）
 class Progress {
   const Progress({
     required this.states,
+    this.formStates = const {},
     this.questionLastSeen = const {},
+    this.questionSeenCounts = const {},
+    this.recentQuestionIds = const [],
+    this.recentPatterns = const [],
     this.sentenceRecords = const {},
     this.unlockedLevel = 1,
     this.genderErrorCounts = const {},
@@ -22,7 +28,9 @@ class Progress {
     this.lastFormByItem = const {},
   });
 
-  static const int currentVersion = 5;
+  static const int currentVersion = 6;
+  static const int maxRecentQuestionIds = 20;
+  static const int maxRecentPatterns = 12;
 
   /// 将来やむを得ず単語IDを変更する場合の「旧ID → 新ID」対応表。
   /// 変更がない通常時は空のままとする。
@@ -42,8 +50,20 @@ class Progress {
       for (final entry in rawStates.entries)
         entry.key: _readState(entry.value as Map<String, dynamic>, version),
     };
+    final rawFormStates =
+        (json['formStates'] as Map<String, dynamic>?) ?? const {};
+    final formStates = <String, MemoryState>{
+      for (final entry in rawFormStates.entries)
+        entry.key: _readState(entry.value as Map<String, dynamic>, version),
+    };
     final rawSeen =
         (json['questionLastSeen'] as Map<String, dynamic>?) ?? const {};
+    final rawSeenCounts =
+        (json['questionSeenCounts'] as Map<String, dynamic>?) ?? const {};
+    final rawRecentIds =
+        (json['recentQuestionIds'] as List<dynamic>?) ?? const [];
+    final rawRecentPatterns =
+        (json['recentPatterns'] as List<dynamic>?) ?? const [];
     final rawSentences =
         (json['sentenceRecords'] as Map<String, dynamic>?) ?? const {};
     final rawLearn = json['activeLearnSession'];
@@ -51,10 +71,21 @@ class Progress {
         (json['lastFormByItem'] as Map<String, dynamic>?) ?? const {};
     return Progress(
       states: Map.unmodifiable(states),
+      formStates: Map.unmodifiable(formStates),
       questionLastSeen: Map.unmodifiable({
         for (final entry in rawSeen.entries)
           entry.key: DateTime.parse(entry.value as String),
       }),
+      questionSeenCounts: Map.unmodifiable({
+        for (final entry in rawSeenCounts.entries)
+          if (entry.value is int) entry.key: entry.value as int,
+      }),
+      recentQuestionIds: List.unmodifiable(
+        rawRecentIds.whereType<String>(),
+      ),
+      recentPatterns: List.unmodifiable(
+        rawRecentPatterns.whereType<String>(),
+      ),
       // v2以前は文章ごとの履歴がないため、すべて未習得から始める
       // （出題日時だけでは正解したか分からないので推測しない）。
       sentenceRecords: Map.unmodifiable({
@@ -92,8 +123,20 @@ class Progress {
 
   final Map<String, MemoryState> states;
 
+  /// 形態ID（`<itemId>::<formTag>`）ごとの独立したSRS記憶状態
+  final Map<String, MemoryState> formStates;
+
   /// 問題ごとの最終出題日時（同じ学習対象の例文を順に使うため）
   final Map<String, DateTime> questionLastSeen;
+
+  /// 問題ごとの累計出題回数（出題多様化で未出題・低頻度問題を優先するため）
+  final Map<String, int> questionSeenCounts;
+
+  /// 直近に出題した問題IDの履歴（新しい順ではなく末尾が最新、最大 [maxRecentQuestionIds] 件）
+  final List<String> recentQuestionIds;
+
+  /// 直近に使用した文法パターンタグの履歴（末尾が最新、最大 [maxRecentPatterns] 件）
+  final List<String> recentPatterns;
 
   /// 文章（問題ID）ごとの学習履歴
   final Map<String, SentenceRecord> sentenceRecords;
@@ -122,6 +165,40 @@ class Progress {
 
   MemoryState stateFor(String itemId) {
     return states[itemId] ?? MemoryState.initial(itemId);
+  }
+
+  MemoryState formStateFor(String formId) {
+    return formStates[formId] ?? MemoryState.initial(formId);
+  }
+
+  /// v5以前の親単語単位 `states` から、欠落している形態別 `formStates` を冪等に移行する。
+  ///
+  /// - 既存の `formStates[formId]` は絶対に上書きしない。
+  /// - 過去の履歴から形態別成績を推測せず、原形の定着段階・復習期限を初期値として引き継ぐ。
+  /// - 復習期限の延期や `unlockedLevel` の低下は一切行わない。
+  Progress migrateToFormStates(ContentRepository content) {
+    if (states.isEmpty) {
+      return this;
+    }
+    final catalog = FormCatalog.of(content);
+    Map<String, MemoryState>? nextForms;
+    for (final entry in states.entries) {
+      final parent = entry.value;
+      if (!parent.learned && !parent.isSrsStarted && !parent.inImmediateQueue) {
+        continue;
+      }
+      final forms = catalog.formsFor(entry.key);
+      if (forms.isEmpty) continue;
+      for (final form in forms) {
+        if (formStates.containsKey(form.formId)) continue;
+        nextForms ??= Map<String, MemoryState>.of(formStates);
+        nextForms[form.formId] = parent.withItemId(form.formId);
+      }
+    }
+    if (nextForms == null) {
+      return this;
+    }
+    return copyWith(formStates: Map.unmodifiable(nextForms));
   }
 
   /// 単語の現在の学習状態（未学習 / 学習途中 / 学習完了・SRS未開始 / SRS開始済み）
@@ -267,7 +344,11 @@ class Progress {
 
   Progress copyWith({
     Map<String, MemoryState>? states,
+    Map<String, MemoryState>? formStates,
     Map<String, DateTime>? questionLastSeen,
+    Map<String, int>? questionSeenCounts,
+    List<String>? recentQuestionIds,
+    List<String>? recentPatterns,
     Map<String, SentenceRecord>? sentenceRecords,
     int? unlockedLevel,
     Map<String, int>? genderErrorCounts,
@@ -278,7 +359,11 @@ class Progress {
   }) {
     return Progress(
       states: states ?? this.states,
+      formStates: formStates ?? this.formStates,
       questionLastSeen: questionLastSeen ?? this.questionLastSeen,
+      questionSeenCounts: questionSeenCounts ?? this.questionSeenCounts,
+      recentQuestionIds: recentQuestionIds ?? this.recentQuestionIds,
+      recentPatterns: recentPatterns ?? this.recentPatterns,
       sentenceRecords: sentenceRecords ?? this.sentenceRecords,
       unlockedLevel: unlockedLevel ?? this.unlockedLevel,
       genderErrorCounts: genderErrorCounts ?? this.genderErrorCounts,
@@ -298,10 +383,19 @@ class Progress {
       'states': {
         for (final entry in states.entries) entry.key: entry.value.toJson(),
       },
+      if (formStates.isNotEmpty)
+        'formStates': {
+          for (final entry in formStates.entries)
+            entry.key: entry.value.toJson(),
+        },
       'questionLastSeen': {
         for (final entry in questionLastSeen.entries)
           entry.key: entry.value.toUtc().toIso8601String(),
       },
+      if (questionSeenCounts.isNotEmpty)
+        'questionSeenCounts': questionSeenCounts,
+      if (recentQuestionIds.isNotEmpty) 'recentQuestionIds': recentQuestionIds,
+      if (recentPatterns.isNotEmpty) 'recentPatterns': recentPatterns,
       'sentenceRecords': {
         for (final entry in sentenceRecords.entries)
           entry.key: entry.value.toJson(),

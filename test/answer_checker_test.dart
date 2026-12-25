@@ -123,7 +123,7 @@ void main() {
     expect(r.itemResults.values, everyElement(isFalse));
   });
 
-  group('ñ と n は区別する', () {
+  group('ñ と n の扱い（仕様8・9：キーボード入力は省略許容・文字選択式は厳密判定）', () {
     const tengoAnos = Question(
       questionId: 'q_anos',
       promptJa: '私は30歳です。',
@@ -144,16 +144,24 @@ void main() {
       expect(r.itemResults['intro_tener_anos'], isTrue);
     });
 
-    test('「anos」は años と同じ正解にならない（文も単語も不正解）', () {
+    test('キーボード入力の「anos」は省略許容で正解（正式スペル案内あり）、厳密判定では不正解', () {
       final r = check(tengoAnos, 'Tengo treinta anos.');
-      expect(r.exactMatch, isFalse);
-      expect(r.verdict, SentenceVerdict.incorrect);
-      expect(r.itemResults['intro_tener_anos'], isFalse);
-      expect(r.itemResults['verb_tener'], isTrue);
+      expect(r.exactMatch, isTrue);
+      expect(r.specialCharOmitted, isTrue);
+      expect(r.omittedSpecialChars, contains('ñ'));
+
+      final strict = AnswerChecker.check(
+        tengoAnos,
+        'Tengo treinta anos.',
+        allowSpecialCharOmission: false,
+      );
+      expect(strict.exactMatch, isFalse);
+      expect(strict.verdict, SentenceVerdict.incorrect);
+      expect(strict.itemResults['intro_tener_anos'], isFalse);
+      expect(strict.itemResults['verb_tener'], isTrue);
     });
 
-    test('アクセント記号は従来どおり許容し、ñ だけを区別する', () {
-      // á の抜けは許容（注意表示）、ñ はそのまま
+    test('mañana / español：キーボード入力は省略許容、厳密判定では ñ と n を区別', () {
       const q = Question(
         questionId: 'q_manana',
         promptJa: '明日。',
@@ -165,8 +173,14 @@ void main() {
         },
       );
       expect(check(q, 'mañana').verdict, SentenceVerdict.correct);
-      expect(check(q, 'manana').verdict, SentenceVerdict.incorrect);
-      expect(check(q, 'manana').itemResults['adv_manana'], isFalse);
+      final looseManana = check(q, 'manana');
+      expect(looseManana.verdict, SentenceVerdict.correct);
+      expect(looseManana.specialCharOmitted, isTrue);
+      expect(
+        AnswerChecker.check(q, 'manana', allowSpecialCharOmission: false)
+            .itemResults['adv_manana'],
+        isFalse,
+      );
       const esp = Question(
         questionId: 'q_esp',
         promptJa: 'スペイン語。',
@@ -177,11 +191,18 @@ void main() {
           'lang_espanol': ['español'],
         },
       );
-      expect(check(esp, 'espanol').verdict, SentenceVerdict.incorrect);
+      final looseEsp = check(esp, 'espanol');
+      expect(looseEsp.verdict, SentenceVerdict.correct);
+      expect(looseEsp.specialCharOmitted, isTrue);
+      expect(
+        AnswerChecker.check(esp, 'espanol', allowSpecialCharOmission: false)
+            .verdict,
+        SentenceVerdict.incorrect,
+      );
       expect(check(esp, 'ESPAÑOL').verdict, SentenceVerdict.correct);
     });
 
-    test('ñ を区別しても、アクセント記号の抜けは正解＋注意のまま', () {
+    test('アクセント記号の抜けは正解＋注意（正式スペル表示）のまま', () {
       final r = check(tengoAnos, 'Tengo treinta años');
       expect(r.verdict, SentenceVerdict.correct);
       const q = Question(
@@ -197,6 +218,7 @@ void main() {
       final loose = check(q, 'la estacion');
       expect(loose.verdict, SentenceVerdict.correct);
       expect(loose.accentDiffers, isTrue);
+      expect(loose.specialCharOmitted, isTrue);
     });
   });
 
@@ -223,7 +245,7 @@ void main() {
       expect(r.itemResults.values, everyElement(isTrue));
     });
 
-    test('NFD であっても n と ñ（n+U+0303）は区別される', () {
+    test('NFD であっても厳密判定では n と ñ（n+U+0303）が区別される', () {
       const q = Question(
         questionId: 'q_manana_nfd',
         promptJa: '明日。',
@@ -234,8 +256,16 @@ void main() {
           'adv_manana': ['mañana'],
         },
       );
-      expect(check(q, 'man\u0303ana').verdict, SentenceVerdict.correct);
-      expect(check(q, 'manana').verdict, SentenceVerdict.incorrect);
+      expect(
+        AnswerChecker.check(q, 'man\u0303ana', allowSpecialCharOmission: false)
+            .verdict,
+        SentenceVerdict.correct,
+      );
+      expect(
+        AnswerChecker.check(q, 'manana', allowSpecialCharOmission: false)
+            .verdict,
+        SentenceVerdict.incorrect,
+      );
     });
   });
 }

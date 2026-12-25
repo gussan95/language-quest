@@ -13,6 +13,27 @@ enum RetentionTier {
   final String label;
 }
 
+/// 定着段階に応じた標準の出題形式。
+enum AnswerFormat {
+  /// 単語4択（短期：段階1〜4）
+  wordChoice('単語選択'),
+
+  /// 1文字ずつの4択スペル入力（中期：段階5・7）
+  letterChoice('文字選択'),
+
+  /// 文章の単語位置選択式（中期：段階6・8）
+  sentenceChoice('文章選択'),
+
+  /// キーボード入力式（長期：段階9〜15は強制）
+  typing('入力式');
+
+  const AnswerFormat(this.label);
+
+  final String label;
+
+  bool get isChoice => this != AnswerFormat.typing;
+}
+
 /// 15段階SRS・誤答時15秒再出題・定着段階ごとの出題形式制約のルール。
 ///
 /// 復習間隔（全15段階）：
@@ -85,6 +106,25 @@ class SrsRules {
   /// 入力式を強制する長期定着段階（段階9以上）に達しているか。
   static bool requiresTyping(MemoryState state) =>
       state.isSrsStarted && state.reviewStage >= typingRequiredMinStage;
+
+  /// 定着段階の添字（0〜14）に応じた標準出題形式を返す。
+  ///
+  /// - 段階1〜4（0〜3）：単語選択
+  /// - 段階5, 7（4, 6）：文字選択
+  /// - 段階6, 8（5, 7）：文章選択
+  /// - 段階9〜15（8〜14）：文章入力（入力式強制）
+  static AnswerFormat standardFormatForStage(int stage) {
+    if (stage < sentenceMinStage) {
+      return AnswerFormat.wordChoice;
+    }
+    if (stage >= typingRequiredMinStage) {
+      return AnswerFormat.typing;
+    }
+    // 中期（段階5〜8 = 添字 4〜7）：奇数（5, 7 = 4, 6）は文字選択、偶数（6, 8 = 5, 7）は文章選択
+    return (stage == 4 || stage == 6)
+        ? AnswerFormat.letterChoice
+        : AnswerFormat.sentenceChoice;
+  }
 
   /// 誤答したときの段階：1つだけ下げる（最低は定着段階1 ＝ 添字 0）。
   static int stageAfterMistake(int stage) =>

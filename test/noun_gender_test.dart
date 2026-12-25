@@ -315,13 +315,13 @@ void main() {
       final now = DateTime.utc(2026, 1, 1, 12);
       final clock = FakeClock(now);
       final store = InMemoryProgressStore(Progress(states: {
-        // x は先に復習期限が来ている。me / gustar と leche は文章解放済み（stage 4）。
+        // x は先に復習期限が来ている。me / gustar と leche は文章選択解放済み（段階6 = stage 5）。
         'x': learnedState('x',
             stage: 2, nextReviewAt: now.subtract(const Duration(hours: 1))),
         'me': learnedState('me',
-            stage: 4, nextReviewAt: now.add(const Duration(days: 1))),
-        'gustar': learnedState('gustar', stage: 4, nextReviewAt: now),
-        'leche': learnedState('leche', stage: 4, nextReviewAt: now),
+            stage: 5, nextReviewAt: now.add(const Duration(days: 1))),
+        'gustar': learnedState('gustar', stage: 5, nextReviewAt: now),
+        'leche': learnedState('leche', stage: 5, nextReviewAt: now),
       }));
       final service = await ProgressService.load(store, clock: clock.call);
       final entries = SessionBuilder.build(

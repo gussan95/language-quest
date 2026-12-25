@@ -127,6 +127,7 @@ class ReminderCoordinator {
       ],
       nextScheduledPromptMs: nextScheduledPromptAt?.millisecondsSinceEpoch,
       widgetDueCount: widgetSnapshot.dueCount,
+      widgetDueFormCount: widgetSnapshot.dueFormCount,
       widgetLearnedCount: widgetSnapshot.learnedCount,
       widgetNextReviewMs: widgetSnapshot.nextReviewAt?.millisecondsSinceEpoch,
       widgetUpcomingTimesMs: [

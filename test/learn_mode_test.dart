@@ -239,7 +239,7 @@ void main() {
       ));
 
       // 復習期限到来が 1 語あっても「新しい5単語を学習する」が有効になっている
-      expect(find.text('復習を開始する（1語）'), findsOneWidget);
+      expect(find.textContaining('復習を開始する（1単語・'), findsOneWidget);
       final learnBtn = tester
           .widget<FilledButton>(find.byKey(const Key('startLearnButton')));
       expect(learnBtn.onPressed, isNotNull);

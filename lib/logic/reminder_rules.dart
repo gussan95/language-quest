@@ -2,6 +2,7 @@ import '../data/content_repository.dart';
 import '../models/memory_state.dart';
 import '../models/progress.dart';
 import '../models/reminder_settings.dart';
+import 'form_catalog.dart';
 import 'session_builder.dart';
 import 'srs_rules.dart';
 
@@ -16,12 +17,17 @@ enum WidgetDisplayState {
 class WidgetReviewSnapshot {
   const WidgetReviewSnapshot({
     required this.dueCount,
+    this.dueFormCount = 0,
     required this.learnedCount,
     required this.nextReviewAt,
     required this.upcomingReviewTimes,
   });
 
+  /// 復習待ち単語数（親単語単位・重複なし）
   final int dueCount;
+
+  /// 復習待ち形態数（形態別SRS有効時）
+  final int dueFormCount;
   final int learnedCount;
   final DateTime? nextReviewAt;
 
@@ -101,12 +107,15 @@ class ReminderRules {
   }
 
   /// [now] 時点で通知・自動ポップアップ対象かつ復習期限に到達している単語 ID 集合。
+  /// 形態別SRSが有効な場合は、段階6〜15の期限到達形態を持つ親単語を集約する。
   static Set<String> notificationEligibleDueIds({
     required ContentRepository content,
     required Progress progress,
     required DateTime now,
   }) {
     final ids = <String>{};
+    final catalog = FormCatalog.of(content);
+    final useForms = progress.formStates.isNotEmpty;
     for (final item in content.items) {
       if (!SessionBuilder.isItemReviewable(
         content: content,
@@ -115,21 +124,33 @@ class ReminderRules {
       )) {
         continue;
       }
-      final state = progress.stateFor(item.itemId);
-      if (isNotificationEligibleState(state) && state.isDue(now)) {
-        ids.add(item.itemId);
+      if (useForms) {
+        final hasEligibleDue = catalog.formsFor(item.itemId).any((form) {
+          final fs = progress.formStateFor(form.formId);
+          return isNotificationEligibleState(fs) && fs.isDue(now);
+        });
+        if (hasEligibleDue) {
+          ids.add(item.itemId);
+        }
+      } else {
+        final state = progress.stateFor(item.itemId);
+        if (isNotificationEligibleState(state) && state.isDue(now)) {
+          ids.add(item.itemId);
+        }
       }
     }
     return ids;
   }
 
-  /// [now] より後に復習期限が到来する通知対象単語の予定時刻一覧（昇順）。
+  /// [now] より後に復習期限が到来する通知対象単語・形態の予定時刻一覧（昇順）。
   static List<DateTime> upcomingNotificationDueTimes({
     required ContentRepository content,
     required Progress progress,
     required DateTime now,
   }) {
     final times = <DateTime>[];
+    final catalog = FormCatalog.of(content);
+    final useForms = progress.formStates.isNotEmpty;
     for (final item in content.items) {
       if (!SessionBuilder.isItemReviewable(
         content: content,
@@ -138,12 +159,24 @@ class ReminderRules {
       )) {
         continue;
       }
-      final state = progress.stateFor(item.itemId);
-      final next = state.nextReviewAt;
-      if (isNotificationEligibleState(state) &&
-          next != null &&
-          next.isAfter(now)) {
-        times.add(next);
+      if (useForms) {
+        for (final form in catalog.formsFor(item.itemId)) {
+          final fs = progress.formStateFor(form.formId);
+          final next = fs.nextReviewAt;
+          if (isNotificationEligibleState(fs) &&
+              next != null &&
+              next.isAfter(now)) {
+            times.add(next);
+          }
+        }
+      } else {
+        final state = progress.stateFor(item.itemId);
+        final next = state.nextReviewAt;
+        if (isNotificationEligibleState(state) &&
+            next != null &&
+            next.isAfter(now)) {
+          times.add(next);
+        }
       }
     }
     times.sort();
@@ -180,7 +213,7 @@ class ReminderRules {
     required Progress progress,
     required DateTime now,
   }) {
-    final dueCount = SessionBuilder.totalRetentionCount(
+    final breakdown = SessionBuilder.retentionBreakdown(
       content: content,
       progress: progress,
       now: now,
@@ -193,6 +226,8 @@ class ReminderRules {
       content: content,
       progress: progress,
     );
+    final catalog = FormCatalog.of(content);
+    final useForms = progress.formStates.isNotEmpty;
     final upcoming = <DateTime>[];
     for (final item in content.items) {
       if (!SessionBuilder.isItemReviewable(
@@ -202,18 +237,32 @@ class ReminderRules {
       )) {
         continue;
       }
-      final state = progress.stateFor(item.itemId);
-      final next = state.nextReviewAt;
-      if (state.isSrsStarted &&
-          !state.inImmediateQueue &&
-          next != null &&
-          next.isAfter(now)) {
-        upcoming.add(next);
+      if (useForms) {
+        for (final form in catalog.formsFor(item.itemId)) {
+          final fs = progress.formStateFor(form.formId);
+          final next = fs.nextReviewAt;
+          if (fs.isSrsStarted &&
+              !fs.inImmediateQueue &&
+              next != null &&
+              next.isAfter(now)) {
+            upcoming.add(next);
+          }
+        }
+      } else {
+        final state = progress.stateFor(item.itemId);
+        final next = state.nextReviewAt;
+        if (state.isSrsStarted &&
+            !state.inImmediateQueue &&
+            next != null &&
+            next.isAfter(now)) {
+          upcoming.add(next);
+        }
       }
     }
     upcoming.sort();
     return WidgetReviewSnapshot(
-      dueCount: dueCount,
+      dueCount: breakdown.allDueWords,
+      dueFormCount: breakdown.allDueForms,
       learnedCount: learnedCount,
       nextReviewAt: nextReviewAt,
       upcomingReviewTimes: List.unmodifiable(upcoming),
