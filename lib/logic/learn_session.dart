@@ -667,7 +667,6 @@ class LearnSessionController {
   final Map<String, LearnWordTempState> _wordStates;
   String? _activeItemId;
   String? _activeStepId;
-  String? _lastShownItemId;
 
   bool _busy = false;
   bool _stepPassed = false;
@@ -882,8 +881,7 @@ class LearnSessionController {
       activeItemId: initialItemId,
       activeStepId: initialStepId,
     )
-      .._finished = finished
-      .._lastShownItemId = initialItemId;
+      .._finished = finished;
   }
 
   static LearnSessionProgress _buildProgressSnapshot({
@@ -1118,7 +1116,7 @@ class LearnSessionController {
       _wordStates.values.toList(),
       now: now,
       random: random,
-      lastItemId: _lastShownItemId,
+      lastItemId: itemId,
     );
     if (picked == null || nextItemIds.isEmpty) {
       _activeItemId = null;
@@ -1133,7 +1131,6 @@ class LearnSessionController {
       );
       _activeItemId = picked.itemId;
       _activeStepId = nextStep?.stepId;
-      _lastShownItemId = picked.itemId;
       _pendingCompleteItemId = null;
       _wordStates[picked.itemId] = LearnScheduler.markShown(picked, now);
     }
@@ -1318,7 +1315,7 @@ class LearnSessionController {
         _wordStates.values.toList(),
         now: now,
         random: random,
-        lastItemId: _lastShownItemId,
+        lastItemId: itemId,
       );
 
       final String? nextItemId;
@@ -1373,7 +1370,6 @@ class LearnSessionController {
       } else {
         _activeItemId = nextItemId;
         _activeStepId = nextStepId;
-        _lastShownItemId = nextItemId;
         _sessionProgress = nextProgress;
       }
       _resetStepState();

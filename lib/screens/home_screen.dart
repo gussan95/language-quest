@@ -406,14 +406,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     RetentionScope scope = RetentionScope.shortAndMid,
   }) async {
     final session = StudySession.dynamic(
-      nextEntryProvider: (now, lastQuestionId) =>
+      nextEntryWithContextProvider: (now, lastEntry) =>
           SessionBuilder.pickNextRetentionEntry(
         content: widget.content,
         progress: widget.progressService.progress,
         now: now,
         random: widget.random,
         userPrefersTyping: _settingsService.mode == StudyMode.typing,
-        lastQuestionId: lastQuestionId,
+        lastQuestionId: lastEntry?.question.questionId,
+        lastAnchorItemId: lastEntry?.anchorItemId,
+        lastPrimaryItemIds: lastEntry?.effectivePrimaryItemIds.toSet(),
         scope: scope,
       ),
       progressService: widget.progressService,

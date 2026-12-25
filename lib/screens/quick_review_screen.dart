@@ -105,7 +105,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
 
   StudySession _createDynamicSession() {
     return StudySession.dynamic(
-      nextEntryProvider: (now, lastQuestionId) =>
+      nextEntryWithContextProvider: (now, lastEntry) =>
           SessionBuilder.pickNextRetentionEntry(
         content: widget.content,
         progress: widget.progressService.progress,
@@ -113,7 +113,9 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
         random: _random,
         userPrefersTyping:
             widget.studySettingsService.mode == StudyMode.typing,
-        lastQuestionId: lastQuestionId,
+        lastQuestionId: lastEntry?.question.questionId,
+        lastAnchorItemId: lastEntry?.anchorItemId,
+        lastPrimaryItemIds: lastEntry?.effectivePrimaryItemIds.toSet(),
       ),
       progressService: widget.progressService,
       nouns: widget.content.nouns,

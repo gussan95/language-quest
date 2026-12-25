@@ -492,14 +492,24 @@ class SentenceSelector {
         .length;
   }
 
+  /// 連続出題防止の判定において、文章内に付随的に含まれやすい機能語の品詞か。
+  /// 冠詞・決定詞・前置詞・接続詞はそれ自体が主要復習対象（anchor）でない限り除外する。
+  static bool isIncidentalPosType(String? posType) =>
+      posType == 'determiner' ||
+      posType == 'preposition' ||
+      posType == 'conjunction';
+
   /// 復習期限が来ている単語を最も多く含む例文を選ぶ。
   /// [prefer] を指定すると、最多件数の候補の中から条件に合う例文を優先する。
+  /// [lastPrimaryItemIds] を指定すると、同点候補から主要学習対象の重複が少ない文を優先する。
   /// [candidates] は空でないこと。
   static Question pickSentence(
     List<Question> candidates, {
     required Set<String> reviewable,
     required Set<String> covered,
     required String? lastQuestionId,
+    Set<String> lastPrimaryItemIds = const {},
+    ContentRepository? content,
     required Random random,
     bool Function(Question q)? prefer,
   }) {
@@ -519,6 +529,39 @@ class SentenceSelector {
         best.add(q);
       }
     }
+    if (lastPrimaryItemIds.isNotEmpty && best.length > 1) {
+      int overlapOf(Question q) {
+        var count = 0;
+        for (final id in q.targetItemIds.toSet()) {
+          if (!reviewable.contains(id) || covered.contains(id)) continue;
+          if (content != null &&
+              isIncidentalPosType(content.itemById(id)?.type)) {
+            continue;
+          }
+          if (lastPrimaryItemIds.contains(id)) {
+            count++;
+          }
+        }
+        return count;
+      }
+
+      var minOverlap = 1 << 30;
+      final leastOverlap = <Question>[];
+      for (final q in best) {
+        final ov = overlapOf(q);
+        if (ov < minOverlap) {
+          minOverlap = ov;
+          leastOverlap
+            ..clear()
+            ..add(q);
+        } else if (ov == minOverlap) {
+          leastOverlap.add(q);
+        }
+      }
+      if (leastOverlap.isNotEmpty) {
+        best = leastOverlap;
+      }
+    }
     if (prefer != null) {
       final preferred = best.where(prefer).toList();
       if (preferred.isNotEmpty) {
@@ -532,6 +575,8 @@ class SentenceSelector {
   ///
   /// - 直近の問題IDおよび実質同一の文章テキスト（大文字小文字・句読点・先頭主語差を除く）を
   ///   他に候補がある場合は回避する。
+  /// - [lastPrimaryItemIds] が指定されている場合は、主要学習対象（冠詞・前置詞・接続詞の
+  ///   付随語を除く）の重複数が最小の候補を優先する。
   /// - 未出題・出題回数が少ない・最終出題から時間が経過した・最近使っていない文法パターンを優先。
   /// - 復習対象形態を多く含むボーナスは上限（[maxDueBonus]）を設け、特定文章の独占を防ぐ。
   static ({Question q, String? patternTag, List<FormTargetOccurrence>? formOccurrences})
@@ -545,6 +590,8 @@ class SentenceSelector {
     required FormCatalog catalog,
     required Progress progress,
     required String? lastQuestionId,
+    Set<String> lastPrimaryItemIds = const {},
+    ContentRepository? content,
     required Random random,
     int maxDueBonus = 2,
     bool Function(Question q)? prefer,
@@ -586,6 +633,55 @@ class SentenceSelector {
           .toList();
       if (distinctText.isNotEmpty) {
         pool = distinctText;
+      }
+    }
+
+    // 3. 直前の主要学習対象との重複数が最小の候補を優先（付随語は除外）
+    if (lastPrimaryItemIds.isNotEmpty && pool.length > 1) {
+      int overlapOf(
+        ({
+          Question q,
+          String? patternTag,
+          List<FormTargetOccurrence>? formOccurrences,
+        }) c,
+      ) {
+        final occs = c.formOccurrences ?? catalog.resolveQuestionForms(c.q);
+        final dueNonIncidental = <String>{};
+        final allNonIncidental = <String>{};
+        for (final o in occs) {
+          if (content != null &&
+              isIncidentalPosType(content.itemById(o.itemId)?.type)) {
+            continue;
+          }
+          allNonIncidental.add(o.itemId);
+          if (reviewableFormIds.contains(o.formId)) {
+            dueNonIncidental.add(o.itemId);
+          }
+        }
+        final primarySet =
+            dueNonIncidental.isNotEmpty ? dueNonIncidental : allNonIncidental;
+        return primarySet.where(lastPrimaryItemIds.contains).length;
+      }
+
+      var minOverlap = 1 << 30;
+      final leastOverlap = <({
+        Question q,
+        String? patternTag,
+        List<FormTargetOccurrence>? formOccurrences,
+      })>[];
+      for (final c in pool) {
+        final ov = overlapOf(c);
+        if (ov < minOverlap) {
+          minOverlap = ov;
+          leastOverlap
+            ..clear()
+            ..add(c);
+        } else if (ov == minOverlap) {
+          leastOverlap.add(c);
+        }
+      }
+      if (leastOverlap.isNotEmpty) {
+        pool = leastOverlap;
       }
     }
 

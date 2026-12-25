@@ -76,6 +76,7 @@ class SessionEntry {
     required this.reason,
     required this.anchorItemId,
     required this.evaluatedItemIds,
+    this.primaryItemIds = const [],
     this.anchorFormId,
     this.evaluatedFormIds = const [],
     this.forceTyping = false,
@@ -96,6 +97,13 @@ class SessionEntry {
 
   /// この問題で記憶状態を更新する学習対象（親単語ID）。
   final List<String> evaluatedItemIds;
+
+  /// 連続出題防止の判定に使う主要学習対象の親単語ID（冠詞・前置詞・接続詞等の付随語を除く）。
+  final List<String> primaryItemIds;
+
+  /// 連続出題防止で参照する有効な主要学習対象ID一覧。
+  List<String> get effectivePrimaryItemIds =>
+      primaryItemIds.isNotEmpty ? primaryItemIds : [anchorItemId];
 
   /// この問題で形態別SRSを更新する形態ID。
   final List<String> evaluatedFormIds;
@@ -134,10 +142,14 @@ class SessionBuilder {
     required Random random,
     required bool userPrefersTyping,
     String? lastQuestionId,
+    String? lastAnchorItemId,
+    Set<String>? lastPrimaryItemIds,
     int? level,
     RetentionScope scope = RetentionScope.all,
   }) {
     final playerLevel = level ?? progress.unlockedLevel;
+    final effectiveLastPrimary = lastPrimaryItemIds ??
+        (lastAnchorItemId != null ? {lastAnchorItemId} : const <String>{});
 
     // 形態別SRSデータが存在する場合は形態単位で出題候補を選定する
     if (progress.formStates.isNotEmpty) {
@@ -148,6 +160,8 @@ class SessionBuilder {
         random: random,
         userPrefersTyping: userPrefersTyping,
         lastQuestionId: lastQuestionId,
+        lastAnchorItemId: lastAnchorItemId,
+        lastPrimaryItemIds: effectiveLastPrimary,
         playerLevel: playerLevel,
         scope: scope,
       );
@@ -201,6 +215,15 @@ class SessionBuilder {
       return null;
     }
 
+    final orderedAnchors = lastAnchorItemId == null
+        ? anchors
+        : [
+            for (final a in anchors)
+              if (a.$1 != lastAnchorItemId) a,
+            for (final a in anchors)
+              if (a.$1 == lastAnchorItemId) a,
+          ];
+
     final reviewablePriority = <String>{
       for (final s in immediate) s.itemId,
       for (final s in due) s.itemId,
@@ -210,7 +233,7 @@ class SessionBuilder {
     final effectiveLastId =
         lastQuestionId ?? SentenceSelector.lastQuestionId(progress);
 
-    for (final (anchor, reason) in anchors) {
+    for (final (anchor, reason) in orderedAnchors) {
       final entry = _buildEntryForAnchor(
         anchor: anchor,
         reason: reason,
@@ -223,6 +246,7 @@ class SessionBuilder {
         covered: const {},
         usedQuestions: const {},
         lastQuestionId: effectiveLastId,
+        lastPrimaryItemIds: effectiveLastPrimary,
         allowCoveredOverlap: true,
       );
       if (entry != null) {
@@ -345,6 +369,7 @@ class SessionBuilder {
     required Set<String> covered,
     required Set<String> usedQuestions,
     required String? lastQuestionId,
+    Set<String> lastPrimaryItemIds = const {},
     required bool allowCoveredOverlap,
   }) {
     final anchorState = progress.stateFor(anchor);
@@ -392,6 +417,8 @@ class SessionBuilder {
         reviewable: reviewablePriority,
         covered: covered,
         lastQuestionId: lastQuestionId,
+        lastPrimaryItemIds: lastPrimaryItemIds,
+        content: content,
         random: random,
         prefer: needsArticle
             ? (q) => _hasArticleBefore(q, anchor)
@@ -403,15 +430,23 @@ class SessionBuilder {
       final formTag = (best.targetWordForms[anchor] ?? const []).isNotEmpty
           ? 'sentence_${best.targetWordForms[anchor]!.first.toLowerCase()}'
           : null;
+      final evalIds = best.targetItemIds
+          .where((id) =>
+              (allowCoveredOverlap || !covered.contains(id)) &&
+              !progress.isExcluded(id))
+          .toList(growable: false);
+      final primaryIds = _primaryItemIdsForSentence(
+        anchorItemId: anchor,
+        candidateItemIds: evalIds,
+        content: content,
+        progress: progress,
+      );
       return SessionEntry(
         question: best,
         reason: reason,
         anchorItemId: anchor,
-        evaluatedItemIds: List.unmodifiable(
-          best.targetItemIds.where((id) =>
-              (allowCoveredOverlap || !covered.contains(id)) &&
-              !progress.isExcluded(id)),
-        ),
+        evaluatedItemIds: List.unmodifiable(evalIds),
+        primaryItemIds: primaryIds,
         forceTyping: forceTyping,
         answerFormat: forceTyping
             ? AnswerFormat.typing
@@ -476,6 +511,7 @@ class SessionBuilder {
             (allowCoveredOverlap || !covered.contains(id)) &&
             !progress.isExcluded(id)),
       ),
+      primaryItemIds: List.unmodifiable([anchor]),
       forceTyping: forceTyping,
       answerFormat: fallbackFormat,
       formKey: picked.formKey,
@@ -782,6 +818,8 @@ class SessionBuilder {
     required Random random,
     required bool userPrefersTyping,
     required String? lastQuestionId,
+    String? lastAnchorItemId,
+    Set<String> lastPrimaryItemIds = const {},
     required int playerLevel,
     required RetentionScope scope,
   }) {
@@ -839,6 +877,18 @@ class SessionBuilder {
     ];
     if (anchors.isEmpty) return null;
 
+    // 他に出題可能な親単語が存在する場合は直前と同じ親単語を一時除外し、
+    // 残りの候補から既存のSRS優先順位を維持して選出する。
+    // 同一原形の形態しか残っていない（または構築不可）場合のみ連続出題へフォールバックする。
+    final orderedAnchors = lastAnchorItemId == null
+        ? anchors
+        : [
+            for (final a in anchors)
+              if (a.$1.itemId != lastAnchorItemId) a,
+            for (final a in anchors)
+              if (a.$1.itemId == lastAnchorItemId) a,
+          ];
+
     final reviewableFormIds = {
       for (final f in immediate) f.formId,
       for (final f in due) f.formId,
@@ -847,7 +897,7 @@ class SessionBuilder {
     final effectiveLastId =
         lastQuestionId ?? SentenceSelector.lastQuestionId(progress);
 
-    for (final (anchor, reason) in anchors) {
+    for (final (anchor, reason) in orderedAnchors) {
       final entry = _buildEntryForFormAnchor(
         anchor: anchor,
         reason: reason,
@@ -859,6 +909,7 @@ class SessionBuilder {
         userPrefersTyping: userPrefersTyping,
         reviewableFormIds: reviewableFormIds,
         lastQuestionId: effectiveLastId,
+        lastPrimaryItemIds: lastPrimaryItemIds,
         scope: scope,
       );
       if (entry != null) return entry;
@@ -877,6 +928,7 @@ class SessionBuilder {
     required bool userPrefersTyping,
     required Set<String> reviewableFormIds,
     required String? lastQuestionId,
+    Set<String> lastPrimaryItemIds = const {},
     required RetentionScope scope,
   }) {
     final fState = progress.formStateFor(anchor.formId);
@@ -957,6 +1009,8 @@ class SessionBuilder {
           catalog: catalog,
           progress: progress,
           lastQuestionId: lastQuestionId,
+          lastPrimaryItemIds: lastPrimaryItemIds,
+          content: content,
           random: random,
           prefer: progress.genderReviewPending.contains(anchor.itemId)
               ? (q) => _hasArticleBefore(q, anchor.itemId)
@@ -978,12 +1032,24 @@ class SessionBuilder {
             .where((id) => !progress.isExcluded(id))
             .toSet()
             .toList(growable: false);
+        final dueItemIds = occs
+            .where((o) => reviewableFormIds.contains(o.formId))
+            .map((o) => o.itemId)
+            .where((id) => !progress.isExcluded(id))
+            .toSet();
+        final primaryIds = _primaryItemIdsForSentence(
+          anchorItemId: anchor.itemId,
+          candidateItemIds: dueItemIds.isNotEmpty ? dueItemIds : evalItemIds,
+          content: content,
+          progress: progress,
+        );
         return SessionEntry(
           question: picked.q,
           reason: reason,
           anchorItemId: anchor.itemId,
           anchorFormId: anchor.formId,
           evaluatedItemIds: List.unmodifiable(evalItemIds),
+          primaryItemIds: primaryIds,
           evaluatedFormIds: List.unmodifiable(evalFormIds),
           forceTyping: forceTyping,
           answerFormat:
@@ -1083,6 +1149,7 @@ class SessionBuilder {
       anchorItemId: anchor.itemId,
       anchorFormId: anchor.formId,
       evaluatedItemIds: List.unmodifiable([anchor.itemId]),
+      primaryItemIds: List.unmodifiable([anchor.itemId]),
       evaluatedFormIds: List.unmodifiable([anchor.formId]),
       forceTyping: forceTyping,
       answerFormat: effectiveFallbackFormat,
@@ -1090,6 +1157,27 @@ class SessionBuilder {
       patternTag: 'word_${anchor.formTag}',
       formOccurrences: List.unmodifiable([occ]),
     );
+  }
+
+  /// 文章問題における主要学習対象の親単語ID一覧を返す。
+  /// 冠詞・決定詞・前置詞・接続詞など付随的に含まれやすい語は、
+  /// それ自体が [anchorItemId] でない限り連続出題防止の対象に含めない。
+  static List<String> _primaryItemIdsForSentence({
+    required String anchorItemId,
+    required Iterable<String> candidateItemIds,
+    required ContentRepository content,
+    required Progress progress,
+  }) {
+    final result = <String>[anchorItemId];
+    for (final id in candidateItemIds) {
+      if (id == anchorItemId || progress.isExcluded(id)) continue;
+      final type = content.itemById(id)?.type;
+      if (SentenceSelector.isIncidentalPosType(type)) continue;
+      if (!result.contains(id)) {
+        result.add(id);
+      }
+    }
+    return List.unmodifiable(result);
   }
 
   static int _difficultyTierForStage(int stage) {

@@ -190,6 +190,9 @@ class LearnScheduler {
 
   /// 未完了候補の中から SRS 優先度に基づく重み付きランダム抽選で1語を選ぶ。
   ///
+  /// - 他に出題可能な親単語（[lastItemId] 以外）が存在する場合は、直前の親単語を
+  ///   今回の抽選候補から一時除外する（同一原形の連続出題防止）。
+  /// - 同一原形しか残っていない場合のみ連続出題を許容する（フォールバック）。
   /// - すべての候補が次回出題目安に未到達の場合でも待機させず、
   ///   残り時間が近い候補ほど高確率になるフォールバック抽選で必ず1語を返す。
   static LearnWordTempState? pickWeightedNext(
@@ -209,7 +212,19 @@ class LearnScheduler {
       return active.first;
     }
 
-    final anyDueOrUnseen = active.any(
+    // 他に未完了の親単語が存在する場合は、直前と同じ親単語を一時的に除外する
+    final nonRepeating = lastItemId == null
+        ? active
+        : [
+            for (final c in active)
+              if (c.itemId != lastItemId) c,
+          ];
+    final pool = nonRepeating.isNotEmpty ? nonRepeating : active;
+    if (pool.length == 1) {
+      return pool.first;
+    }
+
+    final anyDueOrUnseen = pool.any(
       (c) =>
           c.lastShownAt == null ||
           c.nextDueAt == null ||
@@ -217,33 +232,25 @@ class LearnScheduler {
     );
 
     final weights = <double>[
-      for (final c in active)
+      for (final c in pool)
         anyDueOrUnseen
-            ? computePriorityWeight(
-                c,
-                now: now,
-                isLastShownItem: lastItemId != null && c.itemId == lastItemId,
-              )
-            : computeFallbackWeight(
-                c,
-                now: now,
-                isLastShownItem: lastItemId != null && c.itemId == lastItemId,
-              ),
+            ? computePriorityWeight(c, now: now, isLastShownItem: false)
+            : computeFallbackWeight(c, now: now, isLastShownItem: false),
     ];
 
     final total = weights.fold<double>(0.0, (sum, w) => sum + w);
     if (total <= 0) {
-      return active[random.nextInt(active.length)];
+      return pool[random.nextInt(pool.length)];
     }
 
     final target = random.nextDouble() * total;
     var acc = 0.0;
-    for (var i = 0; i < active.length; i++) {
+    for (var i = 0; i < pool.length; i++) {
       acc += weights[i];
       if (target <= acc) {
-        return active[i];
+        return pool[i];
       }
     }
-    return active.last;
+    return pool.last;
   }
 }

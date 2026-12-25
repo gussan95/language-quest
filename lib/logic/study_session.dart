@@ -57,6 +57,11 @@ typedef DynamicEntryProvider = SessionEntry? Function(
   String? lastQuestionId,
 );
 
+typedef DynamicEntryWithContextProvider = SessionEntry? Function(
+  DateTime now,
+  SessionEntry? lastEntry,
+);
+
 /// 1回の定着・学習セッションの進行を管理する。
 ///
 /// 固定リスト版（[StudySession]）に加え、定着モード用の動的版（[StudySession.dynamic]）では
@@ -70,18 +75,25 @@ class StudySession {
   })  : entries = List.unmodifiable(entries),
         _progressService = progressService,
         _nextEntryProvider = null,
+        _nextEntryWithContextProvider = null,
         _entryRevision = progressService.revision;
 
-  /// 定着モード用の動的セッション：毎回 [nextEntryProvider] で次の 1 問を決定する。
+  /// 定着モード用の動的セッション：毎回プロバイダーで次の 1 問を決定する。
   StudySession.dynamic({
-    required DynamicEntryProvider nextEntryProvider,
+    DynamicEntryProvider? nextEntryProvider,
+    DynamicEntryWithContextProvider? nextEntryWithContextProvider,
     required ProgressService progressService,
     this.nouns = const {},
-  })  : entries = const [],
+  })  : assert(
+          nextEntryProvider != null || nextEntryWithContextProvider != null,
+          'nextEntryProvider または nextEntryWithContextProvider のいずれかが必要です',
+        ),
+        entries = const [],
         _progressService = progressService,
         _nextEntryProvider = nextEntryProvider,
+        _nextEntryWithContextProvider = nextEntryWithContextProvider,
         _entryRevision = progressService.revision {
-    _currentDynamicEntry = _nextEntryProvider!(_progressService.now(), null);
+    _currentDynamicEntry = _fetchNextDynamicEntry();
   }
 
   /// 名詞の性と冠詞（冠詞の誤りの判定に使う）
@@ -90,8 +102,10 @@ class StudySession {
   final List<SessionEntry> entries;
   final ProgressService _progressService;
   final DynamicEntryProvider? _nextEntryProvider;
+  final DynamicEntryWithContextProvider? _nextEntryWithContextProvider;
 
   SessionEntry? _currentDynamicEntry;
+  SessionEntry? _lastDynamicEntry;
   String? _lastDynamicQuestionId;
   int _entryRevision;
   int _index = 0;
@@ -112,7 +126,18 @@ class StudySession {
   int _wordIncorrect = 0;
   final List<LevelChange> _levelChanges = [];
 
-  bool get isDynamic => _nextEntryProvider != null;
+  bool get isDynamic =>
+      _nextEntryProvider != null || _nextEntryWithContextProvider != null;
+
+  SessionEntry? get lastDynamicEntry => _lastDynamicEntry;
+
+  SessionEntry? _fetchNextDynamicEntry() {
+    final now = _progressService.now();
+    if (_nextEntryWithContextProvider != null) {
+      return _nextEntryWithContextProvider(now, _lastDynamicEntry);
+    }
+    return _nextEntryProvider!(now, _lastDynamicQuestionId);
+  }
 
   bool get isStale => _entryRevision != _progressService.revision;
 
@@ -185,10 +210,7 @@ class StudySession {
     _resetPendingState();
     _entryRevision = _progressService.revision;
     if (isDynamic) {
-      _currentDynamicEntry = _nextEntryProvider!(
-        _progressService.now(),
-        _lastDynamicQuestionId,
-      );
+      _currentDynamicEntry = _fetchNextDynamicEntry();
     }
     return true;
   }
@@ -414,10 +436,7 @@ class StudySession {
         _resetPendingState();
         _entryRevision = _progressService.revision;
         if (isDynamic) {
-          _currentDynamicEntry = _nextEntryProvider!(
-            _progressService.now(),
-            _lastDynamicQuestionId,
-          );
+          _currentDynamicEntry = _fetchNextDynamicEntry();
         }
         return ConfirmStatus.stale;
       }
@@ -487,12 +506,10 @@ class StudySession {
       _resetPendingState();
 
       if (isDynamic) {
+        _lastDynamicEntry = entry;
         _lastDynamicQuestionId = entry.question.questionId;
         // 完了判定・次問決定の前に現在時刻を再取得し、セッション中に期限到達した単語も拾う
-        _currentDynamicEntry = _nextEntryProvider!(
-          _progressService.now(),
-          _lastDynamicQuestionId,
-        );
+        _currentDynamicEntry = _fetchNextDynamicEntry();
       }
       return ConfirmStatus.saved;
     } finally {
