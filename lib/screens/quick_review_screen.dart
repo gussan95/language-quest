@@ -416,8 +416,10 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
               spacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
+                SingleLineButtonText(
                   'Language Quest',
+                  alignment: Alignment.centerLeft,
+                  textAlign: TextAlign.left,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

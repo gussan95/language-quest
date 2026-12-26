@@ -254,5 +254,50 @@ void main() {
       expect(tf.focusNode!.hasFocus, isFalse);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('狭い画面幅（320x640・文字拡大1.3倍）でも Language Quest タイトルが1行表示される',
+        (tester) async {
+      const size = Size(320, 640);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final content = buildSmallContent();
+      final service = await ProgressService.load(
+        InMemoryProgressStore(),
+        clock: FakeClock(now).call,
+        content: content,
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: size,
+            textScaler: TextScaler.linear(1.3),
+          ),
+          child: LanguageQuestApp(
+            content: content,
+            progressService: service,
+            settingsService: StudySettingsService.inMemory(isMobile: true),
+            random: Random(1),
+            speech: fakeSpeech(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final titleFinder = find.byKey(const Key('appTitle'));
+      expect(titleFinder, findsOneWidget);
+      final fittedBox = tester.widget<FittedBox>(
+        find.descendant(of: titleFinder, matching: find.byType(FittedBox)),
+      );
+      expect(fittedBox.fit, BoxFit.scaleDown);
+      final titleText = tester.widget<Text>(
+        find.descendant(of: titleFinder, matching: find.text('Language Quest')),
+      );
+      expect(titleText.maxLines, 1);
+      expect(titleText.softWrap, isFalse);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -507,8 +507,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 children: [
                   const SizedBox(width: 48),
                   Expanded(
-                    child: Text(
+                    child: SingleLineButtonText(
                       'Language Quest',
+                      key: const Key('appTitle'),
+                      alignment: Alignment.center,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineLarge
                           ?.copyWith(fontWeight: FontWeight.bold),
