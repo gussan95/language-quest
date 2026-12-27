@@ -1112,9 +1112,29 @@ class SessionBuilder {
     // それでも一致問題がなければ当該形態から安全な単体問題を生成（放置防止）
     if (matchedQuestions.isEmpty) {
       final displaySurface = catalog.displaySurfaceFor(anchor, content);
-      final prompt = anchor.isInfinitive || anchor.formTag == 'base'
-          ? item.quizMeaningJa
-          : '${item.quizMeaningJa}（${anchor.labelJa}）';
+      final needsDefinite = MorphologyEngine.requiresDefiniteArticle(item);
+      final String prompt;
+      if (needsDefinite) {
+        if (anchor.formTag == 'plural') {
+          prompt = MorphologyEngine.formatDefiniteArticlePrompt(
+            item,
+            detailLabel: '複数',
+          );
+        } else if (anchor.formTag == 'singular' ||
+            anchor.isInfinitive ||
+            anchor.formTag == 'base') {
+          prompt = MorphologyEngine.formatDefiniteArticlePrompt(item);
+        } else {
+          prompt = MorphologyEngine.formatDefiniteArticlePrompt(
+            item,
+            detailLabel: anchor.labelJa,
+          );
+        }
+      } else {
+        prompt = anchor.isInfinitive || anchor.formTag == 'base'
+            ? item.quizMeaningJa
+            : '${item.quizMeaningJa}（${anchor.labelJa}）';
+      }
       final explanationSurface = displaySurface;
       final fallbackQ = Question(
         questionId: 'auto_form_${anchor.itemId}_${anchor.formTag}',

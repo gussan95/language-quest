@@ -8,6 +8,7 @@ import 'package:language_quest/data/content_repository.dart';
 import 'package:language_quest/data/study_settings_store.dart';
 import 'package:language_quest/data/word_question_generator.dart';
 import 'package:language_quest/logic/choice_question_builder.dart';
+import 'package:language_quest/logic/morphology_engine.dart';
 import 'package:language_quest/logic/progress_service.dart';
 import 'package:language_quest/models/choice_question.dart';
 import 'package:language_quest/models/learning_item.dart';
@@ -132,7 +133,10 @@ void main() {
       // 自動生成の単語問題の問題文
       for (final q in content.wordQuestionsFor(item.itemId)) {
         if (WordQuestionGenerator.isGeneratedId(q.questionId)) {
-          expect(q.promptJa, item.quizMeaningJa, reason: q.questionId);
+          final expectedPrompt = MorphologyEngine.requiresDefiniteArticle(item)
+              ? MorphologyEngine.formatDefiniteArticlePrompt(item)
+              : item.quizMeaningJa;
+          expect(q.promptJa, expectedPrompt, reason: q.questionId);
           // 解説（回答後に表示）には完全な意味が残る
           expect(q.explanationJa, contains(item.meaningJa),
               reason: q.questionId);

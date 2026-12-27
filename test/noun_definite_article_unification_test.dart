@@ -95,6 +95,34 @@ void main() {
       );
       expect(MorphologyEngine.requiresDefiniteArticle(maria), isFalse);
       expect(WordQuestionGenerator.generate(maria).answerEs, 'María.');
+      expect(WordQuestionGenerator.generate(maria).promptJa, 'マリア');
+
+      // 息子 = hijo → 出題時は「息子（定冠詞つき）」／複数形「息子（定冠詞つき・複数）」
+      const hijo = LearningItem(
+        itemId: 'noun_hijo',
+        type: 'noun',
+        word: 'hijo',
+        meaningJa: '息子',
+        forms: ['hijo', 'hijos'],
+        gender: NounGender.masculine,
+        article: 'el',
+      );
+      expect(hijo.meaningJa, '息子');
+      expect(hijo.quizMeaningJa, '息子');
+      expect(MorphologyEngine.formatDefiniteArticlePrompt(hijo), '息子（定冠詞つき）');
+      expect(
+        MorphologyEngine.formatDefiniteArticlePrompt(hijo, detailLabel: '複数'),
+        '息子（定冠詞つき・複数）',
+      );
+      expect(WordQuestionGenerator.generate(hijo).promptJa, '息子（定冠詞つき）');
+      expect(WordQuestionGenerator.generate(hijo).answerEs, 'El hijo.');
+
+      // 動詞には付与しない
+      final comer = realContent.itemById('verb_comer')!;
+      expect(
+        WordQuestionGenerator.generate(comer).promptJa,
+        comer.quizMeaningJa,
+      );
     });
 
     test('実データ全224名詞：WordQuestionGenerator と学習モード STEP1/2/3/4/6 が定冠詞付きに統一され、ID・形態数は不変', () {
@@ -112,6 +140,11 @@ void main() {
         final expectedDef = MorphologyEngine.definiteNounDisplay(noun);
         final wq = WordQuestionGenerator.generate(noun);
         expect(
+          wq.promptJa,
+          '${noun.quizMeaningJa}（定冠詞つき）',
+          reason: '${noun.itemId} generated promptJa',
+        );
+        expect(
           wq.answerEs.toLowerCase(),
           '${expectedDef.toLowerCase()}.',
           reason: '${noun.itemId} generated answerEs',
@@ -123,6 +156,19 @@ void main() {
           reason: '${noun.itemId} targetWordForms',
         );
 
+        // 語彙データ本体の意味には「定冠詞つき」を混入させない
+        expect(noun.meaningJa, isNot(contains('定冠詞つき')), reason: noun.itemId);
+        expect(noun.quizMeaningJa, isNot(contains('定冠詞つき')), reason: noun.itemId);
+
+        // 形態問題（単数・複数）の問題文にも必ず「定冠詞つき」が入る
+        for (final fq in MorphologyEngine.retentionFormQuestionsFor(noun)) {
+          expect(
+            fq.question.promptJa,
+            contains('（定冠詞つき'),
+            reason: '${noun.itemId} ${fq.formKey} promptJa',
+          );
+        }
+
         final steps = LearnSessionBuilder.buildStepsForItem(
           item: noun,
           content: realContent,
@@ -130,15 +176,38 @@ void main() {
           random: rng,
         );
         expect(steps.first.promptMain, expectedDef, reason: '${noun.itemId} S1');
+        expect(steps.first.promptSub, noun.meaningJa, reason: '${noun.itemId} S1 sub');
         final s2 = steps.firstWhere((s) => s.kind == LearnStepKind.choiceEsToJa);
         expect(s2.promptMain, expectedDef, reason: '${noun.itemId} S2');
+        expect(s2.correctAnswer, noun.quizMeaningJa, reason: '${noun.itemId} S2 ans');
+        for (final opt in s2.options) {
+          expect(opt, isNot(contains('定冠詞つき')), reason: '${noun.itemId} S2 opt');
+        }
         final s3 = steps.firstWhere((s) => s.kind == LearnStepKind.choiceJaToEs);
+        expect(
+          s3.promptMain,
+          '${noun.quizMeaningJa}（定冠詞つき）',
+          reason: '${noun.itemId} S3 prompt',
+        );
         expect(s3.correctAnswer, expectedDef, reason: '${noun.itemId} S3');
         expect(s3.options, contains(expectedDef), reason: '${noun.itemId} S3 opts');
         final s4 = steps.firstWhere((s) => s.kind == LearnStepKind.usageCard);
         expect(s4.promptMain, expectedDef, reason: '${noun.itemId} S4');
+        final s5Art = steps.where((s) => s.stepId == 'prac_article');
+        for (final s in s5Art) {
+          expect(s.promptSub, contains('（定冠詞つき'), reason: '${noun.itemId} S5-1');
+        }
+        final s5Pl = steps.where((s) => s.stepId == 'prac_plural');
+        for (final s in s5Pl) {
+          expect(s.promptMain, contains('（定冠詞つき'), reason: '${noun.itemId} S5-2');
+        }
         final s6 = steps.last;
         expect(s6.kind, LearnStepKind.finalTyping);
+        expect(
+          s6.promptMain,
+          '${noun.quizMeaningJa}（定冠詞つき）',
+          reason: '${noun.itemId} S6 prompt',
+        );
         expect(s6.correctAnswer, expectedDef, reason: '${noun.itemId} S6');
 
         // FormCatalog の生 surface は保護され、displaySurfaceFor が定冠詞付きになる
@@ -168,6 +237,7 @@ void main() {
         final q = realContent.questions.firstWhere((e) => e.questionId == id);
         expect(q.questionType, QuestionType.word);
         expect(q.acceptedAnswers, isEmpty, reason: id);
+        expect(q.promptJa, endsWith('（定冠詞つき）'), reason: '$id promptJa="${q.promptJa}"');
         expect(
           q.answerEs,
           anyOf(
@@ -323,6 +393,28 @@ void main() {
       )!;
       expect(entry.forceTyping, isTrue);
       expect(entry.question.answerEs, 'los perros.');
+      expect(entry.question.promptJa, contains('（定冠詞つき'));
+
+      // 単数名詞のフォールバックでも「（定冠詞つき）」が入る
+      final sgEntry = SessionBuilder.pickNextRetentionEntry(
+        content: realContent,
+        progress: Progress(
+          states: const {},
+          formStates: {
+            'noun_perro::singular': learnedState(
+              'noun_perro::singular',
+              stage: 9,
+              nextReviewAt: now.subtract(const Duration(minutes: 1)),
+            ),
+          },
+        ),
+        now: now,
+        random: Random(1),
+        userPrefersTyping: false,
+        scope: RetentionScope.longTermChallenge,
+      )!;
+      expect(sgEntry.forceTyping, isTrue);
+      expect(sgEntry.question.promptJa, contains('（定冠詞つき'));
     });
 
     testWidgets('単語詳細画面で名詞の見出し・単数/複数行が定冠詞付きで表示される', (tester) async {

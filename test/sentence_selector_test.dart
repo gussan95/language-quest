@@ -225,7 +225,7 @@ void main() {
     test('[6] 単語問題がなければ、単語データから作る', () {
       final q = WordQuestionGenerator.generate(leche);
       expect(q.questionId, 'auto_word_noun_leche');
-      expect(q.promptJa, '牛乳');
+      expect(q.promptJa, '牛乳（定冠詞つき）');
       expect(q.answerEs, 'La leche.');
       expect(q.acceptedAnswers, isEmpty);
       expect(q.questionType, QuestionType.word);

@@ -231,7 +231,9 @@ class LearnSessionBuilder {
       instructionJa: needsDefinite
           ? '次の日本語にあてはまるスペイン語（定冠詞つき）を選んでください。'
           : '次の日本語にあてはまるスペイン語を選んでください。',
-      promptMain: item.quizMeaningJa,
+      promptMain: needsDefinite
+          ? MorphologyEngine.formatDefiniteArticlePrompt(item)
+          : item.quizMeaningJa,
       correctAnswer: displayWord,
       explanationJa: '${item.meaningJa} = $displayWord',
       options: jaToEsOptions,
@@ -379,7 +381,10 @@ class LearnSessionBuilder {
           titleJa: 'STEP 5-1：冠詞の確認',
           instructionJa: '単数形の定冠詞として正しいものを選んでください。',
           promptMain: '＿＿＿＿ ${nounInf.singular}',
-          promptSub: '${item.quizMeaningJa}（単数・定冠詞）',
+          promptSub: MorphologyEngine.formatDefiniteArticlePrompt(
+            item,
+            detailLabel: '単数',
+          ),
           correctAnswer: nounInf.defArticleSg,
           explanationJa:
               '「${nounInf.singular}」は${nounInf.gender.label}のため、単数定冠詞は「${nounInf.defArticleSg}」です。',
@@ -509,7 +514,9 @@ class LearnSessionBuilder {
           : (needsDefinite
               ? '次の意味のスペイン語を定冠詞つきで入力してください。'
               : '次の意味のスペイン語を入力してください。'),
-      promptMain: item.quizMeaningJa,
+      promptMain: needsDefinite
+          ? MorphologyEngine.formatDefiniteArticlePrompt(item)
+          : item.quizMeaningJa,
       correctAnswer: displayWord,
       explanationJa: baseQuestion.explanationJa,
       speakText: cardSpeak,

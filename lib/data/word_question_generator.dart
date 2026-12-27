@@ -63,7 +63,9 @@ class WordQuestionGenerator {
     }
     return Question(
       questionId: idFor(item.itemId),
-      promptJa: item.quizMeaningJa,
+      promptJa: needsDefinite
+          ? MorphologyEngine.formatDefiniteArticlePrompt(item)
+          : item.quizMeaningJa,
       answerEs: '${_capitalize(answerForm)}.',
       acceptedAnswers: const [],
       explanationJa: explanation,

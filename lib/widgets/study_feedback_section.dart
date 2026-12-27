@@ -4,6 +4,7 @@ import '../data/content_repository.dart';
 import '../data/word_question_generator.dart';
 import '../logic/answer_checker.dart';
 import '../logic/grammar_explainer.dart';
+import '../logic/morphology_engine.dart';
 import '../logic/review_level.dart';
 import '../logic/srs_rules.dart';
 import '../logic/study_session.dart';
@@ -23,6 +24,13 @@ String studyInstructionFor(ContentRepository content, Question question) {
     return '条件に合う正しいスペイン語の形を入力してください。';
   }
   if (!WordQuestionGenerator.isGeneratedId(question.questionId)) {
+    if (question.questionType == QuestionType.word &&
+        question.targetItemIds.length == 1) {
+      final item = content.itemById(question.targetItemIds.first);
+      if (item != null && MorphologyEngine.requiresDefiniteArticle(item)) {
+        return '次の意味のスペイン語を定冠詞つきで入力してください。';
+      }
+    }
     return '次の日本語をスペイン語で入力してください。';
   }
   final item = question.targetItemIds.length == 1

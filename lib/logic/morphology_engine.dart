@@ -761,6 +761,25 @@ class MorphologyEngine {
     return '${inf.defArticleSg} ${inf.singular}';
   }
 
+  /// 定冠詞が必須の名詞を出題する際の日本語問題文（例：`息子（定冠詞つき）` / `息子（定冠詞つき・複数）`）。
+  /// 対象外（名詞以外・固有名詞等）は [basePrompt] をそのまま返す。
+  static String formatDefiniteArticlePrompt(
+    LearningItem item, {
+    String? basePrompt,
+    String? detailLabel,
+  }) {
+    final base = (basePrompt ?? item.quizMeaningJa).trim();
+    if (!requiresDefiniteArticle(item)) {
+      return detailLabel == null || detailLabel.isEmpty
+          ? base
+          : '$base（$detailLabel）';
+    }
+    if (detailLabel == null || detailLabel.isEmpty) {
+      return '$base（定冠詞つき）';
+    }
+    return '$base（定冠詞つき・$detailLabel）';
+  }
+
   /// 名詞の性別・冠詞・単複変化データを返す。名詞以外は null。
   static NounInflection? nounInflectionFor(LearningItem item) {
     final noun = item.noun;
@@ -1067,7 +1086,7 @@ class MorphologyEngine {
           question: Question(
             questionId:
                 '${WordQuestionGenerator.inflIdPrefix}${item.itemId}_def_sg',
-            promptJa: '${item.quizMeaningJa}（定冠詞つき・単数）',
+            promptJa: formatDefiniteArticlePrompt(item, detailLabel: '単数'),
             answerEs: '${noun.defArticleSg} ${noun.singular}.',
             explanationJa:
                 '${noun.defArticleSg} ${noun.singular} = ${item.meaningJa}［${noun.gender.label}・単数］',
@@ -1090,7 +1109,7 @@ class MorphologyEngine {
           question: Question(
             questionId:
                 '${WordQuestionGenerator.inflIdPrefix}${item.itemId}_def_pl',
-            promptJa: '${item.quizMeaningJa}（定冠詞つき・複数）',
+            promptJa: formatDefiniteArticlePrompt(item, detailLabel: '複数'),
             answerEs: '${noun.defArticlePl} $pl.',
             explanationJa:
                 '${noun.defArticlePl} $pl = ${item.meaningJa}［${noun.gender.label}・複数］',
