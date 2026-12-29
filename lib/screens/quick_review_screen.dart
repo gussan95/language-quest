@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../analytics/analytics_models.dart';
+import '../analytics/analytics_service.dart';
 import '../data/content_repository.dart';
 import '../data/reminder_settings_store.dart';
 import '../data/study_settings_store.dart';
@@ -76,6 +78,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   bool _expanded = false;
   bool _closing = false;
   SpeechServices? _speech;
+  AnalyticsService? _analytics;
 
   bool get _isTypingForced =>
       !_session.isFinished && _session.current.forceTyping;
@@ -128,10 +131,19 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _speech = SpeechScope.maybeOf(context);
+    final a = AnalyticsScope.maybeOf(context);
+    if (a != null && _analytics == null) {
+      _analytics = a;
+      a.timeTracker.startSession(
+        mode: AnalyticsMode.quickReview,
+        deviceId: a.deviceId,
+      );
+    }
   }
 
   @override
   void dispose() {
+    _analytics?.recordTimeSpan(_analytics?.timeTracker.stopSession());
     widget.progressService.removeListener(_onExternalProgressChanged);
     _stopSpeech();
     _input.dispose();
@@ -250,11 +262,53 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
 
   Future<void> _confirm() async {
     final answeredByChoice = _effectiveMode == StudyMode.choice;
+    final entrySnapshot = _session.isFinished ? null : _session.current;
+    final checkSnapshot = _session.checkResult;
+    final judgmentsSnapshot = Map<String, bool>.of(_session.judgments);
+    final formJudgmentsSnapshot = Map<String, bool>.of(_session.formJudgments);
+    final questionCorrectSnapshot = _session.questionCorrect;
+    final beforeForms = entrySnapshot == null
+        ? const {}
+        : {
+            for (final fid in formJudgmentsSnapshot.keys)
+              fid: _session.progressService.formStateFor(fid),
+          };
+    final formatSnapshot = entrySnapshot == null
+        ? null
+        : (_effectiveMode == StudyMode.typing
+            ? (entrySnapshot.question.questionType == QuestionType.sentence
+                ? AnalyticsAnswerFormat.sentenceTyping
+                : AnalyticsAnswerFormat.wordTyping)
+            : (_useLetterChoice
+                ? AnalyticsAnswerFormat.letterChoice
+                : (entrySnapshot.question.questionType == QuestionType.sentence
+                    ? AnalyticsAnswerFormat.sentenceChoice
+                    : AnalyticsAnswerFormat.wordChoice)));
     final future = _session.confirm(answeredByChoice: answeredByChoice);
     setState(() {});
     final status = await future;
     if (!mounted || status == ConfirmStatus.ignored) {
       return;
+    }
+    if (status == ConfirmStatus.saved &&
+        entrySnapshot != null &&
+        formatSnapshot != null &&
+        _analytics != null) {
+      _analytics!.recordRetentionAnswer(
+        mode: AnalyticsMode.quickReview,
+        question: entrySnapshot.question,
+        anchorItemId: entrySnapshot.anchorItemId,
+        answerFormat: formatSnapshot,
+        questionCorrect: questionCorrectSnapshot,
+        itemJudgments: judgmentsSnapshot,
+        formJudgments: formJudgmentsSnapshot,
+        beforeFormStates: Map.unmodifiable(beforeForms),
+        progressService: _session.progressService,
+        content: widget.content,
+        checkResult: checkSnapshot,
+        isRetry: entrySnapshot.reason == EntryReason.immediate,
+      );
+      _analytics!.timeTracker.markQuestionShown();
     }
     if (status == ConfirmStatus.stale) {
       _input.clear();

@@ -167,3 +167,13 @@ python tool/build_content.py --apply     # 変更を反映（assets/data/ に出
 ```
 
 例文に含まれる学習対象と語形は正解文から自動で抽出され、各学習対象は自分の難易度以下で出題できる例文が 5 つ以上ないとエラーで知らせます。
+
+## クラウド同期・学習分析（v1.4.0）
+
+- **クラウド同期（任意・Spark プラン対応）**:
+  - ローカルファースト設計を維持しており、Firebase 未設定・未ログインでもすべての学習・復習・分析機能を端末内で利用できます。
+  - Firebase プロジェクト（Authentication Google ログイン・Cloud Firestore `asia-northeast1`）の設定手順・Security Rules デプロイ・初回統合・バックアップ復元手順は [docs/firebase_sync_setup.md](docs/firebase_sync_setup.md) を参照してください。
+  - 既存 Android `applicationId`（`com.example.language_quest`）・APK 署名・Web 起動ポート（`8080` / `8081` / `8090`）はそのまま維持されます。
+- **学習分析**:
+  - ホーム画面の「学習分析」ボタンから、**概要 / 記憶定着 / 苦手分析 / 学習履歴** の 4 タブで学習状況・15段階分布・復習間隔別正答率（回答前段階・期限前/後分離）・品詞/文法誤答分類・初見文章正答率・学習モード効果を確認できます。
+  - 分析専用データの CSV / JSON エクスポート（既存バックアップ JSON とは別形式）に対応しています。

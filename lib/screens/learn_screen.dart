@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../analytics/analytics_models.dart';
+import '../analytics/analytics_service.dart';
 import '../data/content_repository.dart';
 import '../logic/answer_checker.dart';
 import '../logic/grammar_explainer.dart';
@@ -42,6 +44,7 @@ class _LearnScreenState extends State<LearnScreen> {
   final TextEditingController _input = TextEditingController();
   FocusNode _inputFocus = FocusNode();
   SpeechServices? _speech;
+  AnalyticsService? _analytics;
 
   @override
   void initState() {
@@ -53,10 +56,19 @@ class _LearnScreenState extends State<LearnScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _speech = SpeechScope.maybeOf(context);
+    final a = AnalyticsScope.maybeOf(context);
+    if (a != null && _analytics == null) {
+      _analytics = a;
+      a.timeTracker.startSession(
+        mode: AnalyticsMode.learn,
+        deviceId: a.deviceId,
+      );
+    }
   }
 
   @override
   void dispose() {
+    _analytics?.recordTimeSpan(_analytics?.timeTracker.stopSession());
     _stopSpeech();
     _input.dispose();
     _inputFocus.dispose();
@@ -127,18 +139,49 @@ class _LearnScreenState extends State<LearnScreen> {
   void _submitChoice(String option) {
     final c = _controller;
     if (c == null || c.lastAttemptCorrect != null || c.canAdvance) return;
+    final item = c.currentItem;
+    final step = c.currentStep;
     setState(() {
       c.submitChoice(option);
     });
+    if (item != null && step != null && _analytics != null) {
+      _analytics!.recordLearnAnswer(
+        itemId: item.itemId,
+        stepId: step.stepId,
+        learnStageNumber: step.stageNumber,
+        answerFormat: AnalyticsAnswerFormat.wordChoice,
+        correct: c.lastAttemptCorrect ?? false,
+        posType: item.type,
+      );
+      _analytics!.timeTracker.markInteraction();
+    }
   }
 
   void _submitTyping() {
     final c = _controller;
     if (c == null || c.lastAttemptCorrect != null || c.canAdvance) return;
+    final item = c.currentItem;
+    final step = c.currentStep;
     _speech?.recognition.cancel();
     setState(() {
       c.submitTyping(_input.text);
     });
+    if (item != null && step != null && _analytics != null) {
+      final isFinal = step.kind == LearnStepKind.finalTyping;
+      final ok = c.lastAttemptCorrect ?? false;
+      _analytics!.recordLearnAnswer(
+        itemId: item.itemId,
+        stepId: step.stepId,
+        learnStageNumber: step.stageNumber,
+        answerFormat: isFinal
+            ? AnalyticsAnswerFormat.learnFinalTyping
+            : AnalyticsAnswerFormat.wordTyping,
+        correct: ok,
+        posType: item.type,
+        completedWordItemId: isFinal && ok ? item.itemId : null,
+      );
+      _analytics!.timeTracker.markInteraction();
+    }
     // 回答確定後は不要なソフトキーボードを閉じる
     FocusManager.instance.primaryFocus?.unfocus();
   }

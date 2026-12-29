@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../analytics/analytics_service.dart';
 import '../backup/backup_file_service.dart';
 import '../data/content_repository.dart';
 import '../data/reminder_settings_store.dart';
@@ -18,9 +19,12 @@ import '../models/progress_backup.dart';
 import '../models/study_settings.dart';
 import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_coordinator.dart';
+import '../sync/sync_coordinator.dart';
 import '../update/app_update_models.dart';
 import '../update/app_update_service.dart';
 import '../widgets/compact_buttons.dart';
+import '../widgets/sync_status_widgets.dart';
+import 'analytics_screen.dart';
 import 'learn_screen.dart';
 import 'settings_screen.dart';
 import 'study_screen.dart';
@@ -303,6 +307,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     if (done) {
       _choicePositionHistory.clear();
+      unawaited(AnalyticsScope.maybeOf(context)?.reset());
     }
     setState(() {});
     _scheduleRefresh();
@@ -333,6 +338,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     return '現在は復習待ちです（次の復習目安：あと'
         '${ReviewLevel.formatDuration(wait, roundUp: true)}）';
+  }
+
+  Future<void> _openAnalytics() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnalyticsScreen(
+          content: widget.content,
+          progressService: widget.progressService,
+          analyticsService: AnalyticsScope.maybeOf(context),
+          backupFileService: BackupFileScope.maybeOf(context),
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _openSettings() async {
@@ -505,7 +526,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             children: [
               Row(
                 children: [
-                  const SizedBox(width: 48),
+                  Builder(
+                    builder: (context) {
+                      final sync = SyncScope.maybeOf(context);
+                      if (sync == null) {
+                        return const SizedBox(width: 48);
+                      }
+                      return SyncStatusButton(
+                        coordinator: sync,
+                        onOpenSettings: _openSettings,
+                      );
+                    },
+                  ),
                   Expanded(
                     child: SingleLineButtonText(
                       'Language Quest',
@@ -902,14 +934,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 },
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                key: const Key('wordListButton'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                ),
-                onPressed: _openWordList,
-                icon: const Icon(Icons.list_alt),
-                label: const SingleLineButtonText('単語一覧（定着段階）'),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('wordListButton'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      onPressed: _openWordList,
+                      icon: const Icon(Icons.list_alt, size: 18),
+                      label: const SingleLineButtonText('単語一覧（定着段階）'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('analyticsButton'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      onPressed: _openAnalytics,
+                      icon: const Icon(Icons.insights_outlined, size: 18),
+                      label: const SingleLineButtonText('学習分析'),
+                    ),
+                  ),
+                ],
               ),
               if ((_reminderCoordinator?.isSupported ?? false) &&
                   learnedCount > 0)

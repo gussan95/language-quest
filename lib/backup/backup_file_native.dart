@@ -33,6 +33,14 @@ class AndroidBackupFileService implements BackupFileService {
   }
 
   @override
+  Future<bool> saveTextFile({
+    required String fileName,
+    required String content,
+    required String mimeType,
+  }) =>
+      saveJsonFile(fileName: fileName, content: content);
+
+  @override
   Future<String?> pickJsonFile() async {
     try {
       return await _channel.invokeMethod<String>('pickJsonFile');

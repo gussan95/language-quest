@@ -20,6 +20,32 @@ typedef Clock = DateTime Function();
 
 enum ImportStatus { saved, invalidFormat, saveFailed }
 
+enum ProgressMutationKind {
+  answer,
+  learnSession,
+  completeLearnWord,
+  markKnown,
+  restoreItem,
+  setExcluded,
+  importBackup,
+  reset,
+  remoteSync,
+}
+
+class ProgressMutation {
+  const ProgressMutation({
+    required this.kind,
+    this.affectedFormIds = const [],
+    this.affectedItemIds = const [],
+    this.affectedQuestionIds = const [],
+  });
+
+  final ProgressMutationKind kind;
+  final List<String> affectedFormIds;
+  final List<String> affectedItemIds;
+  final List<String> affectedQuestionIds;
+}
+
 /// 学習状況を保持し、採点ごとに即時保存する。
 ///
 /// ウィジェット・通知・自動ポップアップ・アプリ内学習が同一正本を共有するため、
@@ -69,6 +95,9 @@ class ProgressService extends ChangeNotifier {
   bool _recoveredFromCorruptedData;
   int _revision = 0;
   Future<void> _writeTail = Future<void>.value();
+
+  /// ローカル保存完了時に同期コーディネーター等へ変更差分を通知するフック。
+  void Function(ProgressMutation mutation)? onMutationRecorded;
 
   Progress get progress => _progress;
 
@@ -329,15 +358,37 @@ class ProgressService extends ChangeNotifier {
         return false;
       }
       _commitProgress(next);
+      final affectedFormIds = <String>{
+        if (formJudgments != null && formJudgments.isNotEmpty)
+          ...(evaluatedFormIds ?? formJudgments.keys),
+        for (final fid in formStates.keys)
+          if (current.formStates[fid] != formStates[fid]) fid,
+      };
+      onMutationRecorded?.call(ProgressMutation(
+        kind: ProgressMutationKind.answer,
+        affectedFormIds: affectedFormIds.toList(growable: false),
+        affectedItemIds:
+            {...entry.evaluatedItemIds, ...touchedParentIds}.toList(growable: false),
+        affectedQuestionIds: [questionId],
+      ));
       return true;
     });
   }
 
   /// 学習モードの途中経過を保存する（SRS・定着段階・復習期限は変更しない）。
   Future<bool> saveLearnSession(LearnSessionProgress? session) {
-    return _enqueueWrite(
-      () => _saveInternal(_progress.copyWith(activeLearnSession: () => session)),
-    );
+    return _enqueueWrite(() async {
+      final stamped = session?.copyWith(updatedAt: () => _clock());
+      final ok = await _saveInternal(
+        _progress.copyWith(activeLearnSession: () => stamped),
+      );
+      if (ok) {
+        onMutationRecorded?.call(const ProgressMutation(
+          kind: ProgressMutationKind.learnSession,
+        ));
+      }
+      return ok;
+    });
   }
 
   /// 学習モードで 1 単語の学習を完了し、定着モードの「初回復習待ち」へ登録する。
@@ -347,9 +398,10 @@ class ProgressService extends ChangeNotifier {
     String itemId, {
     required LearnSessionProgress? nextSession,
   }) {
-    return _enqueueWrite(() {
+    return _enqueueWrite(() async {
       final states = Map<String, MemoryState>.of(_progress.states);
       final formStates = Map<String, MemoryState>.of(_progress.formStates);
+      final affectedForms = <String>[];
       final current = _progress.stateFor(itemId);
       if (!current.isSrsStarted && !current.inImmediateQueue) {
         states[itemId] = MemoryState.readyForReview(itemId);
@@ -361,14 +413,24 @@ class ProgressService extends ChangeNotifier {
           final fs = _progress.formStateFor(form.formId);
           if (!fs.isSrsStarted && !fs.inImmediateQueue) {
             formStates[form.formId] = MemoryState.readyForReview(form.formId);
+            affectedForms.add(form.formId);
           }
         }
       }
-      return _saveInternal(_progress.copyWith(
+      final stamped = nextSession?.copyWith(updatedAt: () => _clock());
+      final ok = await _saveInternal(_progress.copyWith(
         states: Map.unmodifiable(states),
         formStates: Map.unmodifiable(formStates),
-        activeLearnSession: () => nextSession,
+        activeLearnSession: () => stamped,
       ));
+      if (ok) {
+        onMutationRecorded?.call(ProgressMutation(
+          kind: ProgressMutationKind.completeLearnWord,
+          affectedItemIds: [itemId],
+          affectedFormIds: affectedForms,
+        ));
+      }
+      return ok;
     });
   }
 
@@ -376,27 +438,37 @@ class ProgressService extends ChangeNotifier {
   /// 冠詞の優先復習も解除し、学習途中セッションに含まれていれば除外する。
   /// 保存に失敗した場合はfalseを返し、何も変更しない。
   Future<bool> markKnown(String itemId) {
-    return _enqueueWrite(() {
+    return _enqueueWrite(() async {
       final at = _clock();
       final states = Map<String, MemoryState>.of(_progress.states)
         ..[itemId] = SrsRules.markKnown(_progress.stateFor(itemId), at);
       final formStates = Map<String, MemoryState>.of(_progress.formStates);
+      final affectedForms = <String>[];
       final content = _content;
       if (content != null) {
         for (final form in FormCatalog.of(content).formsFor(itemId)) {
           formStates[form.formId] =
               SrsRules.markKnown(_progress.formStateFor(form.formId), at);
+          affectedForms.add(form.formId);
         }
       }
       final pending = Set<String>.of(_progress.genderReviewPending)
         ..remove(itemId);
       final nextLearn = _progress.activeLearnSession?.withoutItem(itemId);
-      return _saveInternal(_progress.copyWith(
+      final ok = await _saveInternal(_progress.copyWith(
         states: Map.unmodifiable(states),
         formStates: Map.unmodifiable(formStates),
         genderReviewPending: Set.unmodifiable(pending),
         activeLearnSession: () => nextLearn,
       ));
+      if (ok) {
+        onMutationRecorded?.call(ProgressMutation(
+          kind: ProgressMutationKind.markKnown,
+          affectedItemIds: [itemId],
+          affectedFormIds: affectedForms,
+        ));
+      }
+      return ok;
     });
   }
 
@@ -404,7 +476,7 @@ class ProgressService extends ChangeNotifier {
   /// （戻すと、止めた時点の定着段階から続ける）。
   /// 「出題しない」にした場合は学習途中セッションからも即時除外する。
   Future<bool> setExcluded(String itemId, bool excluded) {
-    return _enqueueWrite(() {
+    return _enqueueWrite(() async {
       final ids = Set<String>.of(_progress.excludedItemIds);
       if (excluded) {
         ids.add(itemId);
@@ -414,10 +486,17 @@ class ProgressService extends ChangeNotifier {
       final nextLearn = excluded
           ? _progress.activeLearnSession?.withoutItem(itemId)
           : _progress.activeLearnSession;
-      return _saveInternal(_progress.copyWith(
+      final ok = await _saveInternal(_progress.copyWith(
         excludedItemIds: Set.unmodifiable(ids),
         activeLearnSession: () => nextLearn,
       ));
+      if (ok) {
+        onMutationRecorded?.call(ProgressMutation(
+          kind: ProgressMutationKind.setExcluded,
+          affectedItemIds: [itemId],
+        ));
+      }
+      return ok;
     });
   }
 
@@ -427,7 +506,7 @@ class ProgressService extends ChangeNotifier {
     required bool genderPending,
     Map<String, MemoryState>? previousFormStates,
   }) {
-    return _enqueueWrite(() {
+    return _enqueueWrite(() async {
       final states = Map<String, MemoryState>.of(_progress.states);
       if (previous.learned || previous.srsStarted) {
         states[previous.itemId] = previous;
@@ -435,6 +514,7 @@ class ProgressService extends ChangeNotifier {
         states.remove(previous.itemId);
       }
       final formStates = Map<String, MemoryState>.of(_progress.formStates);
+      final affectedForms = <String>[];
       if (previousFormStates != null) {
         final content = _content;
         if (content != null) {
@@ -445,9 +525,11 @@ class ProgressService extends ChangeNotifier {
             } else {
               formStates.remove(form.formId);
             }
+            affectedForms.add(form.formId);
           }
         } else {
           formStates.addAll(previousFormStates);
+          affectedForms.addAll(previousFormStates.keys);
         }
       }
       final pending = Set<String>.of(_progress.genderReviewPending);
@@ -456,11 +538,19 @@ class ProgressService extends ChangeNotifier {
       } else {
         pending.remove(previous.itemId);
       }
-      return _saveInternal(_progress.copyWith(
+      final ok = await _saveInternal(_progress.copyWith(
         states: Map.unmodifiable(states),
         formStates: Map.unmodifiable(formStates),
         genderReviewPending: Set.unmodifiable(pending),
       ));
+      if (ok) {
+        onMutationRecorded?.call(ProgressMutation(
+          kind: ProgressMutationKind.restoreItem,
+          affectedItemIds: [previous.itemId],
+          affectedFormIds: affectedForms,
+        ));
+      }
+      return ok;
     });
   }
 
@@ -494,9 +584,42 @@ class ProgressService extends ChangeNotifier {
       final ok = await _saveInternal(migrated);
       if (ok) {
         _recoveredFromCorruptedData = false;
+        onMutationRecorded?.call(const ProgressMutation(
+          kind: ProgressMutationKind.importBackup,
+        ));
         return ImportStatus.saved;
       }
       return ImportStatus.saveFailed;
+    });
+  }
+
+  /// 初回クラウド同期・統合の直前に端末内データを退避保存する。
+  Future<void> createAndSavePreSyncBackup() {
+    return _enqueueWrite(() async {
+      final Object store = _store;
+      if (store is PreRestoreBackupStore) {
+        await store.savePreRestoreBackup(_progress);
+      }
+    });
+  }
+
+  /// クラウドから統合済みの学習データを安全に反映する（送信待ちキューへ再登録しない）。
+  Future<bool> applySyncedProgress(Progress synced) {
+    return _enqueueWrite(() async {
+      var next = synced.migrateItemIds();
+      final content = _content;
+      if (content != null) {
+        next = next.copyWith(
+          unlockedLevel: LevelRules.resolveUnlockedLevel(content, next),
+        );
+      }
+      try {
+        await _store.save(next);
+      } catch (_) {
+        return false;
+      }
+      _commitProgress(next);
+      return true;
     });
   }
 
@@ -545,6 +668,9 @@ class ProgressService extends ChangeNotifier {
         return false;
       }
       _commitProgress(Progress.empty);
+      onMutationRecorded?.call(const ProgressMutation(
+        kind: ProgressMutationKind.reset,
+      ));
       return true;
     });
   }

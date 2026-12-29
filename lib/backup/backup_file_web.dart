@@ -17,14 +17,25 @@ class WebBackupFileService implements BackupFileService {
   Future<bool> saveJsonFile({
     required String fileName,
     required String content,
+  }) =>
+      saveTextFile(
+        fileName: fileName,
+        content: content,
+        mimeType: 'application/json;charset=utf-8',
+      );
+
+  @override
+  Future<bool> saveTextFile({
+    required String fileName,
+    required String content,
+    required String mimeType,
   }) async {
     if (!isSupported) {
       return false;
     }
     try {
       final parts = <JSAny>[content.toJS].toJS;
-      final options = JSObject()
-        ..['type'] = 'application/json;charset=utf-8'.toJS;
+      final options = JSObject()..['type'] = mimeType.toJS;
       final blobCtor = globalContext['Blob'] as JSFunction;
       final blob = blobCtor.callAsConstructor<JSObject>(parts, options);
       final urlObj = globalContext['URL'] as JSObject;

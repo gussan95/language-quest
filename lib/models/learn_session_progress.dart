@@ -149,6 +149,8 @@ class LearnSessionProgress {
     Map<String, LearnWordTempState> wordStates = const {},
     this.activeItemId,
     this.activeStepId,
+    this.sessionId,
+    this.updatedAt,
   })  : itemIds = List.unmodifiable(itemIds),
         completedItemIds = List.unmodifiable(completedItemIds),
         wordStates = Map.unmodifiable(wordStates);
@@ -169,6 +171,7 @@ class LearnSessionProgress {
         }
       }
     }
+    final rawUpdatedAt = json['updatedAt'];
     return LearnSessionProgress(
       itemIds: ((json['itemIds'] as List<dynamic>?) ?? const []).cast<String>(),
       currentWordIndex: (json['currentWordIndex'] as int?) ?? 0,
@@ -180,6 +183,9 @@ class LearnSessionProgress {
       wordStates: wordStates,
       activeItemId: json['activeItemId'] as String?,
       activeStepId: json['activeStepId'] as String?,
+      sessionId: json['sessionId'] as String?,
+      updatedAt:
+          rawUpdatedAt is String ? DateTime.tryParse(rawUpdatedAt) : null,
     );
   }
 
@@ -206,6 +212,21 @@ class LearnSessionProgress {
 
   /// 現在表示中のステップ ID
   final String? activeStepId;
+
+  /// 端末間同期で同一セッションかを識別する ID（旧データ互換のため null 可）
+  final String? sessionId;
+
+  /// 最終更新日時（UTC 保存）
+  final DateTime? updatedAt;
+
+  /// [sessionId] が未付与の旧セッション向けの決定的なフォールバック識別子
+  String get effectiveSessionId {
+    if (sessionId != null && sessionId!.isNotEmpty) {
+      return sessionId!;
+    }
+    final sorted = List<String>.of(itemIds)..sort();
+    return 'legacy_${sorted.join('_')}';
+  }
 
   String? get currentItemId {
     if (activeItemId != null && itemIds.contains(activeItemId)) {
@@ -258,6 +279,8 @@ class LearnSessionProgress {
     Map<String, LearnWordTempState>? wordStates,
     String? Function()? activeItemId,
     String? Function()? activeStepId,
+    String? Function()? sessionId,
+    DateTime? Function()? updatedAt,
   }) {
     return LearnSessionProgress(
       itemIds: itemIds ?? this.itemIds,
@@ -268,6 +291,8 @@ class LearnSessionProgress {
       wordStates: wordStates ?? this.wordStates,
       activeItemId: activeItemId != null ? activeItemId() : this.activeItemId,
       activeStepId: activeStepId != null ? activeStepId() : this.activeStepId,
+      sessionId: sessionId != null ? sessionId() : this.sessionId,
+      updatedAt: updatedAt != null ? updatedAt() : this.updatedAt,
     );
   }
 
@@ -323,6 +348,8 @@ class LearnSessionProgress {
       wordStates: nextWordStates,
       activeItemId: nextActiveItemId,
       activeStepId: nextActiveStepId,
+      sessionId: sessionId,
+      updatedAt: updatedAt,
     );
   }
 
@@ -338,6 +365,8 @@ class LearnSessionProgress {
       },
       if (activeItemId != null) 'activeItemId': activeItemId,
       if (activeStepId != null) 'activeStepId': activeStepId,
+      if (sessionId != null) 'sessionId': sessionId,
+      if (updatedAt != null) 'updatedAt': updatedAt!.toUtc().toIso8601String(),
     };
   }
 }

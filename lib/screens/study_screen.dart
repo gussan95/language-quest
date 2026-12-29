@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../analytics/analytics_models.dart';
+import '../analytics/analytics_service.dart';
 import '../data/content_repository.dart';
 import '../data/study_settings_store.dart';
 import '../logic/choice_question_builder.dart';
@@ -93,6 +95,28 @@ class _StudyScreenState extends State<StudyScreen> {
 
   /// 音声機能（読み上げ・音声入力）
   SpeechServices? _speech;
+  AnalyticsService? _analytics;
+  bool _analyticsStarted = false;
+
+  AnalyticsMode get _analyticsMode =>
+      widget.scope == RetentionScope.longTermChallenge
+          ? AnalyticsMode.longTermChallenge
+          : AnalyticsMode.retention;
+
+  AnalyticsAnswerFormat _analyticsFormatFor(SessionEntry entry) {
+    final isSentence = entry.question.questionType == QuestionType.sentence;
+    if (_effectiveMode == StudyMode.typing) {
+      return isSentence
+          ? AnalyticsAnswerFormat.sentenceTyping
+          : AnalyticsAnswerFormat.wordTyping;
+    }
+    if (_useLetterChoice) {
+      return AnalyticsAnswerFormat.letterChoice;
+    }
+    return isSentence
+        ? AnalyticsAnswerFormat.sentenceChoice
+        : AnalyticsAnswerFormat.wordChoice;
+  }
 
   @override
   void initState() {
@@ -107,6 +131,15 @@ class _StudyScreenState extends State<StudyScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _speech = SpeechScope.maybeOf(context);
+    final nextAnalytics = AnalyticsScope.maybeOf(context);
+    if (nextAnalytics != null && !_analyticsStarted) {
+      _analytics = nextAnalytics;
+      _analyticsStarted = true;
+      nextAnalytics.timeTracker.startSession(
+        mode: _analyticsMode,
+        deviceId: nextAnalytics.deviceId,
+      );
+    }
   }
 
   /// マイクボタン：初回は説明を表示してから録音を始める。
@@ -320,6 +353,9 @@ class _StudyScreenState extends State<StudyScreen> {
 
   @override
   void dispose() {
+    if (_analyticsStarted) {
+      _analytics?.recordTimeSpan(_analytics?.timeTracker.stopSession());
+    }
     _stopSpeech();
     _input.dispose();
     _inputFocus.dispose();
@@ -362,12 +398,45 @@ class _StudyScreenState extends State<StudyScreen> {
 
   Future<void> _confirm() async {
     final answeredByChoice = _effectiveMode == StudyMode.choice;
+    final entrySnapshot = _session.isFinished ? null : _session.current;
+    final checkSnapshot = _session.checkResult;
+    final judgmentsSnapshot = Map<String, bool>.of(_session.judgments);
+    final formJudgmentsSnapshot = Map<String, bool>.of(_session.formJudgments);
+    final questionCorrectSnapshot = _session.questionCorrect;
+    final beforeForms = entrySnapshot == null
+        ? const {}
+        : {
+            for (final fid in formJudgmentsSnapshot.keys)
+              fid: _session.progressService.formStateFor(fid),
+          };
+    final formatSnapshot =
+        entrySnapshot == null ? null : _analyticsFormatFor(entrySnapshot);
     final future = _session.confirm(answeredByChoice: answeredByChoice);
     // 処理中はボタンを無効化する。
     setState(() {});
     final status = await future;
     if (!mounted || status == ConfirmStatus.ignored) {
       return;
+    }
+    if (status == ConfirmStatus.saved &&
+        entrySnapshot != null &&
+        formatSnapshot != null &&
+        _analytics != null) {
+      _analytics!.recordRetentionAnswer(
+        mode: _analyticsMode,
+        question: entrySnapshot.question,
+        anchorItemId: entrySnapshot.anchorItemId,
+        answerFormat: formatSnapshot,
+        questionCorrect: questionCorrectSnapshot,
+        itemJudgments: judgmentsSnapshot,
+        formJudgments: formJudgmentsSnapshot,
+        beforeFormStates: Map.unmodifiable(beforeForms),
+        progressService: _session.progressService,
+        content: widget.content,
+        checkResult: checkSnapshot,
+        isRetry: entrySnapshot.reason == EntryReason.immediate,
+      );
+      _analytics!.timeTracker.markQuestionShown();
     }
     if (status == ConfirmStatus.saveFailed) {
       ScaffoldMessenger.of(context)

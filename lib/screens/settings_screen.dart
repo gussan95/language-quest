@@ -5,7 +5,10 @@ import '../logic/progress_service.dart';
 import '../models/reminder_settings.dart';
 import '../reminder/reminder_bridge.dart';
 import '../reminder/reminder_models.dart';
+import '../sync/sync_coordinator.dart';
+import '../sync/sync_models.dart';
 import '../widgets/compact_buttons.dart';
+import '../widgets/sync_status_widgets.dart';
 
 /// 一時停止期間を選択する共通ボトムシート（設定・クイック復習・通知アクションから共用）。
 Future<bool> showPauseDurationSheet(
@@ -598,7 +601,150 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                 ),
               ),
+              _buildAccountSyncSection(context, theme),
             ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildAccountSyncSection(BuildContext context, ThemeData theme) {
+    final coordinator = SyncScope.maybeOf(context);
+    if (coordinator == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: ListenableBuilder(
+        listenable: coordinator,
+        builder: (ctx, _) {
+          final user = coordinator.currentUser;
+          final isConfigured = coordinator.isConfigured;
+          final diag = coordinator.diagnostics;
+          final pendingMerge = coordinator.pendingInitialMerge;
+          return Card(
+            key: const Key('accountSyncCard'),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'アカウント・データ同期',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  if (user == null) ...[
+                    const Text('現在の保存方式：端末内保存'),
+                    const SizedBox(height: 4),
+                    Text(
+                      isConfigured
+                          ? 'PC・スマホ間で学習データを同期できます。ログインなしでも引き続き学習できます。'
+                          : 'Firebase 設定未完了（ローカルモードで動作中）。'
+                              '端末内保存で全学習機能を利用できます。設定手順は docs/firebase_sync_setup.md を参照してください。',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      key: const Key('googleSignInButton'),
+                      onPressed: () async {
+                        final res = await coordinator.signInWithGoogle();
+                        if (!ctx.mounted) return;
+                        if (res.isSuccess &&
+                            coordinator.pendingInitialMerge != null) {
+                          await showInitialSyncMergeDialog(
+                            ctx,
+                            coordinator: coordinator,
+                            pending: coordinator.pendingInitialMerge!,
+                          );
+                        } else if (res.messageJa != null) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(content: Text(res.messageJa!)),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.login),
+                      label: SingleLineButtonText(
+                        isConfigured ? 'Googleでログイン' : 'Googleでログイン（要Firebase設定）',
+                      ),
+                    ),
+                  ] else ...[
+                    Text(
+                      'アカウント：${user.displayLabel}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    if (user.email != null)
+                      Text(user.email!, style: theme.textTheme.bodySmall),
+                    const SizedBox(height: 6),
+                    Text(
+                      '同期状態：${coordinator.status.labelJa}｜'
+                      '最終同期：${formatSyncDateTime(coordinator.lastSyncAt)}｜'
+                      '未同期：${coordinator.pendingOperationCount}件',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    SwitchListTile(
+                      key: const Key('autoSyncSwitch'),
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('自動同期'),
+                      subtitle: const Text('OFFにしても端末内の学習データは削除されません'),
+                      value: coordinator.autoSyncEnabled,
+                      onChanged: (v) => coordinator.setAutoSyncEnabled(v),
+                    ),
+                    if (pendingMerge != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: FilledButton(
+                          onPressed: () => showInitialSyncMergeDialog(
+                            ctx,
+                            coordinator: coordinator,
+                            pending: pendingMerge,
+                          ),
+                          child: const SingleLineButtonText('初回データ統合を確認'),
+                        ),
+                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.tonal(
+                            key: const Key('settingsSyncNowButton'),
+                            onPressed: coordinator.status == SyncStatus.syncing
+                                ? null
+                                : () => coordinator.syncNow(),
+                            child: const SingleLineButtonText('今すぐ同期'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton(
+                            key: const Key('googleSignOutButton'),
+                            onPressed: () => coordinator.signOut(),
+                            child: const SingleLineButtonText('ログアウト'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'クラウド診断（推定）：同期${diag.syncCount}回・読${diag.estimatedReads}／書${diag.estimatedWrites}',
+                      style: theme.textTheme.labelSmall,
+                    ),
+                    if (coordinator.pendingConflictCount > 0 ||
+                        coordinator.shelvedLearnSessions.isNotEmpty)
+                      TextButton(
+                        onPressed: () => showSyncConflictResolutionSheet(
+                          ctx,
+                          coordinator: coordinator,
+                        ),
+                        child: SingleLineButtonText(
+                          'クラウドデータ管理・競合解決（${coordinator.pendingConflictCount}件）',
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
           );
         },
       ),

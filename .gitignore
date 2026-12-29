@@ -35,6 +35,13 @@ google-services.json
 .env
 .env.*
 .update_repo
+lib/firebase_options.dart
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+service-account*.json
+*adminsdk*.json
 
 # Straggler nested build folder
 /language_quest/

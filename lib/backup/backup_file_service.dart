@@ -13,6 +13,13 @@ abstract class BackupFileService {
     required String content,
   });
 
+  Future<bool> saveTextFile({
+    required String fileName,
+    required String content,
+    required String mimeType,
+  }) =>
+      saveJsonFile(fileName: fileName, content: content);
+
   Future<String?> pickJsonFile();
 }
 

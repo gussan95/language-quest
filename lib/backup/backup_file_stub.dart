@@ -14,5 +14,13 @@ class UnsupportedBackupFileService implements BackupFileService {
       false;
 
   @override
+  Future<bool> saveTextFile({
+    required String fileName,
+    required String content,
+    required String mimeType,
+  }) async =>
+      false;
+
+  @override
   Future<String?> pickJsonFile() async => null;
 }
